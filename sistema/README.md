@@ -10,6 +10,8 @@ sistema/
 ├── README.md                 este documento
 ├── PUESTA-EN-MARCHA.md       qué se necesita para usarlo de verdad
 ├── db/
+│   ├── INSTALAR-TODO.sql     esquema + embudo + permisos en una sola pasada (es el que se usa)
+│   ├── seed_embudo.sql       los 14 pasos del embudo de cabañas con sus mensajes
 │   ├── schema.sql            tablas, funciones (motor de embudo) y vistas
 │   ├── pruebas.sql           pruebas del motor; corren y se revierten solas
 │   ├── cargar_csv.sql        carga en la base lo que genera la migración
