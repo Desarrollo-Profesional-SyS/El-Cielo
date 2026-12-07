@@ -525,6 +525,42 @@
                     border-color: var(--accent-ink); color: var(--accent-ink); font-weight: 600; }
   .aj-panel h2 { margin-top: 0; }
 
+  /* fotos y PDFs de cada cabaña */
+  .aviso-cajon { margin: 0 0 18px; padding: 13px 15px; background: var(--sun-soft);
+                 border: 1px solid var(--sun); border-left-width: 4px; border-radius: 10px;
+                 font-size: 13.5px; line-height: 1.55; color: var(--ink); }
+  .aviso-cajon b { color: var(--sun-ink); }
+  .cab-arch { margin-bottom: 18px; }
+  .cab-arch > header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+                       margin-bottom: 13px; }
+  .cab-arch > header h4 { margin: 0; font-family: var(--titulo); font-size: 17px; }
+  .cab-arch .cuenta { font-size: 12.5px; color: var(--ink-2); }
+  .cab-arch .acciones { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .subir { position: relative; overflow: hidden; }
+  .subir input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer;
+                              font-size: 0; }
+  .arch-rejilla { display: grid; gap: 11px;
+                  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+  .arch { border: 1px solid var(--line); border-radius: 11px; background: var(--panel-2);
+          overflow: hidden; display: flex; flex-direction: column; }
+  .arch .ver { display: block; aspect-ratio: 4 / 3; background: var(--line); overflow: hidden; }
+  .arch .ver img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .arch .pdf { display: flex; align-items: center; justify-content: center;
+               aspect-ratio: 4 / 3; background: var(--rojo-soft); color: var(--rojo);
+               font-family: var(--titulo); font-weight: 700; font-size: 22px;
+               letter-spacing: .06em; text-decoration: none; }
+  .arch .nom { padding: 7px 9px 0; font-size: 12px; line-height: 1.35; color: var(--ink);
+               word-break: break-word; }
+  .arch .peso { padding: 2px 9px 0; font-size: 11px; color: var(--ink-2); }
+  .arch .pies { display: flex; gap: 4px; padding: 7px 7px 8px; margin-top: auto; }
+  .arch .pies button { flex: 1; padding: 4px 6px; font: inherit; font-size: 11.5px;
+                       border: 1px solid var(--line-2); background: var(--panel);
+                       color: var(--ink-2); border-radius: 7px; cursor: pointer; }
+  .arch .pies button:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
+  .arch .pies button.quitar { flex: none; width: 30px; }
+  .arch .pies button.quitar:hover { color: var(--rojo); border-color: var(--rojo); }
+  .arch-vacio { font-size: 13px; color: var(--ink-2); padding: 14px 0 2px; }
+
   /* ---------- preguntas frecuentes ---------- */
   .faq-boton { position: fixed; right: 20px; bottom: 20px; z-index: 70;
                width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer;
@@ -875,6 +911,7 @@
       <button type="button" data-aj="precios" aria-pressed="true">Precios</button>
       <button type="button" data-aj="proveedores" aria-pressed="false">Proveedores</button>
       <button type="button" data-aj="faq" aria-pressed="false">Preguntas frecuentes</button>
+      <button type="button" data-aj="fotos" aria-pressed="false">Fotos y PDFs</button>
       <button type="button" data-aj="historial" aria-pressed="false">Historial</button>
       <button type="button" data-aj="equipo" aria-pressed="false" id="aj-btn-equipo" hidden>Equipo</button>
     </nav>
@@ -914,6 +951,21 @@
           <div class="botones"><button class="btn primary" type="submit">Agregar pregunta</button></div>
         </form>
       </div>
+    </div>
+
+    <div class="aj-panel" id="aj-fotos" hidden>
+      <p class="sub">Las fotos y los PDFs de cada cabaña, guardados de una vez y
+        listos para mandar. Ya no hay que buscarlos en el teléfono: copias el link
+        y lo pegas en WhatsApp.</p>
+      <div class="aviso-cajon">
+        <b>Léelo una vez y ya.</b> Estos archivos quedan con un link abierto, que es
+        justo lo que permite que el cliente los vea sin cuenta ni contraseña. Pero eso
+        también quiere decir que <b>cualquiera que tenga el link puede abrirlos</b>.
+        Aquí van fotos de las cabañas y documentos para clientes (tarifario, mapa,
+        reglamento). Aquí <b>no</b> van identificaciones, contratos firmados ni
+        comprobantes de pago de la gente.
+      </div>
+      <div id="fotos-cuerpo"></div>
     </div>
 
     <div class="aj-panel" id="aj-historial" hidden>
@@ -2245,7 +2297,7 @@
   let ajActivo = 'precios';
   function verAjuste(cual) {
     ajActivo = cual;
-    ['precios', 'proveedores', 'faq', 'historial', 'equipo'].forEach(k => {
+    ['precios', 'proveedores', 'faq', 'fotos', 'historial', 'equipo'].forEach(k => {
       const panel = $('#aj-' + k); if (panel) panel.hidden = k !== cual;
     });
     document.querySelectorAll('#aj-nav button').forEach(b =>
@@ -2374,6 +2426,101 @@
     return out.sort((x, y) => cmp(y.cuando, x.cuando)).slice(0, 12);
   }
 
+  // ---------- fotos y PDFs de cada cabaña ----------
+  const pesoLegible = b => !b ? '' : b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB'
+                                                 : (b / 1048576).toFixed(1).replace('.0', '') + ' MB';
+
+  const archivosDe = id => (S.archivos || []).filter(a => String(a.cabana) === String(id));
+
+  // El texto que se pega en WhatsApp: el nombre de la cabaña y luego un link
+  // por renglón. WhatsApp los convierte solo en vista previa.
+  function linksDe(id) {
+    const lista = archivosDe(id);
+    if (!lista.length) return '';
+    const fotos = lista.filter(a => a.tipo === 'foto');
+    const docs  = lista.filter(a => a.tipo !== 'foto');
+    let t = '';
+    if (fotos.length) t += '📸 Fotos de ' + nombreCab(id) + ':\n' + fotos.map(a => a.url).join('\n');
+    if (docs.length)  t += (t ? '\n\n' : '') + docs.map(a => '📄 ' + a.nombre + '\n' + a.url).join('\n\n');
+    return t;
+  }
+
+  function renderArchivos() {
+    const caja = $('#fotos-cuerpo'); if (!caja) return;
+    const puedeSubir = Datos.puedo('catalogos');
+    const puedeBorrar = Datos.puedo('borrar');
+    const todos = S.archivos || [];
+
+    const grupos = (S.catalogo.cabanas || []).map(c => ({ id: c.id, nombre: c.nombre, lista: archivosDe(c.id) }));
+    const sueltos = todos.filter(a => !a.cabana);
+    if (sueltos.length) grupos.push({ id: '', nombre: 'Sin cabaña (archivos generales)', lista: sueltos });
+
+    if (!grupos.length) {
+      caja.innerHTML = '<p class="arch-vacio">Primero hay que dar de alta las cabañas en Ajustes → Precios.</p>';
+      return;
+    }
+
+    const ficha = a => {
+      const esFoto = a.tipo === 'foto';
+      return '<div class="arch">' +
+        (esFoto
+          ? '<a class="ver" href="' + h(a.url) + '" target="_blank" rel="noopener">' +
+            '<img src="' + h(a.url) + '" alt="' + h(a.nombre) + '" loading="lazy"></a>'
+          : '<a class="pdf" href="' + h(a.url) + '" target="_blank" rel="noopener" ' +
+            'title="Abrir ' + h(a.nombre) + '">PDF</a>') +
+        '<div class="nom">' + h(a.nombre) + '</div>' +
+        '<div class="peso">' + h(pesoLegible(a.tamano)) + '</div>' +
+        '<div class="pies">' +
+          '<button data-act="arch-link" data-id="' + h(String(a.id)) + '">Copiar link</button>' +
+          (puedeBorrar ? '<button class="quitar" data-act="arch-quitar" data-id="' + h(String(a.id)) +
+                         '" title="Quitar este archivo">✕</button>' : '') +
+        '</div></div>';
+    };
+
+    caja.innerHTML = grupos.map(g => {
+      const fotos = g.lista.filter(a => a.tipo === 'foto').length;
+      const docs = g.lista.length - fotos;
+      const cuenta = !g.lista.length ? 'todavía sin archivos'
+        : [fotos ? fotos + (fotos === 1 ? ' foto' : ' fotos') : '',
+           docs ? docs + (docs === 1 ? ' PDF' : ' PDFs') : ''].filter(Boolean).join(' · ');
+      return '<div class="panel cab-arch"><header>' +
+        '<h4>' + h(g.nombre) + '</h4><span class="cuenta">' + h(cuenta) + '</span>' +
+        '<div class="acciones">' +
+          (g.lista.length ? '<button class="btn tiny" data-act="arch-todos" data-cab="' + h(String(g.id)) +
+                            '">Copiar todos los links</button>' : '') +
+          (puedeSubir && g.id !== '' ? '<label class="btn tiny primary subir">Subir fotos o PDF' +
+            '<input type="file" multiple accept="image/*,application/pdf" ' +
+            'data-act="arch-subir" data-cab="' + h(String(g.id)) + '"></label>' : '') +
+        '</div></header>' +
+        (g.lista.length
+          ? '<div class="arch-rejilla">' + g.lista.map(ficha).join('') + '</div>'
+          : '<p class="arch-vacio">' + (puedeSubir
+              ? 'Sube aquí las fotos de esta cabaña y los PDFs que mandas seguido.'
+              : 'Nadie ha subido archivos de esta cabaña todavía.') + '</p>') +
+        '</div>';
+    }).join('');
+  }
+
+  // Sube los archivos que escogió la persona, uno por uno, avisando cómo va.
+  async function subirArchivos(lista, cabanaId) {
+    const total = lista.length;
+    let hechos = 0; const fallos = [];
+    for (const file of lista) {
+      toast('Subiendo ' + (hechos + 1) + ' de ' + total + '…');
+      try {
+        const a = await Datos.subirArchivo(file, { cabana: cabanaId });
+        S.archivos = (S.archivos || []).concat([a]);
+        hechos++;
+        renderArchivos();
+      } catch (e) {
+        fallos.push(e.message);
+      }
+    }
+    if (fallos.length) alert('No se pudieron subir ' + fallos.length + ' de ' + total + ':\n\n' + fallos.join('\n\n'));
+    toast(hechos ? (hechos === 1 ? 'Listo, archivo subido.' : 'Listos, ' + hechos + ' archivos subidos.')
+                 : 'No se subió nada.');
+  }
+
   function renderIncidencias() {
     const caja = $('#inc-lista'); if (!caja) return;
 
@@ -2440,7 +2587,8 @@
     plan_dia: 'una tarea del día', rutina_tareas: 'una tarea de la rutina',
     equipo: 'los permisos de alguien', incidencias: 'un registro de lo que salió mal',
     ajustes: 'un ajuste', checklist_catalogo: 'el catálogo de checklist',
-    evento_tareas_catalogo: 'el catálogo de tareas de evento'
+    evento_tareas_catalogo: 'el catálogo de tareas de evento',
+    archivos: 'una foto o PDF de cabaña'
   };
   const NOMBRE_CAMPO = {
     nombre: 'nombre', celular: 'celular', personas: 'personas', noches: 'noches',
@@ -2450,7 +2598,9 @@
     hecho: 'hecho', activo: 'activo', activa: 'activa', es_dueno: 'es dueño',
     dinero: 'permiso de dinero', borrar: 'permiso de borrar',
     limpieza_hecha: 'limpieza hecha', estado_transporte: 'estado del 4x4',
-    comentarios: 'comentarios', nota: 'nota', plantilla: 'mensaje'
+    comentarios: 'comentarios', nota: 'nota', plantilla: 'mensaje',
+    ruta: 'dónde quedó guardado', tipo: 'tipo', tamano: 'tamaño',
+    subido_por: 'lo subió', descripcion: 'descripción'
   };
   const valorLegible = v => {
     if (v === null || v === undefined || v === '') return '(vacío)';
@@ -2566,7 +2716,7 @@
     renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero();
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
     renderReservas(); renderAnuncios(); renderProveedores(); renderFaq();
-    renderIncidencias(); renderHistorial(); acomodarPorPermisos();
+    renderIncidencias(); renderHistorial(); renderArchivos(); acomodarPorPermisos();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
       if (f.dataset.tipo === 'reserva') renderReserva(f.dataset.id);
@@ -2623,7 +2773,8 @@
     return C.plantilla.split('{cabana}').join(r.cab.nombre).split('{llegada}').join(fmtFecha(q.llegada)).split('{salida}').join(fmtFecha(q.salida))
       .split('{noches}').join(r.noches + (r.noches === 1 ? ' noche' : ' noches')).split('{personas}').join(q.personas).split('{desglose}').join(desglose)
       .split('{total}').join(fmtMonto(r.total)).split('{anticipo}').join(fmtMonto(r.anticipo)).split('{pct}').join(C.anticipoPct)
-      .split('{disponibilidad}').join(r.libre ? '✅ Tenemos disponible esa fecha.' : '⚠️ Esa fecha ya está apartada; te propongo otras fechas.');
+      .split('{disponibilidad}').join(r.libre ? '✅ Tenemos disponible esa fecha.' : '⚠️ Esa fecha ya está apartada; te propongo otras fechas.')
+      .split('{fotos}').join(linksDe(r.cab.id));
   }
   function renderCotizador() {
     const C = S.catalogo;
@@ -2670,7 +2821,7 @@
       tabla('Transporte', 'transporte', ['Opción', 'Precio', 'Se cobra por'], [['nombre', 'text'], ['precio', 'number'], ['por', 'select', ['viaje', 'persona']]]) +
       tabla('Actividades', 'actividades', ['Actividad', 'Precio', 'Se cobra por'], [['nombre', 'text'], ['precio', 'number'], ['por', 'select', ['persona', 'grupo']]]) +
       '<h4>Anticipo y plantilla del mensaje</h4><label class="f" style="max-width:200px">Anticipo %<input type="number" min="0" max="100" data-cat="anticipoPct" value="' + C.anticipoPct + '"></label>' +
-      '<label class="f" style="margin-top:8px">Plantilla · variables: {cabana} {llegada} {salida} {noches} {personas} {desglose} {total} {anticipo} {pct} {disponibilidad}<textarea data-cat="plantilla">' + h(C.plantilla) + '</textarea></label>';
+      '<label class="f" style="margin-top:8px">Plantilla · variables: {cabana} {llegada} {salida} {noches} {personas} {desglose} {total} {anticipo} {pct} {disponibilidad} {fotos}<textarea data-cat="plantilla">' + h(C.plantilla) + '</textarea></label>';
   }
 
   // ---------- calendario ----------
@@ -2974,6 +3125,31 @@
       guardar(); renderIncidencias(); toast('Registro borrado.');
       return;
     }
+    if (act === 'arch-link') {
+      const a = (S.archivos || []).find(x => String(x.id) === b.dataset.id);
+      if (a) copiar(a.url).then(ok => toast(ok ? 'Link copiado. Pégalo en WhatsApp.'
+                                              : 'No se pudo copiar; abre el archivo y copia la dirección.'));
+      return;
+    }
+    if (act === 'arch-todos') {
+      const t = linksDe(b.dataset.cab) ||
+                (S.archivos || []).filter(x => !x.cabana).map(x => x.url).join('\n');
+      if (!t) { toast('Esa cabaña todavía no tiene archivos.'); return; }
+      copiar(t).then(ok => toast(ok ? 'Listo, todos los links copiados.'
+                                    : 'No se pudo copiar; cópialos uno por uno.'));
+      return;
+    }
+    if (act === 'arch-quitar') {
+      const a = (S.archivos || []).find(x => String(x.id) === b.dataset.id);
+      if (!a) return;
+      if (!confirm('¿Quitar "' + a.nombre + '"?\n\nSe borra de verdad. Si ya mandaste ese link por ' +
+                   'WhatsApp, en menos de una hora deja de abrir.')) return;
+      Datos.borrarArchivo(a).then(() => {
+        S.archivos = (S.archivos || []).filter(x => String(x.id) !== String(a.id));
+        renderArchivos(); toast('Archivo quitado.');
+      }).catch(err => alert(err.message));
+      return;
+    }
     if (act === 'faq-abrir') { const i = +b.dataset.i; faqAbierta = (faqAbierta === i ? null : i); renderFaq(); return; }
     if (act === 'faq-copiar') {
       const q = (S.faq || [])[+b.dataset.i];
@@ -3171,6 +3347,13 @@
   });
   document.addEventListener('change', e => {
     const b = e.target.closest('[data-act]');
+    if (e.target.dataset.act === 'arch-subir') {
+      const lista = [...(e.target.files || [])];
+      const cab = e.target.dataset.cab;
+      e.target.value = '';            // para poder volver a escoger el mismo archivo
+      if (lista.length) subirArchivos(lista, cab);
+      return;
+    }
     if (e.target.dataset.act === 'prov-campo') {
       const x = (S.proveedores || []).find(y => String(y.id) === e.target.dataset.id);
       if (x) { x[e.target.dataset.campo] = e.target.value; guardar(); }

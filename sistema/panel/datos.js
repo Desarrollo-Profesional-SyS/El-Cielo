@@ -536,7 +536,7 @@ window.Datos = (function () {
                      'gastos_evento', 'reservaciones', 'cotizaciones', 'pagos', 'bloqueos',
                      'agenda_actividades', 'publicaciones', 'plan_dia', 'ajustes', 'equipo',
                      'proveedores', 'checklist_catalogo', 'checklist_reserva', 'gastos_reserva',
-                     'incidencias'];
+                     'incidencias', 'archivos'];
     // En paralelo: tarda lo que la consulta más lenta, no la suma de todas.
     const res = await Promise.all(nombres.map(n => todas(n, n === 'leads' ? 'creado_en' : null)));
     nombres.forEach((n, i) => { t[n] = res[i]; });
@@ -779,12 +779,25 @@ window.Datos = (function () {
       }));
     } catch (e) { historial = []; }
 
+    // Fotos y PDFs de cada cabaña. El archivo en sí vive en el cajón de Storage
+    // del propio Supabase; aquí solo se guarda dónde quedó y de qué cabaña es.
+    const archivos = (t.archivos || []).map(a => ({
+      id: a.id, clave: idDe(a),
+      cabana: porId.cabanas[a.cabana_id] ? idDe(porId.cabanas[a.cabana_id]) : null,
+      evento: porId.eventos[a.evento_id] ? idDe(porId.eventos[a.evento_id]) : null,
+      nombre: a.nombre || 'archivo', ruta: a.ruta, tipo: a.tipo || 'otro',
+      tamano: Number(a.tamano || 0), descripcion: a.descripcion || '',
+      orden: a.orden || 0, subidoPor: a.subido_por || '', subidoEn: a.subido_en,
+      url: urlPublica(a.ruta)
+    })).sort((x, y) => (x.orden - y.orden) ||
+                       String(x.subidoEn || '').localeCompare(String(y.subidoEn || '')));
+
     const cont = ajuste('contadores', {}) || {};
     const S = { equipo: equipo, proveedores: proveedores, checklistCatalogo: checklistCatalogo,
                 leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
                 bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
                 publicaciones: publicaciones, cotizaciones: cotizaciones, faq: faq,
-                incidencias: incidencias, historial: historial,
+                incidencias: incidencias, historial: historial, archivos: archivos,
                 sig: cont.sig || leads.length + 1, sigE: cont.sigE || eventos.length + 1,
                 sigM: cont.sigM || metas.length + 1, sigX: cont.sigX || 100 };
 
@@ -840,6 +853,136 @@ window.Datos = (function () {
   }
 
   /* =========================================================================
+     Fotos y archivos de las cabañas
+     -------------------------------------------------------------------------
+     Los archivos viven en el cajón "cabanas" del propio Supabase. Ese cajón es
+     PÚBLICO a propósito: así el link se puede pegar en WhatsApp y el cliente lo
+     abre sin cuenta ni contraseña. Por lo mismo, aquí van fotos de las cabañas
+     y documentos para clientes, NUNCA identificaciones ni comprobantes de pago.
+
+     Estos archivos no pasan por el guardado por diferencias: subir y borrar se
+     hace al momento, porque un archivo es grande y no se puede ir comparando
+     cada medio segundo como se hace con los leads.
+     ========================================================================= */
+  const CAJON = 'cabanas';
+  const LIMITE_ARCHIVO = 25 * 1024 * 1024;         // 25 MB
+  const TIPOS_ARCHIVO = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp',
+                         'image/heic', 'image/heif', 'image/gif', 'application/pdf'];
+
+  function urlPublica(ruta) {
+    if (!ruta) return '';
+    const base = String((window.CONFIG || {}).url || '').replace(/\/+$/, '');
+    return base + '/storage/v1/object/public/' + CAJON + '/' +
+           String(ruta).split('/').map(encodeURIComponent).join('/');
+  }
+
+  // Deja el nombre en algo que ningún servidor rechace: sin acentos, sin
+  // espacios y sin signos raros. El nombre bonito se guarda aparte, en la fila.
+  function nombreSeguro(n) {
+    const limpio = String(n || 'archivo')
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-zA-Z0-9.\-_]+/g, '-')
+      .replace(/-+/g, '-').replace(/^[-.]+|-+$/g, '');
+    return (limpio.slice(-60) || 'archivo');
+  }
+
+  function tipoDe(mime, nombre) {
+    const m = String(mime || '').toLowerCase();
+    if (m === 'application/pdf' || /\.pdf$/i.test(nombre || '')) return 'pdf';
+    if (m.indexOf('image/') === 0 || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(nombre || '')) return 'foto';
+    return 'otro';
+  }
+
+  async function subirArchivo(file, destino) {
+    const c = cliente();
+    destino = destino || {};
+    if (!file) throw new Error('No se escogió ningún archivo.');
+    if (file.size > LIMITE_ARCHIVO)
+      throw new Error('"' + file.name + '" pesa ' + (file.size / 1048576).toFixed(1) +
+                      ' MB y el máximo son 25 MB. Si es una foto, mándala en calidad normal.');
+    const mime = String(file.type || '').toLowerCase();
+    const tipo = tipoDe(mime, file.name);
+    if (tipo === 'otro')
+      throw new Error('"' + file.name + '" no se puede subir. Solo fotos (JPG, PNG, WEBP, HEIC) y PDF.');
+
+    let cabId = null, evId = null;
+    if (destino.cabana) {
+      cabId = ref('cabanas', destino.cabana);
+      if (cabId === null)
+        throw new Error('Esa cabaña todavía no termina de guardarse. Espera a que arriba diga ' +
+                        '"Todo guardado" y vuelve a intentar.');
+    }
+    if (destino.evento) evId = ref('eventos', destino.evento);
+
+    const carpeta = cabId ? 'cabana-' + cabId : (evId ? 'evento-' + evId : 'general');
+    const sello = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    const ruta = carpeta + '/' + sello + '-' + nombreSeguro(file.name);
+
+    // Una hora de caché: suficiente para que WhatsApp arme la vista previa rápido,
+    // y poco para que un archivo borrado deje de abrirse pronto.
+    const sub = await c.storage.from(CAJON).upload(ruta, file, {
+      cacheControl: '3600', upsert: false,
+      contentType: file.type || (tipo === 'pdf' ? 'application/pdf' : undefined) });
+    if (sub.error) {
+      const m = String(sub.error.message || '');
+      if (sinPermiso(sub.error) || /policy|unauthorized|403/i.test(m))
+        throw new Error('No tienes permiso para subir archivos. Pídele al dueño que te marque ' +
+                        '"Editar precios" en Ajustes → Equipo.');
+      if (/bucket.*not found/i.test(m))
+        throw new Error('Falta crear el cajón de archivos en Supabase (migración 009).');
+      throw new Error('No se pudo subir "' + file.name + '": ' + m);
+    }
+
+    const fila = {
+      clave: 'ar' + sello,
+      cabana_id: cabId, evento_id: evId,
+      nombre: String(file.name || 'archivo').slice(0, 120),
+      ruta: ruta, tipo: tipo, tamano: file.size,
+      orden: Number(destino.orden) || 0,
+      subido_por: correoUsuario || null
+    };
+    const ins = await c.from('archivos').insert(fila).select().single();
+    if (ins.error) {
+      // Si no se pudo anotar en la libreta, se quita el archivo para que no
+      // quede ocupando espacio sin que nadie sepa que está ahí.
+      try { await c.storage.from(CAJON).remove([ruta]); } catch (e) { /* ya qué */ }
+      if (sinPermiso(ins.error))
+        throw new Error('No tienes permiso para subir archivos. Pídele al dueño que te marque ' +
+                        '"Editar precios" en Ajustes → Equipo.');
+      throw new Error('No se pudo guardar "' + file.name + '": ' + ins.error.message);
+    }
+    const a = ins.data;
+    return { id: a.id, clave: a.clave, cabana: destino.cabana || null, evento: destino.evento || null,
+             nombre: a.nombre, ruta: a.ruta, tipo: a.tipo, tamano: Number(a.tamano || 0),
+             descripcion: a.descripcion || '', orden: a.orden || 0,
+             subidoPor: a.subido_por || '', subidoEn: a.subido_en, url: urlPublica(a.ruta) };
+  }
+
+  async function borrarArchivo(a) {
+    const c = cliente();
+    const del = await c.from('archivos').delete().eq('id', a.id);
+    if (del.error) {
+      if (sinPermiso(del.error))
+        throw new Error('No tienes permiso para borrar archivos. Pídele al dueño que te marque ' +
+                        '"Borrar" en Ajustes → Equipo.');
+      throw new Error('No se pudo borrar: ' + del.error.message);
+    }
+    // Si esto falla, el archivo queda en el cajón pero ya no aparece en ningún
+    // lado. Es preferible a dejar la fila apuntando a un archivo que ya no está.
+    try { await c.storage.from(CAJON).remove([a.ruta]); } catch (e) { /* no pasa nada */ }
+  }
+
+  async function actualizarArchivo(id, campos) {
+    const c = cliente();
+    const { error } = await c.from('archivos').update(campos).eq('id', id);
+    if (error) {
+      if (sinPermiso(error))
+        throw new Error('No tienes permiso para cambiar archivos.');
+      throw new Error(error.message);
+    }
+  }
+
+  /* =========================================================================
      Interfaz pública
      ========================================================================= */
   return {
@@ -859,6 +1002,11 @@ window.Datos = (function () {
     guardar: guardar,
     // Para la pantalla de revisión y para depurar.
     cliente: cliente,
-    tablas: () => MAPA.map(m => m.tabla)
+    tablas: () => MAPA.map(m => m.tabla),
+    // Fotos y PDFs: se suben y se borran al momento, no por diferencias.
+    subirArchivo: subirArchivo,
+    borrarArchivo: borrarArchivo,
+    actualizarArchivo: actualizarArchivo,
+    urlArchivo: urlPublica
   };
 })();
