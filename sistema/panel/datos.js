@@ -375,6 +375,19 @@ window.Datos = (function () {
                  eventos: !!x.eventos, metas: !!x.metas, embudos: !!x.embudos,
                  catalogos: !!x.catalogos, borrar: !!x.borrar } })) },
 
+    { tabla: 'incidencias', conflicto: 'clave',
+      filas: S => (S.incidencias || []).map(x => ({
+        clave: String(x.id),
+        fila: sinVacios({ clave: String(x.id), fecha: fecha(x.fecha),
+                hora: /^\d{1,2}:\d{2}/.test(x.hora || '') ? x.hora : null,
+                tipo: txt(x.tipo) || 'otro', gravedad: txt(x.gravedad) || 'media',
+                cuenta: txt(x.cuenta), minutos: ent(x.minutos),
+                lead_id: x.leadId ? ref('leads', x.leadId) : null,
+                reservacion_id: x.reservaId ? ref('reservaciones', x.reservaId) : null,
+                nota: txt(x.nota), resuelta_en: fecha(x.resueltaEn),
+                resuelta_por: txt(x.resueltaPor), creada_por: txt(x.creadaPor) }),
+        extra: { resuelta: !!x.resuelta } })) },
+
     { tabla: 'ajustes', conflicto: 'clave', devuelve: 'clave', indexar: false,
       filas: S => {
         const c = S.catalogo || {};
@@ -522,7 +535,8 @@ window.Datos = (function () {
                      'metas', 'eventos', 'leads', 'seguimientos', 'evento_tareas', 'inscripciones',
                      'gastos_evento', 'reservaciones', 'cotizaciones', 'pagos', 'bloqueos',
                      'agenda_actividades', 'publicaciones', 'plan_dia', 'ajustes', 'equipo',
-                     'proveedores', 'checklist_catalogo', 'checklist_reserva', 'gastos_reserva'];
+                     'proveedores', 'checklist_catalogo', 'checklist_reserva', 'gastos_reserva',
+                     'incidencias'];
     // En paralelo: tarda lo que la consulta más lenta, no la suma de todas.
     const res = await Promise.all(nombres.map(n => todas(n, n === 'leads' ? 'creado_en' : null)));
     nombres.forEach((n, i) => { t[n] = res[i]; });
@@ -622,6 +636,17 @@ window.Datos = (function () {
     }));
 
     /* ---- lo demás ---- */
+    const incidencias = t.incidencias.map(x => ({
+      id: idDe(x), fecha: x.fecha, hora: (x.hora || '').slice(0, 5),
+      tipo: x.tipo || 'otro', gravedad: x.gravedad || 'media',
+      cuenta: x.cuenta || '', minutos: x.minutos,
+      leadId: (porId.leads[x.lead_id] ? idDe(porId.leads[x.lead_id]) : null),
+      reservaId: (porId.reservaciones[x.reservacion_id] ? idDe(porId.reservaciones[x.reservacion_id]) : null),
+      nota: x.nota || '', resuelta: !!x.resuelta,
+      resueltaEn: x.resuelta_en, resueltaPor: x.resuelta_por || '',
+      creadaPor: x.creada_por || ''
+    })).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+
     const metas = t.metas.map(m => ({
       id: idDe(m), objetivo: m.objetivo, indicador: m.indicador, periodo: m.periodo,
       desde: mesDe(m.desde), meta: Number(m.valor_meta || 0),
@@ -744,6 +769,7 @@ window.Datos = (function () {
                 leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
                 bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
                 publicaciones: publicaciones, cotizaciones: cotizaciones, faq: faq,
+                incidencias: incidencias,
                 sig: cont.sig || leads.length + 1, sigE: cont.sigE || eventos.length + 1,
                 sigM: cont.sigM || metas.length + 1, sigX: cont.sigX || 100 };
 
