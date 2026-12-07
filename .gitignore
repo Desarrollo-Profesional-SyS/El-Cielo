@@ -66,3 +66,6 @@ sistema/respaldo-del-trabajo.bundle
 sistema/sistema-el-cielo-completo.zip
 __pycache__/
 *.pyc
+
+# Trae nombres y datos de clientes
+sistema/leads-que-no-se-pudieron-cargar.csv
