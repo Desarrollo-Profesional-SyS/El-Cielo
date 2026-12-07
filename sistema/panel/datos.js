@@ -764,12 +764,27 @@ window.Datos = (function () {
     let faq = ajuste('preguntas_frecuentes', null);
     if (!Array.isArray(faq) || !faq.length) faq = FAQ_INICIAL();
 
+    // Historial de cambios. Solo se lee, nunca se escribe desde aquí: lo
+    // escriben los disparadores de la base. Se traen los últimos 400 para que
+    // la pantalla abra rápido aunque el historial crezca mucho.
+    let historial = [];
+    try {
+      const r = await cliente().from('auditoria').select('*')
+        .order('cuando', { ascending: false }).limit(400);
+      if (!r.error) historial = (r.data || []).map(x => ({
+        id: x.id, cuando: x.cuando, quien: x.quien || 'sistema',
+        tabla: x.tabla, operacion: x.operacion,
+        registro: x.registro, resumen: x.resumen || '',
+        cambios: x.cambios || null
+      }));
+    } catch (e) { historial = []; }
+
     const cont = ajuste('contadores', {}) || {};
     const S = { equipo: equipo, proveedores: proveedores, checklistCatalogo: checklistCatalogo,
                 leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
                 bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
                 publicaciones: publicaciones, cotizaciones: cotizaciones, faq: faq,
-                incidencias: incidencias,
+                incidencias: incidencias, historial: historial,
                 sig: cont.sig || leads.length + 1, sigE: cont.sigE || eventos.length + 1,
                 sigM: cont.sigM || metas.length + 1, sigX: cont.sigX || 100 };
 

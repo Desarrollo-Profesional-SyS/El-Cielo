@@ -7,38 +7,59 @@
 <meta name="description" content="Panel interno de Glamping El Cielo Adventures: leads, embudo, reservaciones, eventos y plan del día.">
 <title>Panel El Cielo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
   :root {
     color-scheme: light;
-    --bg: #FFFFFF; --panel: #F8FBF3; --panel-2: #EEF4E4; --ink: #131A11; --ink-2: #5C6857;
-    --line: #DCE5D2; --line-2: #C9D6BC; --accent: #6FA300; --accent-ink: #4C7300; --accent-soft: #E9F3D3;
-    --sun: #B58900; --sun-ink: #7A6400; --sun-soft: #FBF1D6; --rojo: #B3261E; --rojo-soft: #F9E3E1;
-    --wa: #1B9E4B; --wa-ink: #FFFFFF; --bar: #4C7300; --grid: #E6ECDD; --shadow: 0 12px 32px rgba(19,26,17,.12);
-    --azul-soft: #E3EEF8; --azul-ink: #1F4E79; --lila-soft: #EFE6F7; --lila-ink: #5B3A82; --serie: #4C7300;
+    --titulo: 'Outfit', system-ui, sans-serif;
+    --texto: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --bg: #FFFCF4; --panel: #FAF5E9; --panel-2: #F1E9D6; --ink: #1C2416; --ink-2: #5E6950;
+    --line: #E7DEC8; --line-2: #D4C7A7; --accent: #7FB327; --accent-ink: #4C7300; --accent-soft: #E9F3D1;
+    --sun: #E0A32E; --sun-ink: #8A5A09; --sun-soft: #FCEFD4; --rojo: #AE2A17; --rojo-soft: #FBE2DC;
+    --wa: #1B9E4B; --wa-ink: #FFFFFF; --bar: #3D6B00; --grid: #EDE4CE; --shadow: 0 14px 36px rgba(28,36,22,.13);
+    --azul-soft: #DEEBF5; --azul-ink: #1C5375; --lila-soft: #F2E6F5; --lila-ink: #6A3A7A; --serie: #4C7300;
+    --terracota: #B8532A; --terracota-soft: #FAE5D9;
+    --manchas: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20140%20140%22%3E%3Cg%20fill%3D%22%25234C7300%22%20opacity%3D%220.07%22%3E%3Cellipse%20cx%3D%2242.5%22%20cy%3D%2233.3%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28107%2042.5%2033.3%29%22%2F%3E%3Cellipse%20cx%3D%2234.4%22%20cy%3D%2240.7%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28167%2034.4%2040.7%29%22%2F%3E%3Cellipse%20cx%3D%2223.9%22%20cy%3D%2237.5%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28227%2023.9%2037.5%29%22%2F%3E%3Cellipse%20cx%3D%2221.5%22%20cy%3D%2226.7%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28287%2021.5%2026.7%29%22%2F%3E%3Cellipse%20cx%3D%2240.1%22%20cy%3D%2222.5%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28407%2040.1%2022.5%29%22%2F%3E%3Ccircle%20cx%3D%2232.0%22%20cy%3D%2230.0%22%20r%3D%222.2%22%2F%3E%3Cellipse%20cx%3D%2297.4%22%20cy%3D%2262.7%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28153%2097.4%2062.7%29%22%2F%3E%3Cellipse%20cx%3D%2285.5%22%20cy%3D%2262.1%22%20rx%3D%224.4%22%20ry%3D%223.1%22%20transform%3D%22rotate%28213%2085.5%2062.1%29%22%2F%3E%3Cellipse%20cx%3D%2280.0%22%20cy%3D%2251.4%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28273%2080.0%2051.4%29%22%2F%3E%3Cellipse%20cx%3D%2286.6%22%20cy%3D%2241.3%22%20rx%3D%224.4%22%20ry%3D%223.1%22%20transform%3D%22rotate%28333%2086.6%2041.3%29%22%2F%3E%3Cellipse%20cx%3D%22104.0%22%20cy%3D%2252.6%22%20rx%3D%224.4%22%20ry%3D%223.1%22%20transform%3D%22rotate%28453%20104.0%2052.6%29%22%2F%3E%3Ccircle%20cx%3D%2292.0%22%20cy%3D%2252.0%22%20r%3D%222.4%22%2F%3E%3Cellipse%20cx%3D%2253.8%22%20cy%3D%22101.1%22%20rx%3D%223.3%22%20ry%3D%222.4%22%20transform%3D%22rotate%28205%2053.8%20101.1%29%22%2F%3E%3Cellipse%20cx%3D%2248.0%22%20cy%3D%2292.9%22%20rx%3D%223.7%22%20ry%3D%222.7%22%20transform%3D%22rotate%28265%2048.0%2092.9%29%22%2F%3E%3Cellipse%20cx%3D%2252.2%22%20cy%3D%2283.8%22%20rx%3D%223.3%22%20ry%3D%222.4%22%20transform%3D%22rotate%28325%2052.2%2083.8%29%22%2F%3E%3Cellipse%20cx%3D%2262.2%22%20cy%3D%2282.9%22%20rx%3D%223.7%22%20ry%3D%222.7%22%20transform%3D%22rotate%28385%2062.2%2082.9%29%22%2F%3E%3Cellipse%20cx%3D%2263.8%22%20cy%3D%22100.2%22%20rx%3D%223.7%22%20ry%3D%222.7%22%20transform%3D%22rotate%28505%2063.8%20100.2%29%22%2F%3E%3Ccircle%20cx%3D%2258.0%22%20cy%3D%2292.0%22%20r%3D%222.0%22%2F%3E%3Cellipse%20cx%3D%22119.7%22%20cy%3D%22115.9%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28136%20119.7%20115.9%29%22%2F%3E%3Cellipse%20cx%3D%22109.0%22%20cy%3D%22118.6%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28196%20109.0%20118.6%29%22%2F%3E%3Cellipse%20cx%3D%22101.3%22%20cy%3D%22110.7%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28256%20101.3%20110.7%29%22%2F%3E%3Cellipse%20cx%3D%22104.3%22%20cy%3D%22100.1%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28316%20104.3%20100.1%29%22%2F%3E%3Cellipse%20cx%3D%22122.7%22%20cy%3D%22105.3%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28436%20122.7%20105.3%29%22%2F%3E%3Ccircle%20cx%3D%22112.0%22%20cy%3D%22108.0%22%20r%3D%222.2%22%2F%3E%3Cellipse%20cx%3D%2212.8%22%20cy%3D%22104.9%22%20rx%3D%223.0%22%20ry%3D%222.1%22%20transform%3D%22rotate%28187%2012.8%20104.9%29%22%2F%3E%3Cellipse%20cx%3D%225.7%22%20cy%3D%2299.5%22%20rx%3D%223.4%22%20ry%3D%222.4%22%20transform%3D%22rotate%28247%205.7%2099.5%29%22%2F%3E%3Cellipse%20cx%3D%226.9%22%20cy%3D%2290.5%22%20rx%3D%223.0%22%20ry%3D%222.1%22%20transform%3D%22rotate%28307%206.9%2090.5%29%22%2F%3E%3Cellipse%20cx%3D%2215.2%22%20cy%3D%2287.1%22%20rx%3D%223.4%22%20ry%3D%222.4%22%20transform%3D%22rotate%28367%2015.2%2087.1%29%22%2F%3E%3Cellipse%20cx%3D%2221.1%22%20cy%3D%22101.5%22%20rx%3D%223.4%22%20ry%3D%222.4%22%20transform%3D%22rotate%28487%2021.1%20101.5%29%22%2F%3E%3Ccircle%20cx%3D%2214.0%22%20cy%3D%2296.0%22%20r%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --bg: #131A11; --panel: #1B241A; --panel-2: #243024; --ink: #F3F7EB; --ink-2: #A9B59F;
-      --line: #2E3B2B; --line-2: #3B4B38; --accent: #8CC61F; --accent-ink: #B9E45A; --accent-soft: #263A16;
-      --sun: #D9A521; --sun-ink: #F0C858; --sun-soft: #3A2E10; --rojo: #F08A83; --rojo-soft: #3D1F1D;
-      --wa: #2ED070; --wa-ink: #0B1A0F; --bar: #8CC61F; --grid: #26322A; --shadow: 0 12px 32px rgba(0,0,0,.45);
-      --azul-soft: #1B2E44; --azul-ink: #9CC4EE; --lila-soft: #2E2340; --lila-ink: #CDB4EA; --serie: #6FA300;
+      --bg: #15190F; --panel: #1E2517; --panel-2: #28311D; --ink: #F5F2E4; --ink-2: #AEB59C;
+      --line: #343E27; --line-2: #455130; --accent: #9ED430; --accent-ink: #C3E86A; --accent-soft: #2A3914;
+      --sun: #E8B44A; --sun-ink: #F5CE74; --sun-soft: #3B2D12; --rojo: #F39287; --rojo-soft: #40201B;
+      --wa: #2ED070; --wa-ink: #0B1A0F; --bar: #9ED430; --grid: #2A3320; --shadow: 0 14px 36px rgba(0,0,0,.5);
+      --azul-soft: #1C2F45; --azul-ink: #9CC4EE; --lila-soft: #30243F; --lila-ink: #CDB4EA; --serie: #6FA300;
+      --terracota: #E8977A; --terracota-soft: #3C2118;
+      --manchas: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20140%20140%22%3E%3Cg%20fill%3D%22%25239ED430%22%20opacity%3D%220.06%22%3E%3Cellipse%20cx%3D%2242.5%22%20cy%3D%2233.3%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28107%2042.5%2033.3%29%22%2F%3E%3Cellipse%20cx%3D%2234.4%22%20cy%3D%2240.7%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28167%2034.4%2040.7%29%22%2F%3E%3Cellipse%20cx%3D%2223.9%22%20cy%3D%2237.5%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28227%2023.9%2037.5%29%22%2F%3E%3Cellipse%20cx%3D%2221.5%22%20cy%3D%2226.7%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28287%2021.5%2026.7%29%22%2F%3E%3Cellipse%20cx%3D%2240.1%22%20cy%3D%2222.5%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28407%2040.1%2022.5%29%22%2F%3E%3Ccircle%20cx%3D%2232.0%22%20cy%3D%2230.0%22%20r%3D%222.2%22%2F%3E%3Cellipse%20cx%3D%2297.4%22%20cy%3D%2262.7%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28153%2097.4%2062.7%29%22%2F%3E%3Cellipse%20cx%3D%2285.5%22%20cy%3D%2262.1%22%20rx%3D%224.4%22%20ry%3D%223.1%22%20transform%3D%22rotate%28213%2085.5%2062.1%29%22%2F%3E%3Cellipse%20cx%3D%2280.0%22%20cy%3D%2251.4%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28273%2080.0%2051.4%29%22%2F%3E%3Cellipse%20cx%3D%2286.6%22%20cy%3D%2241.3%22%20rx%3D%224.4%22%20ry%3D%223.1%22%20transform%3D%22rotate%28333%2086.6%2041.3%29%22%2F%3E%3Cellipse%20cx%3D%22104.0%22%20cy%3D%2252.6%22%20rx%3D%224.4%22%20ry%3D%223.1%22%20transform%3D%22rotate%28453%20104.0%2052.6%29%22%2F%3E%3Ccircle%20cx%3D%2292.0%22%20cy%3D%2252.0%22%20r%3D%222.4%22%2F%3E%3Cellipse%20cx%3D%2253.8%22%20cy%3D%22101.1%22%20rx%3D%223.3%22%20ry%3D%222.4%22%20transform%3D%22rotate%28205%2053.8%20101.1%29%22%2F%3E%3Cellipse%20cx%3D%2248.0%22%20cy%3D%2292.9%22%20rx%3D%223.7%22%20ry%3D%222.7%22%20transform%3D%22rotate%28265%2048.0%2092.9%29%22%2F%3E%3Cellipse%20cx%3D%2252.2%22%20cy%3D%2283.8%22%20rx%3D%223.3%22%20ry%3D%222.4%22%20transform%3D%22rotate%28325%2052.2%2083.8%29%22%2F%3E%3Cellipse%20cx%3D%2262.2%22%20cy%3D%2282.9%22%20rx%3D%223.7%22%20ry%3D%222.7%22%20transform%3D%22rotate%28385%2062.2%2082.9%29%22%2F%3E%3Cellipse%20cx%3D%2263.8%22%20cy%3D%22100.2%22%20rx%3D%223.7%22%20ry%3D%222.7%22%20transform%3D%22rotate%28505%2063.8%20100.2%29%22%2F%3E%3Ccircle%20cx%3D%2258.0%22%20cy%3D%2292.0%22%20r%3D%222.0%22%2F%3E%3Cellipse%20cx%3D%22119.7%22%20cy%3D%22115.9%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28136%20119.7%20115.9%29%22%2F%3E%3Cellipse%20cx%3D%22109.0%22%20cy%3D%22118.6%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28196%20109.0%20118.6%29%22%2F%3E%3Cellipse%20cx%3D%22101.3%22%20cy%3D%22110.7%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28256%20101.3%20110.7%29%22%2F%3E%3Cellipse%20cx%3D%22104.3%22%20cy%3D%22100.1%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28316%20104.3%20100.1%29%22%2F%3E%3Cellipse%20cx%3D%22122.7%22%20cy%3D%22105.3%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28436%20122.7%20105.3%29%22%2F%3E%3Ccircle%20cx%3D%22112.0%22%20cy%3D%22108.0%22%20r%3D%222.2%22%2F%3E%3Cellipse%20cx%3D%2212.8%22%20cy%3D%22104.9%22%20rx%3D%223.0%22%20ry%3D%222.1%22%20transform%3D%22rotate%28187%2012.8%20104.9%29%22%2F%3E%3Cellipse%20cx%3D%225.7%22%20cy%3D%2299.5%22%20rx%3D%223.4%22%20ry%3D%222.4%22%20transform%3D%22rotate%28247%205.7%2099.5%29%22%2F%3E%3Cellipse%20cx%3D%226.9%22%20cy%3D%2290.5%22%20rx%3D%223.0%22%20ry%3D%222.1%22%20transform%3D%22rotate%28307%206.9%2090.5%29%22%2F%3E%3Cellipse%20cx%3D%2215.2%22%20cy%3D%2287.1%22%20rx%3D%223.4%22%20ry%3D%222.4%22%20transform%3D%22rotate%28367%2015.2%2087.1%29%22%2F%3E%3Cellipse%20cx%3D%2221.1%22%20cy%3D%22101.5%22%20rx%3D%223.4%22%20ry%3D%222.4%22%20transform%3D%22rotate%28487%2021.1%20101.5%29%22%2F%3E%3Ccircle%20cx%3D%2214.0%22%20cy%3D%2296.0%22%20r%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
     }
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #131A11; --panel: #1B241A; --panel-2: #243024; --ink: #F3F7EB; --ink-2: #A9B59F;
-    --line: #2E3B2B; --line-2: #3B4B38; --accent: #8CC61F; --accent-ink: #B9E45A; --accent-soft: #263A16;
-    --sun: #D9A521; --sun-ink: #F0C858; --sun-soft: #3A2E10; --rojo: #F08A83; --rojo-soft: #3D1F1D;
-    --wa: #2ED070; --wa-ink: #0B1A0F; --bar: #8CC61F; --grid: #26322A; --shadow: 0 12px 32px rgba(0,0,0,.45);
-    --azul-soft: #1B2E44; --azul-ink: #9CC4EE; --lila-soft: #2E2340; --lila-ink: #CDB4EA; --serie: #6FA300;
+    --bg: #15190F; --panel: #1E2517; --panel-2: #28311D; --ink: #F5F2E4; --ink-2: #AEB59C;
+    --line: #343E27; --line-2: #455130; --accent: #9ED430; --accent-ink: #C3E86A; --accent-soft: #2A3914;
+    --sun: #E8B44A; --sun-ink: #F5CE74; --sun-soft: #3B2D12; --rojo: #F39287; --rojo-soft: #40201B;
+    --wa: #2ED070; --wa-ink: #0B1A0F; --bar: #9ED430; --grid: #2A3320; --shadow: 0 14px 36px rgba(0,0,0,.5);
+    --azul-soft: #1C2F45; --azul-ink: #9CC4EE; --lila-soft: #30243F; --lila-ink: #CDB4EA; --serie: #6FA300;
+    --terracota: #E8977A; --terracota-soft: #3C2118;
+    --manchas: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20140%20140%22%3E%3Cg%20fill%3D%22%25239ED430%22%20opacity%3D%220.06%22%3E%3Cellipse%20cx%3D%2242.5%22%20cy%3D%2233.3%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28107%2042.5%2033.3%29%22%2F%3E%3Cellipse%20cx%3D%2234.4%22%20cy%3D%2240.7%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28167%2034.4%2040.7%29%22%2F%3E%3Cellipse%20cx%3D%2223.9%22%20cy%3D%2237.5%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28227%2023.9%2037.5%29%22%2F%3E%3Cellipse%20cx%3D%2221.5%22%20cy%3D%2226.7%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28287%2021.5%2026.7%29%22%2F%3E%3Cellipse%20cx%3D%2240.1%22%20cy%3D%2222.5%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28407%2040.1%2022.5%29%22%2F%3E%3Ccircle%20cx%3D%2232.0%22%20cy%3D%2230.0%22%20r%3D%222.2%22%2F%3E%3Cellipse%20cx%3D%2297.4%22%20cy%3D%2262.7%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28153%2097.4%2062.7%29%22%2F%3E%3Cellipse%20cx%3D%2285.5%22%20cy%3D%2262.1%22%20rx%3D%224.4%22%20ry%3D%223.1%22%20transform%3D%22rotate%28213%2085.5%2062.1%29%22%2F%3E%3Cellipse%20cx%3D%2280.0%22%20cy%3D%2251.4%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28273%2080.0%2051.4%29%22%2F%3E%3Cellipse%20cx%3D%2286.6%22%20cy%3D%2241.3%22%20rx%3D%224.4%22%20ry%3D%223.1%22%20transform%3D%22rotate%28333%2086.6%2041.3%29%22%2F%3E%3Cellipse%20cx%3D%22104.0%22%20cy%3D%2252.6%22%20rx%3D%224.4%22%20ry%3D%223.1%22%20transform%3D%22rotate%28453%20104.0%2052.6%29%22%2F%3E%3Ccircle%20cx%3D%2292.0%22%20cy%3D%2252.0%22%20r%3D%222.4%22%2F%3E%3Cellipse%20cx%3D%2253.8%22%20cy%3D%22101.1%22%20rx%3D%223.3%22%20ry%3D%222.4%22%20transform%3D%22rotate%28205%2053.8%20101.1%29%22%2F%3E%3Cellipse%20cx%3D%2248.0%22%20cy%3D%2292.9%22%20rx%3D%223.7%22%20ry%3D%222.7%22%20transform%3D%22rotate%28265%2048.0%2092.9%29%22%2F%3E%3Cellipse%20cx%3D%2252.2%22%20cy%3D%2283.8%22%20rx%3D%223.3%22%20ry%3D%222.4%22%20transform%3D%22rotate%28325%2052.2%2083.8%29%22%2F%3E%3Cellipse%20cx%3D%2262.2%22%20cy%3D%2282.9%22%20rx%3D%223.7%22%20ry%3D%222.7%22%20transform%3D%22rotate%28385%2062.2%2082.9%29%22%2F%3E%3Cellipse%20cx%3D%2263.8%22%20cy%3D%22100.2%22%20rx%3D%223.7%22%20ry%3D%222.7%22%20transform%3D%22rotate%28505%2063.8%20100.2%29%22%2F%3E%3Ccircle%20cx%3D%2258.0%22%20cy%3D%2292.0%22%20r%3D%222.0%22%2F%3E%3Cellipse%20cx%3D%22119.7%22%20cy%3D%22115.9%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28136%20119.7%20115.9%29%22%2F%3E%3Cellipse%20cx%3D%22109.0%22%20cy%3D%22118.6%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28196%20109.0%20118.6%29%22%2F%3E%3Cellipse%20cx%3D%22101.3%22%20cy%3D%22110.7%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28256%20101.3%20110.7%29%22%2F%3E%3Cellipse%20cx%3D%22104.3%22%20cy%3D%22100.1%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28316%20104.3%20100.1%29%22%2F%3E%3Cellipse%20cx%3D%22122.7%22%20cy%3D%22105.3%22%20rx%3D%224.0%22%20ry%3D%222.9%22%20transform%3D%22rotate%28436%20122.7%20105.3%29%22%2F%3E%3Ccircle%20cx%3D%22112.0%22%20cy%3D%22108.0%22%20r%3D%222.2%22%2F%3E%3Cellipse%20cx%3D%2212.8%22%20cy%3D%22104.9%22%20rx%3D%223.0%22%20ry%3D%222.1%22%20transform%3D%22rotate%28187%2012.8%20104.9%29%22%2F%3E%3Cellipse%20cx%3D%225.7%22%20cy%3D%2299.5%22%20rx%3D%223.4%22%20ry%3D%222.4%22%20transform%3D%22rotate%28247%205.7%2099.5%29%22%2F%3E%3Cellipse%20cx%3D%226.9%22%20cy%3D%2290.5%22%20rx%3D%223.0%22%20ry%3D%222.1%22%20transform%3D%22rotate%28307%206.9%2090.5%29%22%2F%3E%3Cellipse%20cx%3D%2215.2%22%20cy%3D%2287.1%22%20rx%3D%223.4%22%20ry%3D%222.4%22%20transform%3D%22rotate%28367%2015.2%2087.1%29%22%2F%3E%3Cellipse%20cx%3D%2221.1%22%20cy%3D%22101.5%22%20rx%3D%223.4%22%20ry%3D%222.4%22%20transform%3D%22rotate%28487%2021.1%20101.5%29%22%2F%3E%3Ccircle%20cx%3D%2214.0%22%20cy%3D%2296.0%22%20r%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   }
 
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 'Space Grotesk', system-ui, sans-serif; }
+  body { margin: 0; color: var(--ink); font: 14.5px/1.5 var(--texto);
+         background-color: var(--bg); background-image: var(--manchas); background-attachment: fixed; }
+  h1, h2, h3, h4, .vista h2 { font-family: var(--titulo); letter-spacing: -.012em; }
+
+  /* ---------- el jaguar de El Cielo ---------- */
+  .marca { display: flex; align-items: center; gap: 11px; }
+  .jaguar { width: 38px; height: 38px; flex: none; color: var(--accent-ink);
+            filter: drop-shadow(0 2px 4px rgba(28,36,22,.18)); }
+  .brand .name { background: linear-gradient(94deg, var(--accent-ink), var(--sun-ink) 120%);
+                 -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .top { border-bottom: 2px solid var(--accent-soft); }
+  .tabs button[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
+  @media (max-width: 640px) { .jaguar { width: 30px; height: 30px; } }
   button, input, select, textarea { font: inherit; color: inherit; }
   h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
   a { color: var(--accent-ink); }
@@ -56,7 +77,7 @@
   .top-in { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
   .brand { display: flex; flex-direction: column; line-height: 1.1; }
   .brand .eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
-  .brand .name { font-family: 'Fraunces', Georgia, serif; font-size: 22px; font-weight: 700; }
+  .brand .name { font-family: var(--titulo); font-size: 22px; font-weight: 700; }
   nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
   nav.tabs button { border: 0; background: transparent; padding: 8px 12px; border-radius: 999px; cursor: pointer; font-weight: 500; color: var(--ink-2); }
   nav.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
@@ -69,7 +90,7 @@
 
   main { max-width: 1160px; margin: 0 auto; padding-block: 22px 60px; padding-inline: 20px; }
   .vista > .head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-  .vista h2 { font-family: 'Fraunces', Georgia, serif; font-size: 28px; font-weight: 600; }
+  .vista h2 { font-family: var(--titulo); font-size: 28px; font-weight: 600; }
   .vista .sub { color: var(--ink-2); margin-top: 4px; max-width: 70ch; }
 
   /* ---- botones ---- */
@@ -137,15 +158,15 @@
   .paso-row details { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; background: var(--panel); }
   .paso-row summary { display: grid; grid-template-columns: 52px 1.4fr 1fr 1fr 1fr auto; gap: 12px; align-items: center; padding: 10px 14px; cursor: pointer; list-style: none; }
   .paso-row summary::-webkit-details-marker { display: none; }
-  .paso-row .cod { font-family: 'Fraunces', Georgia, serif; font-size: 20px; font-weight: 700; color: var(--accent-ink); }
+  .paso-row .cod { font-family: var(--titulo); font-size: 20px; font-weight: 700; color: var(--accent-ink); }
   .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); display: block; }
-  .paso-row pre { margin: 0; padding: 12px 14px 14px; border-top: 1px solid var(--line); white-space: pre-wrap; font: 13px/1.5 'Space Grotesk', system-ui, sans-serif; color: var(--ink); background: var(--bg); border-radius: 0 0 10px 10px; }
+  .paso-row pre { margin: 0; padding: 12px 14px 14px; border-top: 1px solid var(--line); white-space: pre-wrap; font: 13px/1.5 var(--texto); color: var(--ink); background: var(--bg); border-radius: 0 0 10px 10px; }
   .leyenda { color: var(--ink-2); font-size: 13px; margin-bottom: 14px; }
 
   /* ---- eventos ---- */
   .eventos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
   .evento { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-  .evento h3 { font-family: 'Fraunces', Georgia, serif; font-size: 20px; font-weight: 600; }
+  .evento h3 { font-family: var(--titulo); font-size: 20px; font-weight: 600; }
   .evento .fecha { color: var(--ink-2); font-size: 13px; }
   .evento .fila { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; align-items: center; }
   .evento .fila b { font-size: 15px; }
@@ -167,7 +188,7 @@
   .tm[aria-pressed="true"] { border-color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-ink); }
   .tm .ind { font-size: 12px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; }
   .tm .cifra { display: flex; align-items: baseline; gap: 6px; }
-  .tm .cifra b { font-family: 'Fraunces', Georgia, serif; font-size: 38px; font-weight: 600; line-height: 1; }
+  .tm .cifra b { font-family: var(--titulo); font-size: 38px; font-weight: 600; line-height: 1; }
   .tm .cifra span { color: var(--ink-2); font-size: 13px; }
   .medidor { position: relative; height: 14px; background: var(--grid); border-radius: 4px; overflow: visible; }
   .medidor > b { display: block; height: 100%; background: var(--serie); border-radius: 4px 2px 2px 4px; box-shadow: 0 0 0 2px var(--panel); }
@@ -194,7 +215,7 @@
   .ley i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
   .trim { margin-bottom: 26px; }
   .trim > header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-  .trim > header h3 { font-family: 'Fraunces', Georgia, serif; font-size: 20px; font-weight: 600; }
+  .trim > header h3 { font-family: var(--titulo); font-size: 20px; font-weight: 600; }
   .trim.activo > header h3 { color: var(--accent-ink); }
   .trim .sub-tabla { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 12px 0 6px; }
   .trim .tabla-wrap + .sub-tabla { margin-top: 14px; }
@@ -206,7 +227,7 @@
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
   .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
   .tile .lbl { font-size: 12px; color: var(--ink-2); font-weight: 600; text-transform: none; letter-spacing: 0; }
-  .tile .val { font-family: 'Fraunces', Georgia, serif; font-size: 34px; font-weight: 600; line-height: 1.1; margin-top: 4px; }
+  .tile .val { font-family: var(--titulo); font-size: 34px; font-weight: 600; line-height: 1.1; margin-top: 4px; }
   .tile .sub { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
   .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 800px) { .charts { grid-template-columns: 1fr; } }
@@ -241,7 +262,7 @@
   .sheet { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100%); background: var(--bg); border-left: 1px solid var(--line); box-shadow: var(--shadow); z-index: 30; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
   .sheet.wide { width: min(640px, 100%); }
   .sheet .close { position: absolute; top: 12px; right: 12px; }
-  .sheet h2 { font-family: 'Fraunces', Georgia, serif; font-size: 24px; font-weight: 600; padding-right: 40px; }
+  .sheet h2 { font-family: var(--titulo); font-size: 24px; font-weight: 600; padding-right: 40px; }
   .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 13px; }
   .datos div span.lbl { margin-bottom: 1px; }
   .sheet section > h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -282,7 +303,7 @@
   .inscrito .pago input { width: 84px; padding: 4px 6px; }
   .fin { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
   .fin div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
-  .fin div b { display: block; font-family: 'Fraunces', Georgia, serif; font-size: 20px; }
+  .fin div b { display: block; font-family: var(--titulo); font-size: 20px; }
   .gasto { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
   .gasto:last-child { border-bottom: 0; }
 
@@ -302,8 +323,8 @@
   .desglose td { padding: 5px 0; border-bottom: 1px solid var(--line); }
   .desglose td.r { text-align: right; white-space: nowrap; }
   .desglose tr.desc td { color: var(--accent-ink); }
-  .total { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Fraunces', Georgia, serif; font-size: 24px; font-weight: 600; }
-  .total small { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 13px; color: var(--ink-2); font-weight: 500; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--titulo); font-size: 24px; font-weight: 600; }
+  .total small { font-family: var(--texto); font-size: 13px; color: var(--ink-2); font-weight: 500; }
   .cat table { min-width: 0; }
   .cat table input, .cat table select { padding: 4px 6px; }
   .cat h4 { font-size: 13px; margin: 14px 0 6px; display: flex; justify-content: space-between; align-items: center; }
@@ -311,7 +332,7 @@
 
   /* ---- calendario ---- */
   .cal-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
-  .cal-top h3 { font-family: 'Fraunces', Georgia, serif; font-size: 20px; font-weight: 600; min-width: 190px; text-transform: capitalize; }
+  .cal-top h3 { font-family: var(--titulo); font-size: 20px; font-weight: 600; min-width: 190px; text-transform: capitalize; }
   .cal-top select { width: auto; }
   .cal-top label.sw { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; margin-left: auto; cursor: pointer; }
   .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -395,7 +416,7 @@
             background: var(--bg); padding: 24px; }
   .acceso-caja { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--line);
                  border-radius: 18px; padding: 28px 24px; box-shadow: var(--shadow); }
-  .acceso-caja h1 { font-family: Fraunces, serif; font-size: 22px; line-height: 1.2; margin: 0 0 6px; }
+  .acceso-caja h1 { font-family: var(--titulo); font-size: 22px; line-height: 1.2; margin: 0 0 6px; }
   .acceso-sub { color: var(--ink-2); margin: 0 0 20px; font-size: 14px; }
   .acceso-caja label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
   .acceso-caja input { width: 100%; box-sizing: border-box; padding: 11px 12px; font: inherit;
@@ -457,7 +478,7 @@
              border: 1px solid var(--line); cursor: pointer; text-align: left; font: inherit; }
   .op-tile:hover { border-color: var(--line-2); }
   .op-tile[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-ink); }
-  .op-tile .n { font-size: 26px; font-weight: 700; font-family: Fraunces, serif; line-height: 1.1; }
+  .op-tile .n { font-size: 26px; font-weight: 700; font-family: var(--titulo); line-height: 1.1; }
   .op-tile .t { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
   .op-tile.alerta .n { color: var(--rojo); }
 
@@ -508,7 +529,7 @@
   .faq-boton { position: fixed; right: 20px; bottom: 20px; z-index: 70;
                width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer;
                background: var(--bar); color: #fff; font-size: 24px; font-weight: 700;
-               font-family: Fraunces, serif; box-shadow: var(--shadow); }
+               font-family: var(--titulo); box-shadow: var(--shadow); }
   .faq-boton:hover { filter: brightness(1.12); }
   .faq-fondo { position: fixed; inset: 0; z-index: 71; background: rgba(19,26,17,.38); }
   .faq-caja { position: fixed; z-index: 72; right: 20px; bottom: 84px;
@@ -516,7 +537,7 @@
               background: var(--bg); border: 1px solid var(--line); border-radius: 18px;
               box-shadow: var(--shadow); padding: 18px 20px 22px; }
   .faq-caja header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-  .faq-caja h3 { margin: 0; font-family: Fraunces, serif; font-size: 19px; }
+  .faq-caja h3 { margin: 0; font-family: var(--titulo); font-size: 19px; }
   .faq-caja .x { margin-left: auto; border: 0; background: none; font-size: 17px;
                  cursor: pointer; color: var(--ink-2); }
   .faq-ayuda { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-2); }
@@ -529,6 +550,24 @@
                  color: var(--ink-2); white-space: pre-wrap; }
   .faq-item .copiar { margin: 0 14px 12px; }
   .faq-edit { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  /* ---------- historial ---------- */
+  .hist { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 12px;
+          padding: 11px 0; border-bottom: 1px solid var(--line); align-items: start; }
+  .hist .op { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+              text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+  .hist .op.creo   { background: var(--accent-soft); color: var(--accent-ink); }
+  .hist .op.cambio { background: var(--azul-soft);   color: var(--azul-ink); }
+  .hist .op.borro  { background: var(--rojo-soft);   color: var(--rojo); }
+  .hist .q { font-size: 14px; }
+  .hist .cuando { font-size: 12px; color: var(--ink-2); white-space: nowrap; text-align: right; }
+  .hist .d { grid-column: 2; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+  .hist .campos { grid-column: 2; margin-top: 5px; display: grid; gap: 3px; }
+  .hist .campo-cambio { font-size: 12px; background: var(--panel-2);
+                        padding: 4px 9px; border-radius: 7px; }
+  .hist .campo-cambio b { font-weight: 600; }
+  .hist .antes { color: var(--rojo); text-decoration: line-through; }
+  .hist .despues { color: var(--accent-ink); font-weight: 600; }
+
   /* ---------- incidencias ---------- */
   .inc { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px;
          align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -543,7 +582,7 @@
   .inc-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
                  gap: 8px; margin-bottom: 4px; }
   .inc-resumen div { padding: 10px 12px; border-radius: 10px; background: var(--panel-2); font-size: 13px; }
-  .inc-resumen b { display: block; font-size: 20px; font-family: Fraunces, serif; }
+  .inc-resumen b { display: block; font-size: 20px; font-family: var(--titulo); }
 
   .faq-edit input, .faq-edit textarea { width: 100%; box-sizing: border-box; padding: 7px 9px;
        font: inherit; font-size: 14px; color: var(--ink); background: var(--bg);
@@ -555,7 +594,22 @@
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><span class="eyebrow">El Cielo Adventures</span><span class="name">Panel</span></div>
+    <div class="marca">
+      <svg class="jaguar" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <path d="M22 34c-3-9-2-16 1-19 3-3 9 0 13 6" fill="currentColor" opacity=".9"/>
+      <path d="M78 34c3-9 2-16-1-19-3-3-9 0-13 6" fill="currentColor" opacity=".9"/>
+      <circle cx="27" cy="23" r="3.2" fill="var(--bg)"/><circle cx="73" cy="23" r="3.2" fill="var(--bg)"/>
+      <path d="M50 18c18 0 30 12 30 29 0 20-13 35-30 35S20 67 20 47c0-17 12-29 30-29z" fill="currentColor"/>
+      <path d="M31 44c3-4 9-4 12 0-3 4-9 4-12 0z" fill="var(--bg)"/>
+      <path d="M57 44c3-4 9-4 12 0-3 4-9 4-12 0z" fill="var(--bg)"/>
+      <circle cx="37" cy="44" r="2" fill="currentColor"/><circle cx="63" cy="44" r="2" fill="currentColor"/>
+      <path d="M50 54l-5 6h10l-5-6z" fill="var(--bg)"/>
+      <path d="M50 60v5M50 65c-3 3-8 2-9-1M50 65c3 3 8 2 9-1" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <path d="M26 58h9M26 63h8M74 58h-9M74 63h-8" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+      <g fill="var(--bg)" opacity=".5"><circle cx="44" cy="31" r="1.4"/><circle cx="50" cy="28" r="1.4"/><circle cx="56" cy="31" r="1.4"/><circle cx="33" cy="35" r="1.2"/><circle cx="67" cy="35" r="1.2"/></g>
+    </svg>
+      <div class="brand"><span class="eyebrow">El Cielo Adventures</span><span class="name">Panel</span></div>
+    </div>
     <nav class="tabs" role="tablist" aria-label="Secciones">
       <button role="tab" aria-selected="true" data-vista="hoy" id="tab-hoy">Hoy <span class="cnt" id="cnt-hoy">0</span></button>
       <button role="tab" aria-selected="false" data-vista="tablero" id="tab-tablero">Tablero</button>
@@ -821,6 +875,7 @@
       <button type="button" data-aj="precios" aria-pressed="true">Precios</button>
       <button type="button" data-aj="proveedores" aria-pressed="false">Proveedores</button>
       <button type="button" data-aj="faq" aria-pressed="false">Preguntas frecuentes</button>
+      <button type="button" data-aj="historial" aria-pressed="false">Historial</button>
       <button type="button" data-aj="equipo" aria-pressed="false" id="aj-btn-equipo" hidden>Equipo</button>
     </nav>
 
@@ -859,6 +914,14 @@
           <div class="botones"><button class="btn primary" type="submit">Agregar pregunta</button></div>
         </form>
       </div>
+    </div>
+
+    <div class="aj-panel" id="aj-historial" hidden>
+      <p class="sub">Todo lo que se ha hecho en el sistema, quién lo hizo y a qué hora.
+        Esto lo escribe la base de datos sola: nadie puede borrarlo ni cambiarlo,
+        ni siquiera tú. Se muestran los últimos 400 movimientos.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 10px" id="hist-filtros"></div>
+      <div id="hist-lista"></div>
     </div>
 
     <div class="aj-panel" id="aj-equipo" hidden>
@@ -2182,7 +2245,7 @@
   let ajActivo = 'precios';
   function verAjuste(cual) {
     ajActivo = cual;
-    ['precios', 'proveedores', 'faq', 'equipo'].forEach(k => {
+    ['precios', 'proveedores', 'faq', 'historial', 'equipo'].forEach(k => {
       const panel = $('#aj-' + k); if (panel) panel.hidden = k !== cual;
     });
     document.querySelectorAll('#aj-nav button').forEach(b =>
@@ -2360,6 +2423,77 @@
     });
   }
 
+  // ---------- historial de cambios ----------
+  // Lo escribe la base de datos, no el panel. Aquí solo se lee y se ordena para
+  // que se entienda sin ser programador.
+  const NOMBRE_TABLA = {
+    leads: 'un lead', seguimientos: 'el historial de un lead',
+    reservaciones: 'una reservación', checklist_reserva: 'el checklist de una estancia',
+    gastos_reserva: 'un gasto de reservación', pagos: 'un pago',
+    cotizaciones: 'una cotización', cotizacion_servicios: 'un servicio cotizado',
+    bloqueos: 'un bloqueo de cabaña', agenda_actividades: 'una actividad agendada',
+    eventos: 'un evento', evento_tareas: 'una tarea de evento',
+    inscripciones: 'un inscrito', gastos_evento: 'un gasto de evento',
+    metas: 'una meta', embudos: 'un embudo', pasos_embudo: 'un paso del embudo',
+    cabanas: 'una cabaña', temporadas: 'una temporada', servicios: 'un precio',
+    proveedores: 'un proveedor', publicaciones: 'una publicación',
+    plan_dia: 'una tarea del día', rutina_tareas: 'una tarea de la rutina',
+    equipo: 'los permisos de alguien', incidencias: 'un registro de lo que salió mal',
+    ajustes: 'un ajuste', checklist_catalogo: 'el catálogo de checklist',
+    evento_tareas_catalogo: 'el catálogo de tareas de evento'
+  };
+  const NOMBRE_CAMPO = {
+    nombre: 'nombre', celular: 'celular', personas: 'personas', noches: 'noches',
+    total: 'total', monto: 'monto', estado: 'estado', paso_actual: 'paso',
+    proxima_fecha: 'próxima fecha', fecha_llegada: 'llegada', fecha_salida: 'salida',
+    precio_base: 'precio por noche', precio: 'precio', valor_meta: 'meta',
+    hecho: 'hecho', activo: 'activo', activa: 'activa', es_dueno: 'es dueño',
+    dinero: 'permiso de dinero', borrar: 'permiso de borrar',
+    limpieza_hecha: 'limpieza hecha', estado_transporte: 'estado del 4x4',
+    comentarios: 'comentarios', nota: 'nota', plantilla: 'mensaje'
+  };
+  const valorLegible = v => {
+    if (v === null || v === undefined || v === '') return '(vacío)';
+    if (v === true || v === 'true') return 'sí';
+    if (v === false || v === 'false') return 'no';
+    const t = String(v);
+    return t.length > 60 ? t.slice(0, 60) + '…' : t;
+  };
+  let filtroHist = 'todo';
+
+  function renderHistorial() {
+    const caja = $('#hist-lista'); if (!caja) return;
+    const H = S.historial || [];
+
+    const gente = [...new Set(H.map(x => x.quien))].slice(0, 5);
+    $('#hist-filtros').innerHTML =
+      [['todo', 'Todo']].concat(gente.map(g => [g, g.split('@')[0]])).map(f =>
+        '<button type="button" class="btn small' + (filtroHist === f[0] ? '' : ' ghost') +
+        '" data-act="hist-filtro" data-f="' + h(f[0]) + '" aria-pressed="' + (filtroHist === f[0]) + '">' +
+        h(f[1]) + '</button>').join('');
+
+    const lista = filtroHist === 'todo' ? H : H.filter(x => x.quien === filtroHist);
+    caja.innerHTML = lista.length ? lista.slice(0, 200).map(x => {
+      const op = x.operacion === 'creó' ? 'creo' : x.operacion === 'borró' ? 'borro' : 'cambio';
+      const cuando = new Date(x.cuando);
+      const campos = x.cambios ? Object.keys(x.cambios).slice(0, 6).map(k =>
+        '<div class="campo-cambio"><b>' + h(NOMBRE_CAMPO[k] || k) + ':</b> ' +
+        '<span class="antes">' + h(valorLegible(x.cambios[k].antes)) + '</span> → ' +
+        '<span class="despues">' + h(valorLegible(x.cambios[k].despues)) + '</span></div>').join('') : '';
+      return '<div class="hist">' +
+        '<span class="op ' + op + '">' + h(x.operacion) + '</span>' +
+        '<div><div class="q">' + h(NOMBRE_TABLA[x.tabla] || x.tabla) +
+        (x.resumen ? ' · <b>' + h(x.resumen) + '</b>' : '') + '</div>' +
+        '<div class="d">' + h(x.quien.split('@')[0]) + '</div></div>' +
+        '<div class="cuando">' + h(fmtFecha(String(x.cuando).slice(0, 10))) + '<br>' +
+        h(cuando.toTimeString().slice(0, 5)) + '</div>' +
+        (campos ? '<div class="campos">' + campos + '</div>' : '') +
+        '</div>';
+    }).join('')
+      : '<p style="color:var(--ink-2);font-size:13px">Todavía no hay movimientos registrados. ' +
+        'El historial empieza a llenarse en cuanto el equipo use el panel.</p>';
+  }
+
   // ---------- equipo y permisos ----------
   // Ojo: esconder una pestaña NO es seguridad. La seguridad la aplica la base
   // de datos. Esto solo evita que alguien vea botones que no le van a servir.
@@ -2432,7 +2566,7 @@
     renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero();
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
     renderReservas(); renderAnuncios(); renderProveedores(); renderFaq();
-    renderIncidencias(); acomodarPorPermisos();
+    renderIncidencias(); renderHistorial(); acomodarPorPermisos();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
       if (f.dataset.tipo === 'reserva') renderReserva(f.dataset.id);
@@ -2823,6 +2957,7 @@
     // confirmaciones de borrado
     if (act === 'res-filtro') { filtroRes = b.dataset.f; renderReservas(); return; }
     if (act === 'inc-filtro') { filtroInc = b.dataset.f; renderIncidencias(); return; }
+    if (act === 'hist-filtro') { filtroHist = b.dataset.f; renderHistorial(); return; }
     if (act === 'inc-resolver') {
       const x = (S.incidencias || []).find(y => String(y.id) === b.dataset.id);
       if (x) {
