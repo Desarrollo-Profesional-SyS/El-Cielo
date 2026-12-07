@@ -135,7 +135,15 @@ def a_dinero(v):
         return None
     if isinstance(v, (int, float)):
         return round(float(v), 2)
-    t = texto(v).replace(",", "").replace("$", "").replace("MXN", "")
+    t = texto(v).replace("$", "").replace("MXN", "").strip()
+    # En el Excel hay cantidades escritas con coma decimal: "$3,500,00" son tres
+    # mil quinientos, no trescientos cincuenta mil. Si después de la última coma
+    # vienen exactamente dos dígitos y no hay punto, esa coma es el decimal.
+    if "," in t and "." not in t and re.search(r",\d{2}$", t):
+        corte = t.rfind(",")
+        t = t[:corte].replace(",", "") + "." + t[corte + 1:]
+    else:
+        t = t.replace(",", "")
     m = re.search(r"-?\d+(\.\d+)?", t)
     return round(float(m.group()), 2) if m else None
 

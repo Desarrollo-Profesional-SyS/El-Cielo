@@ -794,11 +794,16 @@
   const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
   // ---------- fechas ----------
+  // Compara dos textos que pueden venir vacíos (hay eventos sin fecha
+  // confirmada). Lo vacío se va al final en lugar de romper el orden.
+  const cmp = (a, b) => (a == null || a === '') ? ((b == null || b === '') ? 0 : 1)
+                      : ((b == null || b === '') ? -1 : String(a).localeCompare(String(b)));
+
   const hoy = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1, 12); };
+  const parse = s => { if (!s) return null; const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d || 1, 12); };
   const addDays = (d, n) => { const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; };
-  const dias = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
+  const dias = (a, b) => { const x = parse(a), y = parse(b); return (x && y) ? Math.round((x - y) / 864e5) : null; };
   const HOY = iso(hoy());
   const MES_ACTUAL = HOY.slice(0, 7);
   function sumarDias(d, n, habiles) {
@@ -807,12 +812,12 @@
     while (k < n) { x = addDays(x, 1); if (x.getDay() !== 0 && x.getDay() !== 6) k++; }
     return x;
   }
-  const fmtFecha = s => parse(s).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
-  const fmtMes = s => parse(s + '-01').toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+  const fmtFecha = s => { const d = parse(s); return d ? d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : 'sin fecha'; };
+  const fmtMes = s => { const d = s ? parse(s + '-01') : null; return d ? d.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }) : 'sin mes'; };
   const fmtLargo = d => d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
   const fmtMonto = n => n == null ? '' : '$' + Number(n).toLocaleString('es-MX');
-  const fmtTel = (lada, cel) => (lada === '52' ? '' : '+' + lada + ' ') + cel.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
-  const enDias = f => { const n = dias(f, HOY); return n === 0 ? 'hoy' : n > 0 ? 'en ' + n + (n === 1 ? ' día' : ' días') : 'hace ' + (-n) + (n === -1 ? ' día' : ' días'); };
+  const fmtTel = (lada, cel) => (lada === '52' ? '' : '+' + lada + ' ') + String(cel || '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+  const enDias = f => { const n = dias(f, HOY); return n === null ? 'sin fecha' : n === 0 ? 'hoy' : n > 0 ? 'en ' + n + (n === 1 ? ' día' : ' días') : 'hace ' + (-n) + (n === -1 ? ' día' : ' días'); };
 
   // ---------- reglas del embudo (idénticas a schema.sql) ----------
   function resolver(codigo, destino) {
@@ -975,7 +980,7 @@
         add(e.publicacion, 'Mensaje', 'Compartir en la comunidad: ' + e.nombre, 'Comunidad WhatsApp', e.id);
       }
     });
-    return out.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.tipo.localeCompare(b.tipo));
+    return out.sort((a, b) => cmp(a.fecha, b.fecha) || cmp(a.tipo, b.tipo));
   }
   function completar(o) {
     if (!o || !o.leads) return semilla();
@@ -1228,7 +1233,7 @@
   }
   function renderHoy() {
     renderSelectorEmbudo();
-    const lista = pendientesHoy().sort((a, b) => a.proxima.localeCompare(b.proxima) || ordenDe(a.embudo, a.paso) - ordenDe(b.embudo, b.paso));
+    const lista = pendientesHoy().sort((a, b) => cmp(a.proxima, b.proxima) || ordenDe(a.embudo, a.paso) - ordenDe(b.embudo, b.paso));
     const nuevos = lista.filter(l => !l.enviado).length;
     const retrasados = lista.filter(l => l.enviado && dias(HOY, l.proxima) > 0).length;
     $('#hoy-titulo').textContent = 'Hoy, ' + fmtLargo(hoy());
@@ -1239,7 +1244,7 @@
     if (!lista.length) { $('#hoy-lista').innerHTML = '<div class="vacio">Sin pendientes por hoy. Registra un lead o revisa mañana.</div>'; return; }
     const grupos = new Map();
     lista.forEach(l => { if (!grupos.has(l.paso)) grupos.set(l.paso, []); grupos.get(l.paso).push(l); });
-    const codigos = [...grupos.keys()].sort((a, b) => (grupos.get(a)[0].embudo + a).localeCompare(grupos.get(b)[0].embudo + b));
+    const codigos = [...grupos.keys()].sort((a, b) => cmp(grupos.get(a)[0].embudo + a, grupos.get(b)[0].embudo + b));
     $('#hoy-lista').innerHTML = codigos.map(c => {
       const ls = grupos.get(c), p = pasoDe(ls[0].embudo, ls[0].paso) || { nombre: '' };
       return '<section class="grupo"><header><h3>Paso <b>' + h(c) + '</b> · ' + h(p.nombre) + '</h3><span class="n">' + ls.length + '</span></header>' +
@@ -1275,7 +1280,7 @@
     $('#sel-todos').checked = n > 0 && ls.every(l => sel.has(l.id));
   }
   function renderEventos() {
-    const evs = [...S.eventos].sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const evs = [...S.eventos].sort((a, b) => cmp(a.fecha, b.fecha));
     const activos = evs.filter(e => e.estado === 'planeado' || e.estado === 'publicado');
     $('#cnt-eventos').textContent = activos.length;
     const venc = activos.reduce((a, e) => a + tareasVenc(e).length, 0);
@@ -1346,7 +1351,7 @@
       '<button class="btn small ghost" data-act="meta-trim" data-n="1" aria-label="Trimestre siguiente"' + (i >= trimestres.length - 1 ? ' disabled' : '') + '>▶</button>' +
       (metaTrim === T_ACTUAL ? '<span class="badge hoy">en curso</span>' : '<button class="btn small" data-act="meta-trim-hoy">Ir al trimestre en curso</button>');
 
-    const tri = S.metas.filter(m => m.periodo === 'trimestre' && trimestreDe(m.desde) === metaTrim).sort((a, b) => a.indicador.localeCompare(b.indicador));
+    const tri = S.metas.filter(m => m.periodo === 'trimestre' && trimestreDe(m.desde) === metaTrim).sort((a, b) => cmp(a.indicador, b.indicador));
     if (!S.metas.some(m => m.indicador === metaInd && trimestreDe(m.desde) === metaTrim)) metaInd = tri.length ? tri[0].indicador : 'reservas';
     $('#metas-tarjetas').innerHTML = tri.map(m => {
       const av = avanceMeta(m), pct = Math.min(100, 100 * av / m.meta), t = Math.round(100 * avanceTiempo(m)), e = estadoMeta(m);
@@ -1391,8 +1396,8 @@
     if (!trimestres.length) { $('#metas-lista').innerHTML = '<div class="vacio">Sin metas. Agrega la primera.</div>'; return; }
     $('#metas-lista').innerHTML = trimestres.map(t => {
       const dentro = S.metas.filter(m => trimestreDe(m.desde) === t);
-      const tri = dentro.filter(m => m.periodo === 'trimestre').sort((a, b) => a.indicador.localeCompare(b.indicador));
-      const men = dentro.filter(m => m.periodo === 'mes').sort((a, b) => a.desde.localeCompare(b.desde) || a.indicador.localeCompare(b.indicador));
+      const tri = dentro.filter(m => m.periodo === 'trimestre').sort((a, b) => cmp(a.indicador, b.indicador));
+      const men = dentro.filter(m => m.periodo === 'mes').sort((a, b) => cmp(a.desde, b.desde) || cmp(a.indicador, b.indicador));
       const tabla = ls => '<div class="tabla-wrap"><table><thead><tr><th>Objetivo</th><th>Indicador</th><th>Periodo</th><th class="r">Meta</th><th class="r">Avance</th><th>Progreso</th><th></th></tr></thead><tbody>' +
         ls.map(m => filaMeta(m, 7)).join('') + '</tbody></table></div>';
       return '<section class="trim' + (t === T_ACTUAL ? ' activo' : '') + '"><header><h3>' + h(nombreTrimestre(t)) + '</h3>' +
@@ -1456,7 +1461,7 @@
     const cerrados = reservaron + cancelados;
     const conv = cerrados ? Math.round(100 * reservaron / cerrados) : 0;
     const montoRes = S.leads.filter(l => l.reserva && l.reserva.llegada >= desde).reduce((a, l) => a + l.reserva.total, 0);
-    const proximo = [...S.eventos].filter(e => e.fecha >= HOY && e.estado !== 'cancelado').sort((a, b) => a.fecha.localeCompare(b.fecha))[0];
+    const proximo = [...S.eventos].filter(e => e.fecha && e.fecha >= HOY && e.estado !== 'cancelado').sort((a, b) => cmp(a.fecha, b.fecha))[0];
     $('#tiles').innerHTML = [
       ['Por atender hoy', pendientesHoy().length, 'en la lista de hoy'],
       ['Activos en el embudo', activos.length, 'sin cerrar'],
@@ -1488,7 +1493,7 @@
     $('#metas-mini').innerHTML = (mt.length ? '<div class="lbl">Trimestre</div>' + mini(mt) : '') +
       (mm.length ? '<div class="lbl" style="margin-top:8px">' + fmtMes(MES_ACTUAL) + '</div>' + mini(mm) : '') ||
       '<div style="color:var(--ink-2)">Sin metas para este periodo.</div>';
-    const evs = S.eventos.filter(e => e.estado === 'planeado' || e.estado === 'publicado').sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const evs = S.eventos.filter(e => e.estado === 'planeado' || e.estado === 'publicado').sort((a, b) => cmp(a.fecha, b.fecha));
     $('#eventos-mini').innerHTML = evs.map(e => { const vc = tareasVenc(e).length, pct = e.cupo ? Math.min(100, Math.round(100 * e.inscritos.length / e.cupo)) : 0;
       return '<div class="m"><span><b>' + h(e.nombre) + '</b> · ' + fmtFecha(e.fecha) + (vc ? ' · <span class="alerta">' + vc + ' tareas vencidas</span>' : '') + '</span><b class="num">' + e.inscritos.length + '/' + (e.cupo || '—') + ' · ' + fmtMonto(ingresosEv(e)) + '</b><div class="prog"><b style="width:' + pct + '%"></b></div></div>'; }).join('') || '<div style="color:var(--ink-2)">Sin eventos en curso.</div>';
   }
@@ -1757,8 +1762,16 @@
   // ---------- calendario ----------
   let cal = { mes: MES_ACTUAL, cabana: '', publico: false };
   function itemsCalendario() {
-    const m = {}; const push = (f, it) => { (m[f] = m[f] || []).push(it); };
-    const rango = (desde, hasta, it) => { let d = parse(desde), n = 0; while (iso(d) < hasta && n < 90) { push(iso(d), it); d = addDays(d, 1); n++; } };
+    const m = {};
+    // Lo que no tiene fecha no se puede poner en el calendario; se omite en
+    // lugar de romperlo (hay eventos y reservas del Excel sin fecha).
+    const push = (f, it) => { if (!f) return; (m[f] = m[f] || []).push(it); };
+    const rango = (desde, hasta, it) => {
+      if (!desde && !hasta) return;
+      if (!desde || !hasta) { push(desde || hasta, it); return; }   // solo un día
+      let d = parse(desde), n = 0;
+      while (d && iso(d) < hasta && n < 90) { push(iso(d), it); d = addDays(d, 1); n++; }
+    };
     S.leads.forEach(l => { if (l.reserva) rango(l.reserva.llegada, l.reserva.salida, { tipo: 'reserva', cab: l.reserva.cabana, label: nombreDe(l), id: l.id, leadId: l.id }); });
     S.reservas.forEach(r => rango(r.llegada, r.salida, { tipo: 'reserva', cab: r.cabana, label: r.nombre + ' · ' + r.origen, id: r.id, extraId: r.id }));
     S.bloqueos.forEach(b => rango(b.desde, b.hasta, { tipo: 'bloqueo', cab: b.cabanaId, label: b.motivo, id: b.id }));
@@ -2285,6 +2298,9 @@
       try { v = localStorage.getItem(CLAVE + '-vista') || 'hoy'; } catch (e) { /* nada */ }
       verVista(v);
     } catch (e) {
+      // El detalle completo va a la consola del navegador: sirve para saber
+      // exactamente qué dato está fallando sin tener que adivinar.
+      console.error('Fallo al abrir el panel:', e);
       mostrar('cargando', false);
       mostrar('acceso', true);
       errorAcceso('No se pudo cargar la información: ' + e.message);
