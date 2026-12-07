@@ -433,6 +433,67 @@
   .eq-nota { margin: 18px 0 0; padding: 14px 16px; background: var(--panel-2);
              border-radius: 12px; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
   .eq-nota b { color: var(--ink); }
+
+  /* ---------- anuncios: lo urgente, arriba y a la vista ---------- */
+  .anuncios { display: grid; gap: 8px; margin: 0 0 22px; }
+  .anuncio { display: flex; gap: 12px; align-items: center; padding: 12px 16px;
+             border-radius: 12px; border: 1px solid var(--line); background: var(--panel);
+             font-size: 14px; }
+  .anuncio b { font-weight: 600; }
+  .anuncio .cuando { margin-left: auto; font-size: 12px; font-weight: 600;
+                     padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .anuncio.urge   { background: var(--rojo-soft); border-color: transparent; }
+  .anuncio.urge   .cuando { background: var(--rojo); color: #fff; }
+  .anuncio.pronto { background: var(--sun-soft); border-color: transparent; }
+  .anuncio.pronto .cuando { background: var(--sun-ink); color: #fff; }
+  .anuncio.info   { background: var(--azul-soft); border-color: transparent; }
+  .anuncio.info   .cuando { background: var(--azul-ink); color: #fff; }
+  .anuncio .ico { font-size: 17px; line-height: 1; }
+
+  /* ---------- reservas ---------- */
+  .op-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+              gap: 10px; margin: 18px 0; }
+  .op-tile { padding: 14px 16px; border-radius: 14px; background: var(--panel);
+             border: 1px solid var(--line); cursor: pointer; text-align: left; font: inherit; }
+  .op-tile:hover { border-color: var(--line-2); }
+  .op-tile[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-ink); }
+  .op-tile .n { font-size: 26px; font-weight: 700; font-family: Fraunces, serif; line-height: 1.1; }
+  .op-tile .t { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
+  .op-tile.alerta .n { color: var(--rojo); }
+
+  .res-card { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px;
+              padding: 14px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .res-card:hover { background: var(--panel-2); }
+  .res-card .quien { font-weight: 600; }
+  .res-card .donde { font-size: 13px; color: var(--ink-2); }
+  .res-card .cuando { font-size: 13px; text-align: right; white-space: nowrap; }
+  .res-card .plata { font-size: 13px; text-align: right; }
+  .res-card .avisos { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px;
+          background: var(--panel-2); color: var(--ink-2); }
+  .pill.rojo { background: var(--rojo-soft); color: var(--rojo); }
+  .pill.sol  { background: var(--sun-soft); color: var(--sun-ink); }
+  .pill.verde{ background: var(--accent-soft); color: var(--accent-ink); }
+  .pill.azul { background: var(--azul-soft); color: var(--azul-ink); }
+
+  .bloque { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 0 0 14px; }
+  .bloque h4 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase;
+               letter-spacing: .05em; color: var(--ink-2); }
+  .campo { display: grid; grid-template-columns: 130px 1fr; gap: 10px;
+           align-items: center; margin-bottom: 9px; font-size: 14px; }
+  .campo > label { color: var(--ink-2); font-size: 13px; }
+  .campo input, .campo select { width: 100%; box-sizing: border-box; padding: 7px 9px;
+           font: inherit; font-size: 14px; color: var(--ink); background: var(--bg);
+           border: 1px solid var(--line-2); border-radius: 8px; }
+  .campo input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent-ink); }
+  .chk-momento { margin-bottom: 14px; }
+  .chk-momento h5 { margin: 0 0 7px; font-size: 12px; font-weight: 700;
+                    text-transform: uppercase; letter-spacing: .05em; color: var(--accent-ink); }
+  .chk-item { display: flex; gap: 9px; align-items: flex-start; padding: 7px 0;
+              border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+  .chk-item.hecha label { text-decoration: line-through; color: var(--ink-2); }
+  .chk-item input { margin-top: 2px; width: 17px; height: 17px; accent-color: var(--accent-ink); flex: none; }
+  .chk-item .firma { margin-left: auto; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -446,6 +507,7 @@
       <button role="tab" aria-selected="false" data-vista="metas" id="tab-metas">Metas</button>
       <button role="tab" aria-selected="false" data-vista="leads" id="tab-leads">Leads</button>
       <button role="tab" aria-selected="false" data-vista="embudo" id="tab-embudo">Embudo</button>
+      <button role="tab" aria-selected="false" data-vista="reservas" id="tab-reservas">Reservas <span class="cnt" id="cnt-reservas">0</span></button>
       <button role="tab" aria-selected="false" data-vista="eventos" id="tab-eventos">Eventos <span class="cnt ok" id="cnt-eventos">0</span></button>
       <button role="tab" aria-selected="false" data-vista="cotizador" id="tab-cotizador">Cotizador</button>
       <button role="tab" aria-selected="false" data-vista="calendario" id="tab-calendario">Calendario</button>
@@ -465,6 +527,7 @@
       <div><h2 id="hoy-titulo">Hoy</h2><div class="sub" id="hoy-sub"></div></div>
       <button class="btn primary" id="btn-nuevo" type="button">+ Registrar lead</button>
     </div>
+    <div class="anuncios" id="anuncios" hidden></div>
     <div class="panel" id="registro" hidden>
       <form id="form-lead" class="grid" autocomplete="off">
         <label class="f">Celular (WhatsApp)<input id="f-cel" required placeholder="834 123 4567" inputmode="tel"></label>
@@ -650,6 +713,15 @@
       <div id="pub-lista"></div>
     </div>
   </section>
+  <!-- ================= RESERVAS ================= -->
+  <section class="vista" id="vista-reservas" role="tabpanel" aria-labelledby="tab-reservas" hidden>
+    <h2>Reservas</h2>
+    <p class="sub">Todo lo de cada estancia en un solo lugar: quién llega, qué debe,
+      el 4x4, la limpieza y los pasos que no se pueden olvidar.</p>
+    <div class="op-tiles" id="res-tablero"></div>
+    <div id="res-lista"></div>
+  </section>
+
   <!-- ================= EQUIPO ================= -->
   <section class="vista" id="vista-equipo" role="tabpanel" aria-labelledby="tab-equipo" hidden>
     <h2>Equipo</h2>
@@ -1179,9 +1251,28 @@
     log(lead, { tipo: 'cambio', paso: lead.paso, nota: 'Cerrado como ' + estado });
     if (!silencioso) { guardar(); render(); toast('Lead ' + estado + '.'); }
   }
+  const sumaPagos = o => (o.pagos || []).reduce((a, x) => a + (x.monto || 0), 0);
+  const recalcPagado = o => { o.pagado = sumaPagos(o); return o.pagado; };
+  const checklistNuevo = () => (S.checklistCatalogo || []).map(c =>
+    ({ id: c.id, momento: c.momento, tarea: c.tarea, hecho: false, por: '', cuando: null }));
+
   function reservar(lead, r) {
     if (!cabanaLibre(r.cabana, r.llegada, r.salida)) { toast('Esa cabaña ya está reservada o bloqueada en esas fechas.'); return false; }
-    lead.reserva = { cabana: r.cabana, llegada: r.llegada, salida: r.salida, total: r.total, pagado: r.anticipo || 0, checklist: CHECKLIST.map(() => false) };
+    // Una reservación de verdad, en la lista de reservaciones. Antes vivía solo
+    // dentro del lead y se perdía al recargar la página.
+    const nueva = {
+      id: nuevoId('res'), leadId: lead.id, cabana: r.cabana,
+      nombre: nombreDe(lead), lada: lead.lada, celular: lead.celular,
+      personas: lead.personas, hora: '', llegada: r.llegada, salida: r.salida,
+      total: r.total, origen: 'Directa', nota: '', estado: 'apartada',
+      pagos: (r.anticipo > 0 ? [{ id: nuevoId('pg'), monto: r.anticipo, tipo: 'anticipo', fecha: HOY, metodo: '', nota: 'Anticipo al reservar' }] : []),
+      ocupaTransporte: false, transporteEstado: '', transporteCon: null, transporteMonto: 0,
+      limpiezaHecha: false, limpiezaPor: '', limpiezaEn: null, limpiezaRapida: false, diasLimpiar: null,
+      checklist: checklistNuevo(), gastos: []
+    };
+    recalcPagado(nueva);
+    S.reservas.push(nueva);
+    lead.reserva = nueva;
     Object.assign(lead, { estado: 'reservo', paso: '9', enviado: false, fechaPaso: HOY, proxima: null, monto: lead.monto || r.total });
     log(lead, { tipo: 'cambio', paso: '9', nota: 'Reservó ' + fmtFecha(r.llegada) + ' al ' + fmtFecha(r.salida) });
     guardar(); render(); toast('Reservación creada con su checklist de 12 tareas.');
@@ -1510,7 +1601,7 @@
     const cancelados = S.leads.filter(l => l.estado === 'cancelado' && l.fechaPaso >= desde).length;
     const cerrados = reservaron + cancelados;
     const conv = cerrados ? Math.round(100 * reservaron / cerrados) : 0;
-    const montoRes = S.leads.filter(l => l.reserva && l.reserva.llegada >= desde).reduce((a, l) => a + l.reserva.total, 0);
+    const montoRes = S.reservas.filter(r => r.estado !== 'cancelada' && r.llegada && r.llegada >= desde).reduce((a, r) => a + (r.total || 0), 0);
     const proximo = [...S.eventos].filter(e => e.fecha && e.fecha >= HOY && e.estado !== 'cancelado').sort((a, b) => cmp(a.fecha, b.fecha))[0];
     $('#tiles').innerHTML = [
       ['Por atender hoy', pendientesHoy().length, 'en la lista de hoy'],
@@ -1592,8 +1683,9 @@
         '<div><span class="lbl">Cabaña</span>' + h(cab ? cab.nombre : '') + '</div><div><span class="lbl">Fechas</span>' + fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + '</div>' +
         '<div><span class="lbl">Total</span>' + fmtMonto(r.total) + '</div><div><span class="lbl">Pagado / saldo</span>' + fmtMonto(r.pagado) + ' / ' + fmtMonto(r.total - r.pagado) + '</div></div>' +
         (r.pagado < r.total ? '<p style="margin:10px 0 0"><button class="btn small" data-act="liquidar" data-id="' + l.id + '">Registrar liquidación de ' + fmtMonto(r.total - r.pagado) + '</button></p>' : '') +
-        '<h3 style="margin-top:14px">Checklist de estancia · ' + r.checklist.filter(Boolean).length + ' de ' + r.checklist.length + '</h3><ul class="check">' +
-        CHECKLIST.map((c, i) => '<li class="' + (r.checklist[i] ? 'hecho' : '') + '"><input type="checkbox" id="chk-' + l.id + '-' + i + '" data-act="chk" data-id="' + l.id + '" data-i="' + i + '"' + (r.checklist[i] ? ' checked' : '') + '><span class="m">' + c[0] + '</span><label for="chk-' + l.id + '-' + i + '">' + h(c[1]) + '</label></li>').join('') + '</ul></section>';
+        '<p style="margin:10px 0 0"><button class="btn small ghost" data-act="ver-reserva" data-id="' + h(String(r.id)) + '">Abrir la reservación completa</button></p>' +
+        '<h3 style="margin-top:14px">Checklist de estancia · ' + (r.checklist || []).filter(c => c.hecho).length + ' de ' + (r.checklist || []).length + '</h3><ul class="check">' +
+        (r.checklist || []).map(c => '<li class="' + (c.hecho ? 'hecho' : '') + '"><input type="checkbox" id="chk-' + l.id + '-' + c.id + '" data-act="chk" data-id="' + l.id + '" data-i="' + c.id + '"' + (c.hecho ? ' checked' : '') + '><span class="m">' + h(c.momento) + '</span><label for="chk-' + l.id + '-' + c.id + '">' + h(c.tarea) + '</label></li>').join('') + '</ul></section>';
     } else if (l.estado === 'activo') {
       const precio = l.monto || (l.destino === 'Gómez Farías' ? 2500 : 8299);
       reserva = '<section class="caja"><h3>Convertir en reservación</h3><form id="form-reserva" class="grid" data-id="' + l.id + '">' +
@@ -1701,6 +1793,243 @@
   let scrollFicha = 0;
   document.addEventListener('scroll', e => { if (e.target && e.target.id === 'ficha') scrollFicha = e.target.scrollTop; }, true);
   function cerrarFicha() { $('#ficha').hidden = true; $('#backdrop').hidden = true; delete $('#ficha').dataset.id; delete $('#ficha').dataset.tipo; fichaEdit = false; evEdit = false; }
+  // ---------- reservas: qué le falta a cada estancia ----------
+  const CONFIRMADO = ['PAGADO', 'CONFIRMADO', 'NO APLICA'];
+  const resId = id => (S.reservas || []).find(r => String(r.id) === String(id));
+
+  function pendientesDe(r) {
+    const saldo = Math.max(0, (r.total || 0) - (r.pagado || 0));
+    const viva = r.estado !== 'cancelada';
+    const haceQuince = iso(addDays(hoy(), -15));
+    return {
+      saldo: saldo,
+      dias: r.llegada ? dias(r.llegada, HOY) : null,     // negativo = ya pasó
+      llegaHoy: viva && r.llegada === HOY,
+      saleHoy: viva && r.salida === HOY,
+      dentro: viva && r.llegada && r.salida && r.llegada <= HOY && r.salida > HOY,
+      porVenir: viva && r.llegada && r.llegada > HOY,
+      debe: viva && saldo > 0 && (!r.salida || r.salida >= iso(addDays(hoy(), -30))),
+      faltaTransporte: viva && r.ocupaTransporte &&
+        CONFIRMADO.indexOf(String(r.transporteEstado || '').toUpperCase()) < 0 &&
+        (!r.salida || r.salida >= HOY),
+      faltaLimpiar: viva && r.salida && r.salida <= HOY && !r.limpiezaHecha && r.salida >= haceQuince,
+      checklistPendiente: (r.checklist || []).filter(c => !c.hecho).length
+    };
+  }
+
+  // ---------- anuncios: lo que hay que saber hoy, sin buscarlo ----------
+  function anuncios() {
+    const out = [];
+    const nom = r => r.nombre || 'Sin nombre';
+    const cab = r => { const c = (S.catalogo.cabanas || []).find(x => String(x.id) === String(r.cabana)); return c ? c.nombre : 'cabaña por definir'; };
+
+    (S.reservas || []).forEach(r => {
+      const q = pendientesDe(r);
+      if (q.llegaHoy)
+        out.push({ t: 'urge', ico: '🛎️', cuando: 'HOY',
+          txt: '<b>' + h(nom(r)) + '</b> llega hoy a ' + h(cab(r)) + (r.personas ? ' · ' + r.personas + ' personas' : '') + (r.hora ? ' · ' + h(r.hora) : ''),
+          id: r.id, orden: 0 });
+      else if (q.porVenir && q.dias <= 3)
+        out.push({ t: 'pronto', ico: '📅', cuando: q.dias === 1 ? 'mañana' : 'en ' + q.dias + ' días',
+          txt: '<b>' + h(nom(r)) + '</b> llega a ' + h(cab(r)) + (r.personas ? ' · ' + r.personas + ' personas' : ''),
+          id: r.id, orden: q.dias });
+      if (q.saleHoy)
+        out.push({ t: 'pronto', ico: '🧹', cuando: 'HOY',
+          txt: '<b>' + h(nom(r)) + '</b> sale hoy de ' + h(cab(r)) + ' · hay que limpiar',
+          id: r.id, orden: 0 });
+      if (q.faltaLimpiar && !q.saleHoy)
+        out.push({ t: 'urge', ico: '🧹', cuando: 'pendiente',
+          txt: h(cab(r)) + ' sin limpiar desde que salió <b>' + h(nom(r)) + '</b>', id: r.id, orden: 1 });
+      if (q.faltaTransporte)
+        out.push({ t: 'urge', ico: '🚙', cuando: q.dias !== null && q.dias >= 0 ? (q.dias === 0 ? 'HOY' : 'en ' + q.dias + ' días') : 'pendiente',
+          txt: 'Falta confirmar el 4x4 de <b>' + h(nom(r)) + '</b>', id: r.id, orden: q.dias === null ? 5 : q.dias });
+      if (q.debe && q.dias !== null && q.dias <= 7)
+        out.push({ t: 'info', ico: '💰', cuando: 'debe ' + fmtMonto(q.saldo),
+          txt: '<b>' + h(nom(r)) + '</b> no ha liquidado', id: r.id, orden: 4 });
+    });
+
+    // proveedores a los que se les debe
+    const deuda = {};
+    (S.reservas || []).forEach(r => (r.gastos || []).forEach(g => {
+      if (!g.pagado && g.proveedorId) deuda[g.proveedorId] = (deuda[g.proveedorId] || 0) + (g.monto || 0);
+    }));
+    Object.keys(deuda).forEach(pid => {
+      const pr = (S.proveedores || []).find(x => String(x.id) === String(pid));
+      if (pr && deuda[pid] > 0)
+        out.push({ t: 'info', ico: '🧾', cuando: fmtMonto(deuda[pid]),
+          txt: 'Le debes a <b>' + h(pr.nombre) + '</b>', orden: 6 });
+    });
+
+    // leads que ya se pasaron de fecha
+    const vencidos = (S.leads || []).filter(l => l.estado === 'activo' && l.proxima && l.proxima < HOY).length;
+    if (vencidos) out.push({ t: 'pronto', ico: '💬', cuando: vencidos + ' leads',
+      txt: 'Hay leads con el seguimiento vencido', vista: 'hoy', orden: 7 });
+
+    return out.sort((a, b) => a.orden - b.orden).slice(0, 8);
+  }
+
+  function renderAnuncios() {
+    const caja = $('#anuncios'); if (!caja) return;
+    const lista = anuncios();
+    caja.innerHTML = lista.map(a =>
+      '<div class="anuncio ' + a.t + '"' + (a.id ? ' data-act="ver-reserva" data-id="' + h(String(a.id)) + '" style="cursor:pointer"' : '') + '>' +
+      '<span class="ico">' + a.ico + '</span><span>' + a.txt + '</span>' +
+      '<span class="cuando">' + h(a.cuando) + '</span></div>').join('');
+    caja.hidden = !lista.length;
+  }
+
+  // ---------- pantalla de Reservas ----------
+  let filtroRes = 'proximas';
+  const GRUPOS_RES = {
+    proximas:   x => x.q.porVenir || x.q.llegaHoy,
+    dentro:     x => x.q.dentro || x.q.saleHoy,
+    limpiar:    x => x.q.faltaLimpiar,
+    transporte: x => x.q.faltaTransporte,
+    deben:      x => x.q.debe,
+    todas:      () => true
+  };
+  const nombreCabana = id => {
+    const c = (S.catalogo.cabanas || []).find(x => String(x.id) === String(id));
+    return c ? c.nombre : 'Sin cabaña';
+  };
+  const nombreProveedor = id => {
+    const x = (S.proveedores || []).find(y => String(y.id) === String(id));
+    return x ? x.nombre : '';
+  };
+
+  function renderReservas() {
+    const tab = $('#res-tablero'), lista = $('#res-lista');
+    if (!tab) return;
+    const todas = (S.reservas || []).map(r => ({ r: r, q: pendientesDe(r) }));
+    const botones = [
+      ['proximas',   'Por llegar',        false],
+      ['dentro',     'En la cabaña',      false],
+      ['limpiar',    'Por limpiar',       true],
+      ['transporte', '4x4 por confirmar', true],
+      ['deben',      'Con saldo',         true],
+      ['todas',      'Todas',             false]
+    ];
+    tab.innerHTML = botones.map(function (b) {
+      const n = todas.filter(GRUPOS_RES[b[0]]).length;
+      return '<button type="button" class="op-tile' + (b[2] && n ? ' alerta' : '') +
+        '" data-act="res-filtro" data-f="' + b[0] + '" aria-pressed="' + (filtroRes === b[0]) + '">' +
+        '<div class="n">' + n + '</div><div class="t">' + h(b[1]) + '</div></button>';
+    }).join('');
+
+    const cnt = $('#cnt-reservas');
+    if (cnt) cnt.textContent = todas.filter(GRUPOS_RES.proximas).length;
+
+    const sel = todas.filter(GRUPOS_RES[filtroRes] || GRUPOS_RES.todas)
+      .sort(function (a, b) {
+        if (filtroRes === 'todas' || filtroRes === 'limpiar') return cmp(b.r.llegada, a.r.llegada);
+        return cmp(a.r.llegada, b.r.llegada);
+      });
+
+    lista.innerHTML = sel.length ? sel.map(function (x) {
+      const r = x.r, q = x.q, pills = [];
+      if (q.llegaHoy) pills.push('<span class="pill verde">llega hoy</span>');
+      else if (q.saleHoy) pills.push('<span class="pill sol">sale hoy</span>');
+      else if (q.dentro) pills.push('<span class="pill azul">en la cabaña</span>');
+      else if (q.porVenir && q.dias <= 7) pills.push('<span class="pill sol">' + (q.dias === 1 ? 'mañana' : 'en ' + q.dias + ' días') + '</span>');
+      if (q.debe) pills.push('<span class="pill rojo">debe ' + fmtMonto(q.saldo) + '</span>');
+      if (q.faltaTransporte) pills.push('<span class="pill rojo">4x4 sin confirmar</span>');
+      if (q.faltaLimpiar) pills.push('<span class="pill rojo">sin limpiar</span>');
+      if (q.checklistPendiente && (q.dentro || q.porVenir)) pills.push('<span class="pill">' + q.checklistPendiente + ' tareas</span>');
+      if (r.estado === 'cancelada') pills.push('<span class="pill">cancelada</span>');
+      return '<div class="res-card" data-act="ver-reserva" data-id="' + h(String(r.id)) + '">' +
+        '<div><div class="quien">' + h(r.nombre || 'Sin nombre') + '</div>' +
+        '<div class="donde">' + h(nombreCabana(r.cabana)) + (r.personas ? ' · ' + r.personas + ' personas' : '') + '</div></div>' +
+        '<div><div class="cuando">' + fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + '</div>' +
+        '<div class="plata num">' + fmtMonto(r.total) + '</div></div>' +
+        (pills.length ? '<div class="avisos">' + pills.join('') + '</div>' : '') + '</div>';
+    }).join('') : '<p style="color:var(--ink-2);padding:24px 0">Nada por aquí.</p>';
+  }
+
+  // ---------- ficha de una reservación ----------
+  function renderReserva(id) {
+    const r = resId(id); if (!r) { cerrarFicha(); return; }
+    const q = pendientesDe(r);
+    const f = $('#ficha');
+    const sel = (campo, valor, opciones) => '<select data-act="res-campo" data-id="' + h(String(r.id)) + '" data-campo="' + campo + '">' +
+      opciones.map(o => '<option value="' + h(o[0]) + '"' + (String(valor || '') === String(o[0]) ? ' selected' : '') + '>' + h(o[1]) + '</option>').join('') + '</select>';
+    const inp = (campo, valor, tipo) => '<input type="' + (tipo || 'text') + '" value="' + h(String(valor === null || valor === undefined ? '' : valor)) +
+      '" data-act="res-campo" data-id="' + h(String(r.id)) + '" data-campo="' + campo + '">';
+    const chk = (campo, valor) => '<input type="checkbox" data-act="res-campo" data-campo="' + campo +
+      '" data-id="' + h(String(r.id)) + '"' + (valor ? ' checked' : '') + '>';
+
+    const cabs = (S.catalogo.cabanas || []).map(c => [c.id, c.nombre]);
+    const provT = [['', '— elegir —']].concat((S.proveedores || []).filter(x => x.activo !== false && (x.tipo === 'transporte' || x.tipo === 'otro')).map(x => [x.id, x.nombre]));
+
+    const momentos = [['antes', 'Antes de que llegue'], ['durante', 'Durante la estancia'], ['despues', 'Después de que se va']];
+    const checklist = momentos.map(m => {
+      const items = (r.checklist || []).filter(c => c.momento === m[0]);
+      if (!items.length) return '';
+      return '<div class="chk-momento"><h5>' + h(m[1]) + ' · ' + items.filter(c => c.hecho).length + ' de ' + items.length + '</h5>' +
+        items.map(c => '<div class="chk-item' + (c.hecho ? ' hecha' : '') + '">' +
+          '<input type="checkbox" id="rc-' + r.id + '-' + c.id + '" data-act="res-chk" data-id="' + h(String(r.id)) + '" data-c="' + c.id + '"' + (c.hecho ? ' checked' : '') + '>' +
+          '<label for="rc-' + r.id + '-' + c.id + '">' + h(c.tarea) + '</label>' +
+          (c.hecho && c.por ? '<span class="firma">' + h(c.por) + (c.cuando ? ' · ' + fmtFecha(c.cuando) : '') + '</span>' : '') +
+          '</div>').join('') + '</div>';
+    }).join('');
+
+    const pagos = (r.pagos || []).map(g =>
+      '<div class="chk-item"><span>' + h(g.tipo) + (g.fecha ? ' · ' + fmtFecha(g.fecha) : '') + '</span>' +
+      '<span class="firma num">' + fmtMonto(g.monto) + '</span></div>').join('') ||
+      '<div style="color:var(--ink-2);font-size:13px">Sin pagos registrados.</div>';
+
+    f.innerHTML =
+      '<header class="fh"><div><h2>' + h(r.nombre || 'Reservación') + '</h2>' +
+      '<p class="sub">' + h(nombreCabana(r.cabana)) + ' · ' + fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + '</p></div>' +
+      '<button class="x" data-act="cerrar" aria-label="Cerrar">✕</button></header>' +
+
+      '<div class="bloque"><h4>Huésped</h4>' +
+      '<div class="campo"><label>Nombre</label>' + inp('nombre', r.nombre) + '</div>' +
+      '<div class="campo"><label>Celular</label>' + inp('celular', r.celular) + '</div>' +
+      '<div class="campo"><label>Personas</label>' + inp('personas', r.personas, 'number') + '</div>' +
+      '<div class="campo"><label>Hora de llegada</label>' + inp('hora', r.hora) + '</div>' +
+      (r.celular ? '<p style="margin:10px 0 0"><a class="btn small wa" href="' + waLink(r.lada || '52', r.celular, '') + '" target="_blank" rel="noopener">Escribirle por WhatsApp</a></p>' : '') +
+      '</div>' +
+
+      '<div class="bloque"><h4>Estancia</h4>' +
+      '<div class="campo"><label>Cabaña</label>' + sel('cabana', r.cabana, cabs) + '</div>' +
+      '<div class="campo"><label>Llegada</label>' + inp('llegada', r.llegada, 'date') + '</div>' +
+      '<div class="campo"><label>Salida</label>' + inp('salida', r.salida, 'date') + '</div>' +
+      '<div class="campo"><label>Estado</label>' + sel('estado', r.estado, [['apartada', 'Apartada'], ['liquidada', 'Liquidada'], ['completada', 'Completada'], ['cancelada', 'Cancelada']]) + '</div>' +
+      '</div>' +
+
+      '<div class="bloque"><h4>Dinero</h4>' +
+      '<div class="campo"><label>Total</label>' + inp('total', r.total, 'number') + '</div>' +
+      '<div class="campo"><label>Pagado</label><b class="num">' + fmtMonto(r.pagado) + '</b></div>' +
+      '<div class="campo"><label>Saldo</label><b class="num" style="color:' + (q.saldo > 0 ? 'var(--rojo)' : 'var(--accent-ink)') + '">' + fmtMonto(q.saldo) + '</b></div>' +
+      pagos +
+      (q.saldo > 0 ? '<p style="margin:12px 0 0;display:flex;gap:6px">' +
+        '<input type="number" id="rp-' + r.id + '" value="' + q.saldo + '" min="1" style="max-width:120px">' +
+        '<button class="btn small" data-act="res-cobrar" data-id="' + h(String(r.id)) + '">Registrar pago</button></p>' : '') +
+      '</div>' +
+
+      '<div class="bloque"><h4>Transporte 4x4</h4>' +
+      '<div class="campo"><label>¿Ocupa?</label>' + chk('ocupaTransporte', r.ocupaTransporte) + '</div>' +
+      (r.ocupaTransporte ?
+        '<div class="campo"><label>Lo lleva</label>' + sel('transporteCon', r.transporteCon, provT) + '</div>' +
+        '<div class="campo"><label>Cuánto cobra</label>' + inp('transporteMonto', r.transporteMonto, 'number') + '</div>' +
+        '<div class="campo"><label>Cómo va</label>' + sel('transporteEstado', (r.transporteEstado || '').toUpperCase(),
+          [['', '— sin definir —'], ['PENDIENTE', 'Pendiente'], ['CONFIRMADO', 'Confirmado'], ['PAGADO', 'Pagado'], ['NO APLICA', 'No aplica']]) + '</div>'
+        : '<p style="color:var(--ink-2);font-size:13px;margin:0">Llegan por su cuenta.</p>') +
+      '</div>' +
+
+      '<div class="bloque"><h4>Limpieza</h4>' +
+      '<div class="campo"><label>¿Ya se limpió?</label>' + chk('limpiezaHecha', r.limpiezaHecha) + '</div>' +
+      '<div class="campo"><label>Quién</label>' + inp('limpiezaPor', r.limpiezaPor) + '</div>' +
+      '<div class="campo"><label>Días que toma</label>' + inp('diasLimpiar', r.diasLimpiar, 'number') + '</div>' +
+      '<div class="campo"><label>Limpieza rápida</label>' + chk('limpiezaRapida', r.limpiezaRapida) + '</div>' +
+      '</div>' +
+
+      '<div class="bloque"><h4>Checklist de la estancia</h4>' + (checklist || '<p style="color:var(--ink-2);font-size:13px;margin:0">Sin checklist.</p>') + '</div>' +
+
+      '<div class="bloque"><h4>Notas</h4>' +
+      '<textarea data-act="res-campo" data-id="' + h(String(r.id)) + '" data-campo="nota" rows="3" style="width:100%;box-sizing:border-box;padding:8px;font:inherit;border:1px solid var(--line-2);border-radius:8px;background:var(--bg);color:var(--ink)">' + h(r.nota || '') + '</textarea></div>';
+  }
+
   // ---------- equipo y permisos ----------
   // Ojo: esconder una pestaña NO es seguridad. La seguridad la aplica la base
   // de datos. Esto solo evita que alguien vea botones que no le van a servir.
@@ -1754,6 +2083,7 @@
     const ver = (id, si) => { const e = $(id); if (e) e.hidden = !si; };
     ver('#tab-equipo', Datos.soyDueno());
     ver('#tab-metas', true);
+    ver('#tab-reservas', Datos.puedo('reservas'));
     ver('#tab-cotizador', Datos.puedo('reservas'));
     ver('#tab-calendario', Datos.puedo('reservas'));
     ver('#tab-eventos', Datos.puedo('eventos'));
@@ -1769,10 +2099,12 @@
 
   function render() {
     renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero();
-    renderCotizador(); renderCalendario(); renderPlan(); renderEquipo(); acomodarPorPermisos();
+    renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
+    renderReservas(); renderAnuncios(); acomodarPorPermisos();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
-      if (f.dataset.tipo === 'evento') renderEvento(f.dataset.id);
+      if (f.dataset.tipo === 'reserva') renderReserva(f.dataset.id);
+      else if (f.dataset.tipo === 'evento') renderEvento(f.dataset.id);
       else if (f.dataset.tipo === 'dia') renderDia(f.dataset.id);
       else if (f.dataset.tipo === 'rutina') renderRutina();
       else renderFicha(f.dataset.id);
@@ -1788,7 +2120,7 @@
   // Quién ocupa una cabaña en un rango [llegada, salida): reservas de leads, reservas sueltas y bloqueos.
   function ocupantes(cabId, llegada, salida) {
     const out = [];
-    S.leads.forEach(l => { if (l.reserva && l.reserva.cabana === cabId && l.reserva.llegada < salida && llegada < l.reserva.salida) out.push({ tipo: 'reserva', nombre: nombreDe(l), desde: l.reserva.llegada, hasta: l.reserva.salida, leadId: l.id }); });
+    S.reservas.forEach(r => { if (r.estado !== 'cancelada' && String(r.cabana) === String(cabId) && r.llegada < salida && llegada < r.salida) out.push({ tipo: 'reserva', nombre: r.nombre, desde: r.llegada, hasta: r.salida, leadId: r.leadId || null }); });
     S.reservas.forEach(r => { if (r.cabana === cabId && r.llegada < salida && llegada < r.salida) out.push({ tipo: 'reserva', nombre: r.nombre, desde: r.llegada, hasta: r.salida, extraId: r.id }); });
     S.bloqueos.forEach(b => { if (b.cabanaId === cabId && b.desde < salida && llegada < b.hasta) out.push({ tipo: 'bloqueo', nombre: b.motivo, desde: b.desde, hasta: b.hasta, bloqueoId: b.id }); });
     return out;
@@ -1888,8 +2220,14 @@
       let d = parse(desde), n = 0;
       while (d && iso(d) < hasta && n < 90) { push(iso(d), it); d = addDays(d, 1); n++; }
     };
-    S.leads.forEach(l => { if (l.reserva) rango(l.reserva.llegada, l.reserva.salida, { tipo: 'reserva', cab: l.reserva.cabana, label: nombreDe(l), id: l.id, leadId: l.id }); });
-    S.reservas.forEach(r => rango(r.llegada, r.salida, { tipo: 'reserva', cab: r.cabana, label: r.nombre + ' · ' + r.origen, id: r.id, extraId: r.id }));
+    // Todas las reservaciones viven en S.reservas, vengan de un lead o no.
+    // Antes se recorrían las dos listas y las de leads salían duplicadas.
+    S.reservas.forEach(r => {
+      if (r.estado === 'cancelada') return;
+      rango(r.llegada, r.salida, { tipo: 'reserva', cab: r.cabana,
+        label: r.nombre + (r.origen && r.origen !== 'Directa' ? ' · ' + r.origen : ''),
+        id: r.id, extraId: r.id, leadId: r.leadId || null });
+    });
     S.bloqueos.forEach(b => rango(b.desde, b.hasta, { tipo: 'bloqueo', cab: b.cabanaId, label: b.motivo, id: b.id }));
     S.eventos.forEach(e => {
       if (e.estado === 'cancelado') return;
@@ -1942,7 +2280,14 @@
     const tiny = s => s.replace('btn small', 'btn tiny');
     const lista = items.map(it => {
       let extra = '', acc = '';
-      if (it.tipo === 'reserva' && it.leadId) { const l = porId(it.leadId); extra = fmtFecha(l.reserva.llegada) + ' → ' + fmtFecha(l.reserva.salida) + ' · ' + fmtMonto(l.reserva.total) + ' · pagado ' + fmtMonto(l.reserva.pagado); acc = '<button class="btn tiny" data-act="ficha" data-id="' + l.id + '">Ficha</button>' + tiny(btnConfirm('res:' + l.id, 'Cancelar', '¿Cancelar la reservación?')); }
+      if (it.tipo === 'reserva') {
+        const r = (S.reservas || []).find(x => String(x.id) === String(it.id));
+        if (r) {
+          extra = fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + ' · ' + fmtMonto(r.total) + ' · pagado ' + fmtMonto(r.pagado);
+          acc = '<button class="btn tiny" data-act="ver-reserva" data-id="' + h(String(r.id)) + '">Abrir</button>' +
+                (it.leadId ? '<button class="btn tiny ghost" data-act="ficha" data-id="' + h(String(it.leadId)) + '">Lead</button>' : '');
+        }
+      }
       else if (it.tipo === 'reserva') { const r = S.reservas.find(x => x.id === it.extraId); extra = fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + ' · ' + fmtMonto(r.total) + ' · pagado ' + fmtMonto(r.pagado) + (r.nota ? ' · ' + h(r.nota) : ''); acc = tiny(btnConfirm('resx:' + r.id, 'Cancelar', '¿Cancelar la reservación?')); }
       else if (it.tipo === 'bloqueo') { const b = S.bloqueos.find(x => x.id === it.id); extra = fmtFecha(b.desde) + ' → ' + fmtFecha(b.hasta) + (b.nota ? ' · ' + h(b.nota) : ''); acc = tiny(btnConfirm('bloq:' + b.id, 'Quitar', '¿Quitar el bloqueo?')); }
       else if (it.tipo === 'evento') { const e = evId(it.id); extra = e.inscritos.length + ' inscritos · ' + EST[e.estado]; acc = '<button class="btn tiny" data-act="ev-abrir" data-id="' + e.id + '">Abrir</button>'; }
@@ -2087,6 +2432,26 @@
     if (b.tagName === 'INPUT' || b.tagName === 'SELECT') return; // los checkbox y select se atienden en "change"
     const act = b.dataset.act, l = b.dataset.id ? porId(b.dataset.id) : null, ev = b.dataset.id ? evId(b.dataset.id) : null;
     // confirmaciones de borrado
+    if (act === 'res-filtro') { filtroRes = b.dataset.f; renderReservas(); return; }
+    if (act === 'ver-reserva') {
+      abrirSheet('reserva', b.dataset.id); renderReserva(b.dataset.id);
+      if (!Datos.puedo('reservas')) toast('Solo puedes verla: no tienes permiso para cambiar reservaciones.');
+      return;
+    }
+    if (act === 'res-cobrar') {
+      const r = resId(b.dataset.id); if (!r) return;
+      const campo = document.getElementById('rp-' + r.id);
+      const m = campo ? +campo.value : 0;
+      if (m > 0) {
+        r.pagos = r.pagos || [];
+        r.pagos.push({ id: nuevoId('pg'), monto: m, tipo: (sumaPagos(r) === 0 ? 'anticipo' : 'liquidacion'),
+                       fecha: HOY, metodo: '', nota: 'Registrado por ' + USUARIO });
+        recalcPagado(r);
+        if (r.pagado >= (r.total || 0) && r.estado === 'apartada') r.estado = 'liquidada';
+        guardar(); render(); toast('Pago de ' + fmtMonto(m) + ' registrado.');
+      }
+      return;
+    }
     if (act === 'eq-quitar') {
       const correo = b.dataset.correo;
       const x = (S.equipo || []).find(y => y.correo === correo);
@@ -2108,7 +2473,13 @@
       else if (tipo === 'evento') borrarEvento(evId(id));
       else if (tipo === 'meta') { S.metas = S.metas.filter(m => m.id !== id); guardar(); render(); toast('Meta borrada.'); }
       else if (tipo === 'lote') { const n = sel.size; S.leads = S.leads.filter(x => !sel.has(x.id)); sel.clear(); guardar(); render(); toast(n + ' leads borrados.'); }
-      else if (tipo === 'res') { const l = porId(id); log(l, { tipo: 'cambio', paso: l.paso, nota: 'Reservación cancelada' }); l.reserva = null; l.estado = 'cancelado'; l.proxima = null; guardar(); render(); toast('Reservación cancelada.'); }
+      else if (tipo === 'res') {
+        const l = porId(id);
+        if (l.reserva) l.reserva.estado = 'cancelada';
+        log(l, { tipo: 'cambio', paso: l.paso, nota: 'Reservación cancelada' });
+        l.reserva = null; l.estado = 'cancelado'; l.proxima = null;
+        guardar(); render(); toast('Reservación cancelada.');
+      }
       else if (tipo === 'resx') { S.reservas = S.reservas.filter(r => r.id !== id); guardar(); render(); toast('Reservación cancelada.'); }
       else if (tipo === 'bloq') { S.bloqueos = S.bloqueos.filter(x => x.id !== id); guardar(); render(); }
       else if (tipo === 'act') { S.agenda = S.agenda.filter(x => x.id !== id); guardar(); render(); }
@@ -2139,7 +2510,15 @@
     else if (act === 'mover') mover(l, $('#mover-sel').value);
     else if (act === 'cancelar') cerrar(l, 'cancelado');
     else if (act === 'archivar') cerrar(l, 'archivado');
-    else if (act === 'liquidar') { l.reserva.pagado = l.reserva.total; log(l, { tipo: 'nota', nota: 'Liquidó ' + fmtMonto(l.reserva.total) }); guardar(); render(); toast('Reservación liquidada.'); }
+    else if (act === 'liquidar') {
+      const r = l.reserva, falta = (r.total || 0) - sumaPagos(r);
+      if (falta > 0) {
+        r.pagos.push({ id: nuevoId('pg'), monto: falta, tipo: 'liquidacion', fecha: HOY, metodo: '', nota: 'Liquidación' });
+        recalcPagado(r);
+        log(l, { tipo: 'nota', nota: 'Liquidó ' + fmtMonto(falta) });
+        guardar(); render(); toast('Liquidación de ' + fmtMonto(falta) + ' registrada.');
+      }
+    }
     else if (act === 'lote-archivar' || act === 'lote-cancelar') { const est = act === 'lote-archivar' ? 'archivado' : 'cancelado'; let n = 0; S.leads.forEach(x => { if (sel.has(x.id) && x.estado === 'activo') { cerrar(x, est, true); n++; } }); sel.clear(); guardar(); render(); toast(n + ' leads ' + est + 's.'); }
     else if (act === 'lote-limpiar') { sel.clear(); render(); }
     else if (act === 'ev-abrir') { evEdit = false; renderEvento(b.dataset.id); }
@@ -2149,7 +2528,16 @@
     else if (act === 'ev-tarea-borrar') { ev.tareas = ev.tareas.filter(t => t.id !== b.dataset.t); guardar(); render(); }
     else if (act === 'ev-inscrito-borrar') { ev.inscritos = ev.inscritos.filter(i => i.id !== b.dataset.i); guardar(); render(); toast('Inscrito quitado.'); }
     else if (act === 'ev-gasto-borrar') { ev.gastos = ev.gastos.filter(g => g.id !== b.dataset.g); guardar(); render(); }
-    else if (act === 'ev-pago') { const i = ev.inscritos.find(x => x.id === b.dataset.i); const m = +document.getElementById('pg-' + i.id).value; if (m > 0) { i.pagado = (i.pagado || 0) + m; guardar(); render(); toast('Pago de ' + fmtMonto(m) + ' registrado.'); } }
+    else if (act === 'ev-pago') {
+      const i = ev.inscritos.find(x => x.id === b.dataset.i);
+      const m = +document.getElementById('pg-' + i.id).value;
+      if (m > 0) {
+        i.pagos = i.pagos || [];
+        i.pagos.push({ id: nuevoId('pg'), monto: m, tipo: 'evento', fecha: HOY, metodo: '', nota: '' });
+        recalcPagado(i);
+        guardar(); render(); toast('Pago de ' + fmtMonto(m) + ' registrado.');
+      }
+    }
     else if (act === 'meta-editar') { confirmando = 'meta-edit:' + b.dataset.id; render(); }
     else if (act === 'embudo-ver') { embudoActivo = b.dataset.id; pasoAbierto = null; confirmando = null; renderEmbudo(); }
     else if (act === 'paso-abrir') { pasoAbierto = pasoAbierto === b.dataset.cod ? null : b.dataset.cod; }
@@ -2223,6 +2611,28 @@
   });
   document.addEventListener('change', e => {
     const b = e.target.closest('[data-act]');
+    if (e.target.dataset.act === 'res-campo') {
+      const r = resId(e.target.dataset.id); if (!r) return;
+      const campo = e.target.dataset.campo;
+      const t = e.target;
+      let valor = t.type === 'checkbox' ? t.checked
+                : t.type === 'number' ? (t.value === '' ? null : +t.value)
+                : t.value;
+      if (campo === 'limpiezaHecha') {
+        r.limpiezaPor = valor ? (r.limpiezaPor || USUARIO) : '';
+        r.limpiezaEn = valor ? HOY : null;
+      }
+      r[campo] = valor;
+      guardar(); render();
+      return;
+    }
+    if (e.target.dataset.act === 'res-chk') {
+      const r = resId(e.target.dataset.id); if (!r) return;
+      const c = (r.checklist || []).find(x => String(x.id) === e.target.dataset.c);
+      if (c) { c.hecho = e.target.checked; c.por = e.target.checked ? USUARIO : ''; c.cuando = e.target.checked ? HOY : null; }
+      guardar(); renderReserva(r.id); renderReservas();
+      return;
+    }
     if (e.target.dataset.act === 'eq-permiso') {
       const x = (S.equipo || []).find(y => y.correo === e.target.dataset.correo);
       if (x && !x.es_dueno) {
@@ -2248,7 +2658,11 @@
     if (e.target.id === 'plan-fecha') { if (e.target.value) { planFecha = e.target.value; evAbierta = null; renderPlan(); } return; }
     if (!b) return;
     const act = b.dataset.act, l = b.dataset.id ? porId(b.dataset.id) : null, ev = b.dataset.id ? evId(b.dataset.id) : null;
-    if (act === 'chk') { l.reserva.checklist[+b.dataset.i] = b.checked; guardar(); render(); }
+    if (act === 'chk') {
+      const c = (l.reserva.checklist || []).find(x => String(x.id) === b.dataset.i);
+      if (c) { c.hecho = b.checked; c.por = b.checked ? USUARIO : ''; c.cuando = b.checked ? HOY : null; }
+      guardar(); render();
+    }
     else if (act === 'ev-tarea') { const t = ev.tareas.find(x => x.id === b.dataset.t); t.hecho = b.checked; guardar(); render(); }
     else if (act === 'ev-resp') { const t = ev.tareas.find(x => x.id === b.dataset.t); t.responsable = b.value; guardar(); }
     else if (act === 'act-edit') { const a = S.agenda.find(x => x.id === b.dataset.id); a[b.dataset.campo] = b.dataset.campo === 'personas' ? (+b.value || 1) : b.value; guardar(); renderCalendario(); }
@@ -2314,7 +2728,11 @@
     } else if (f.id === 'form-inscrito') {
       const t = normalizar(v('ni-cel')); if (!t) { toast('El celular debe tener 10 dígitos.'); return; }
       if (ev.cupo && ev.inscritos.length >= ev.cupo) { toast('El cupo está lleno.'); return; }
-      ev.inscritos.push({ id: ev.id + 'i' + Date.now(), nombre: v('ni-nombre'), celular: t.cel, lada: t.lada, alojamiento: v('ni-aloj'), precio: n('ni-precio') || 0, pagado: n('ni-pagado') || 0 });
+      const yaPago = n('ni-pagado') || 0;
+      ev.inscritos.push({ id: ev.id + 'i' + Date.now(), nombre: v('ni-nombre'), celular: t.cel, lada: t.lada,
+        alojamiento: v('ni-aloj'), precio: n('ni-precio') || 0,
+        pagos: (yaPago > 0 ? [{ id: nuevoId('pg'), monto: yaPago, tipo: 'evento', fecha: HOY, metodo: '', nota: '' }] : []),
+        pagado: yaPago });
       guardar(); render(); toast('Inscrito registrado.');
     } else if (f.id === 'form-gasto') {
       ev.gastos.push({ id: 'g' + Date.now(), concepto: v('ng-concepto'), monto: n('ng-monto') || 0 }); guardar(); render();
@@ -2336,7 +2754,15 @@
     } else if (f.id === 'form-res-manual') {
       const cab = +v('rm-cabana'), ll = f.dataset.fecha, sa = iso(addDays(parse(ll), n('rm-noches') || 1));
       if (!cabanaLibre(cab, ll, sa)) { toast('Esa cabaña ya está ocupada en esas noches.'); return; }
-      S.reservas.push({ id: nuevoId('x'),  cabana: cab, nombre: v('rm-nombre'), llegada: ll, salida: sa, total: n('rm-total') || 0, pagado: n('rm-pagado') || 0, origen: v('rm-origen'), nota: v('rm-nota') });
+      const anticipo = n('rm-pagado') || 0;
+      S.reservas.push({ id: nuevoId('res'), leadId: null, cabana: cab,
+        nombre: v('rm-nombre'), lada: '52', celular: '', personas: null, hora: '',
+        llegada: ll, salida: sa, total: n('rm-total') || 0,
+        pagos: (anticipo > 0 ? [{ id: nuevoId('pg'), monto: anticipo, tipo: 'anticipo', fecha: HOY, metodo: '', nota: '' }] : []),
+        pagado: anticipo, origen: v('rm-origen'), nota: v('rm-nota'), estado: 'apartada',
+        ocupaTransporte: false, transporteEstado: '', transporteCon: null, transporteMonto: 0,
+        limpiezaHecha: false, limpiezaPor: '', limpiezaEn: null, limpiezaRapida: false, diasLimpiar: null,
+        checklist: checklistNuevo(), gastos: [] });
       guardar(); render(); toast('Reservación guardada.');
     } else if (f.id === 'form-bloqueo') {
       const ll = f.dataset.fecha;

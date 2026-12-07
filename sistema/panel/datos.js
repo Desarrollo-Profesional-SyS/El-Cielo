@@ -71,6 +71,8 @@ window.Datos = (function () {
   const FASES = ['planeacion', 'difusion', 'inscripciones', 'logistica', 'evento', 'cierre'];
   const COBROS = ['viaje', 'persona', 'grupo'];
   const PERIODOS = ['mes', 'trimestre'];
+  const ESTADOS_RESERVA = ['apartada', 'liquidada', 'completada', 'cancelada'];
+  const TIPOS_PAGO = ['anticipo', 'liquidacion', 'transporte', 'evento', 'otro'];
   const dentro = (v, lista, porOmision) => lista.indexOf(v) >= 0 ? v : porOmision;
 
   /* ---------- resolución de referencias entre tablas ---------- */
@@ -218,10 +220,51 @@ window.Datos = (function () {
       filas: S => (S.reservas || []).map(r => ({
         clave: String(r.id),
         fila: sinVacios({ clave: String(r.id), cabana_id: ref('cabanas', r.cabana),
-                nombre: String(r.nombre || 'Reserva'), personas: ent(r.personas),
+                lead_id: r.leadId ? ref('leads', r.leadId) : null,
+                nombre: String(r.nombre || 'Reserva'),
+                lada_pais: txt(r.lada), celular: txt(r.celular),
+                personas: ent(r.personas), hora_llegada: txt(r.hora),
                 fecha_llegada: fecha(r.llegada), fecha_salida: fecha(r.salida),
                 total: num(r.total), comentarios: txt(r.nota),
-                origen: txt(r.origen) || 'Directa' }) })) },
+                origen: txt(r.origen) || 'Directa',
+                estado_transporte: txt(r.transporteEstado),
+                proveedor_transporte_id: r.transporteCon ? ref('proveedores', r.transporteCon) : null,
+                monto_transporte: num(r.transporteMonto),
+                dias_limpiar: ent(r.diasLimpiar),
+                limpieza_por: txt(r.limpiezaPor), limpieza_en: marca(r.limpiezaEn) }),
+        extra: { ocupa_transporte: !!r.ocupaTransporte,
+                 limpieza_rapida: !!r.limpiezaRapida,
+                 limpieza_hecha: !!r.limpiezaHecha,
+                 estado: dentro(r.estado, ESTADOS_RESERVA, 'apartada') } })) },
+
+    { tabla: 'proveedores', conflicto: 'clave',
+      filas: S => (S.proveedores || []).map(x => ({
+        clave: String(x.id),
+        fila: sinVacios({ clave: String(x.id), nombre: String(x.nombre || 'Proveedor'),
+                tipo: txt(x.tipo) || 'otro', lada_pais: txt(x.lada) || '52',
+                celular: txt(x.celular), notas: txt(x.notas) }),
+        extra: { activo: x.activo !== false } })) },
+
+    { tabla: 'checklist_reserva', conflicto: 'clave',
+      filas: S => (S.reservas || []).flatMap(r => (r.checklist || []).map(t => ({
+        clave: String(r.id) + '#' + String(t.id),
+        fila: sinVacios({ clave: String(r.id) + '#' + String(t.id),
+                reservacion_id: ref('reservaciones', r.id), catalogo_id: ent(t.id),
+                hecho_en: marca(t.cuando), hecho_por: txt(t.por) }),
+        extra: { hecho: !!t.hecho },
+        requiere: ['reservacion_id', 'catalogo_id'] }))) },
+
+    { tabla: 'gastos_reserva', conflicto: 'clave',
+      filas: S => (S.reservas || []).flatMap(r => (r.gastos || []).map(g => ({
+        clave: String(r.id) + '#' + String(g.id),
+        fila: sinVacios({ clave: String(r.id) + '#' + String(g.id),
+                reservacion_id: ref('reservaciones', r.id),
+                concepto: String(g.concepto || 'Gasto'), monto: num(g.monto) || 0,
+                fecha: fecha(g.fecha),
+                proveedor_id: g.proveedorId ? ref('proveedores', g.proveedorId) : null,
+                pagado_en: fecha(g.pagadoEn) }),
+        extra: { pagado: !!g.pagado },
+        requiere: ['reservacion_id'] }))) },
 
     { tabla: 'cotizaciones', conflicto: 'clave',
       filas: S => (S.cotizaciones || []).map(c => ({
@@ -233,23 +276,27 @@ window.Datos = (function () {
                 mensaje: txt(c.mensaje), creada_en: marca(c.fecha),
                 creada_por: txt(c.por) }) })) },
 
+    // Cada pago es un renglón propio, con su fecha y su concepto. Antes se
+    // resumían en uno solo, y como del Excel vienen reservaciones con anticipo
+    // Y liquidación por separado, editar el total habría duplicado el dinero.
     { tabla: 'pagos', conflicto: 'clave',
       filas: S => {
         const out = [];
-        (S.reservas || []).forEach(r => {
-          if (num(r.pagado)) out.push({ clave: String(r.id) + '#pago',
-            fila: sinVacios({ clave: String(r.id) + '#pago', reservacion_id: ref('reservaciones', r.id),
-                    monto: num(r.pagado), tipo: 'liquidacion', fecha: fecha(r.llegada),
-                    nota: 'Registrado desde el panel' }),
+        (S.reservas || []).forEach(r => (r.pagos || []).forEach(g => {
+          out.push({ clave: String(g.id),
+            fila: sinVacios({ clave: String(g.id), reservacion_id: ref('reservaciones', r.id),
+                    monto: num(g.monto) || 0, tipo: dentro(g.tipo, TIPOS_PAGO, 'otro'),
+                    fecha: fecha(g.fecha), metodo: txt(g.metodo), nota: txt(g.nota) }),
             requiere: ['reservacion_id'] });
-        });
-        (S.eventos || []).forEach(e => (e.inscritos || []).forEach(x => {
-          if (num(x.pagado)) out.push({ clave: String(e.id) + '#' + String(x.id) + '#pago',
-            fila: sinVacios({ clave: String(e.id) + '#' + String(x.id) + '#pago',
-                    inscripcion_id: ref('inscripciones', String(e.id) + '#' + String(x.id)),
-                    monto: num(x.pagado), tipo: 'evento', fecha: fecha(e.fecha) }),
-            requiere: ['inscripcion_id'] });
         }));
+        (S.eventos || []).forEach(e => (e.inscritos || []).forEach(x => (x.pagos || []).forEach(g => {
+          out.push({ clave: String(g.id),
+            fila: sinVacios({ clave: String(g.id),
+                    inscripcion_id: ref('inscripciones', String(e.id) + '#' + String(x.id)),
+                    monto: num(g.monto) || 0, tipo: dentro(g.tipo, TIPOS_PAGO, 'evento'),
+                    fecha: fecha(g.fecha), metodo: txt(g.metodo), nota: txt(g.nota) }),
+            requiere: ['inscripcion_id'] });
+        })));
         return out;
       } },
 
@@ -449,7 +496,8 @@ window.Datos = (function () {
     const nombres = ['embudos', 'pasos_embudo', 'cabanas', 'temporadas', 'servicios', 'rutina_tareas',
                      'metas', 'eventos', 'leads', 'seguimientos', 'evento_tareas', 'inscripciones',
                      'gastos_evento', 'reservaciones', 'cotizaciones', 'pagos', 'bloqueos',
-                     'agenda_actividades', 'publicaciones', 'plan_dia', 'ajustes', 'equipo'];
+                     'agenda_actividades', 'publicaciones', 'plan_dia', 'ajustes', 'equipo',
+                     'proveedores', 'checklist_catalogo', 'checklist_reserva', 'gastos_reserva'];
     // En paralelo: tarda lo que la consulta más lenta, no la suma de todas.
     const res = await Promise.all(nombres.map(n => todas(n, n === 'leads' ? 'creado_en' : null)));
     nombres.forEach((n, i) => { t[n] = res[i]; });
@@ -457,6 +505,7 @@ window.Datos = (function () {
     // ids reales, para resolver referencias al guardar
     nombres.forEach(n => {
       if (n === 'plan_dia' || n === 'ajustes' || n === 'equipo') return;
+      if (n === 'checklist_reserva') return;   // su llave es compuesta
       ids[n] = {};
       t[n].forEach(f => {
         const k = n === 'embudos' ? String(f.id)
@@ -520,16 +569,14 @@ window.Datos = (function () {
     }));
 
     /* ---- eventos con tareas, inscritos y gastos ---- */
-    const pagoPorInscripcion = {};
+    const pagosPorInscripcion = {}, pagosPorReserva = {};
     t.pagos.forEach(p => {
-      if (p.inscripcion_id) pagoPorInscripcion[p.inscripcion_id] =
-        (pagoPorInscripcion[p.inscripcion_id] || 0) + Number(p.monto || 0);
+      const g = { id: idDe(p), monto: Number(p.monto || 0), tipo: p.tipo || 'otro',
+                  fecha: p.fecha, metodo: p.metodo || '', nota: p.nota || '' };
+      if (p.reservacion_id) (pagosPorReserva[p.reservacion_id] = pagosPorReserva[p.reservacion_id] || []).push(g);
+      else if (p.inscripcion_id) (pagosPorInscripcion[p.inscripcion_id] = pagosPorInscripcion[p.inscripcion_id] || []).push(g);
     });
-    const pagoPorReserva = {};
-    t.pagos.forEach(p => {
-      if (p.reservacion_id) pagoPorReserva[p.reservacion_id] =
-        (pagoPorReserva[p.reservacion_id] || 0) + Number(p.monto || 0);
-    });
+    const suma = l => (l || []).reduce((a, x) => a + (x.monto || 0), 0);
     const eventos = t.eventos.map(e => ({
       id: idDe(e), nombre: e.nombre, fecha: e.fecha, lugar: e.lugar || '',
       precio: Number(e.precio_publico || 0), costo: Number(e.costo || 0), cupo: e.cupo || 0,
@@ -543,7 +590,8 @@ window.Datos = (function () {
       inscritos: t.inscripciones.filter(x => x.evento_id === e.id).map(x => ({
         id: hijo(x), nombre: x.nombre, celular: x.celular || '', lada: x.lada_pais || '52',
         alojamiento: x.alojamiento || '', precio: Number(x.precio || 0),
-        pagado: pagoPorInscripcion[x.id] || 0, nota: x.comentarios || '' })),
+        pagos: pagosPorInscripcion[x.id] || [], pagado: suma(pagosPorInscripcion[x.id]),
+        nota: x.comentarios || '' })),
       gastos: t.gastos_evento.filter(x => x.evento_id === e.id).map(x => ({
         id: hijo(x), concepto: x.concepto, monto: Number(x.monto || 0), fecha: x.fecha }))
     }));
@@ -558,11 +606,67 @@ window.Datos = (function () {
       id: idDe(b), cabanaId: (porId.cabanas[b.cabana_id] ? idDe(porId.cabanas[b.cabana_id]) : null),
       desde: b.desde, hasta: b.hasta, motivo: b.motivo || '', nota: b.nota || '' }));
 
-    const reservas = t.reservaciones.map(r => ({
-      id: idDe(r), cabana: (porId.cabanas[r.cabana_id] ? idDe(porId.cabanas[r.cabana_id]) : null),
-      nombre: r.nombre, personas: r.personas, llegada: r.fecha_llegada, salida: r.fecha_salida,
-      total: Number(r.total || 0), pagado: pagoPorReserva[r.id] || 0,
-      origen: r.origen || 'Directa', nota: r.comentarios || '' }));
+    const proveedores = t.proveedores.map(x => ({
+      id: idDe(x), nombre: x.nombre, tipo: x.tipo || 'otro',
+      lada: x.lada_pais || '52', celular: x.celular || '',
+      notas: x.notas || '', activo: x.activo !== false }));
+
+    // El checklist que trae el sistema: 12 pasos en antes / durante / después.
+    const checklistCatalogo = t.checklist_catalogo
+      .filter(c => c.activo !== false)
+      .sort((a, b) => (a.orden || 0) - (b.orden || 0))
+      .map(c => ({ id: c.id, momento: c.momento, tarea: c.tarea }));
+
+    const chkPorReserva = {};
+    t.checklist_reserva.forEach(c => {
+      (chkPorReserva[c.reservacion_id] = chkPorReserva[c.reservacion_id] || {})[c.catalogo_id] = c;
+    });
+    const gastosPorReserva = {};
+    t.gastos_reserva.forEach(g => { (gastosPorReserva[g.reservacion_id] = gastosPorReserva[g.reservacion_id] || []).push(g); });
+
+    const reservas = t.reservaciones.map(r => {
+      const marcas = chkPorReserva[r.id] || {};
+      return {
+        id: idDe(r), cabana: (porId.cabanas[r.cabana_id] ? idDe(porId.cabanas[r.cabana_id]) : null),
+        leadId: (porId.leads[r.lead_id] ? idDe(porId.leads[r.lead_id]) : null),
+        nombre: r.nombre, lada: r.lada_pais || '52', celular: r.celular || '',
+        personas: r.personas, hora: r.hora_llegada || '',
+        llegada: r.fecha_llegada, salida: r.fecha_salida,
+        total: Number(r.total || 0),
+        pagos: pagosPorReserva[r.id] || [], pagado: suma(pagosPorReserva[r.id]),
+        origen: r.origen || 'Directa', nota: r.comentarios || '',
+        estado: r.estado || 'apartada',
+        // transporte 4x4
+        ocupaTransporte: !!r.ocupa_transporte,
+        transporteEstado: r.estado_transporte || '',
+        transporteCon: (porId.proveedores[r.proveedor_transporte_id]
+                        ? idDe(porId.proveedores[r.proveedor_transporte_id]) : null),
+        transporteMonto: r.monto_transporte === null ? 0 : Number(r.monto_transporte),
+        // limpieza
+        limpiezaHecha: !!r.limpieza_hecha, limpiezaPor: r.limpieza_por || '',
+        limpiezaEn: r.limpieza_en ? String(r.limpieza_en).slice(0, 10) : null,
+        limpiezaRapida: !!r.limpieza_rapida, diasLimpiar: r.dias_limpiar,
+        // checklist: una entrada por paso del catálogo
+        checklist: checklistCatalogo.map(c => {
+          const m = marcas[c.id];
+          return { id: c.id, momento: c.momento, tarea: c.tarea,
+                   hecho: !!(m && m.hecho), por: (m && m.hecho_por) || '',
+                   cuando: m && m.hecho_en ? String(m.hecho_en).slice(0, 10) : null };
+        }),
+        gastos: (gastosPorReserva[r.id] || []).map(g => ({
+          id: hijo(g), concepto: g.concepto, monto: Number(g.monto || 0), fecha: g.fecha,
+          proveedorId: (porId.proveedores[g.proveedor_id] ? idDe(porId.proveedores[g.proveedor_id]) : null),
+          pagado: !!g.pagado, pagadoEn: g.pagado_en }))
+      };
+    });
+
+    // Cada lead que reservó apunta a su reservación real (el mismo objeto, no
+    // una copia): así lo que se cambie desde el lead se guarda de verdad.
+    reservas.forEach(r => {
+      if (!r.leadId || r.estado === 'cancelada') return;
+      const l = leads.find(x => x.id === r.leadId);
+      if (l) l.reserva = r;
+    });
 
     const agenda = t.agenda_actividades.map(a => ({
       id: idDe(a), fecha: a.fecha, hora: (a.hora || '').slice(0, 5),
@@ -606,7 +710,7 @@ window.Datos = (function () {
     yo = equipo.find(x => x.correo === String(correoUsuario || '').toLowerCase()) || null;
 
     const cont = ajuste('contadores', {}) || {};
-    const S = { equipo: equipo,
+    const S = { equipo: equipo, proveedores: proveedores, checklistCatalogo: checklistCatalogo,
                 leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
                 bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
                 publicaciones: publicaciones, cotizaciones: cotizaciones,
