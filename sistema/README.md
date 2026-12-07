@@ -1,18 +1,32 @@
 # Sistema de leads, embudo y reservaciones · El Cielo Adventures
 
 Reemplaza el Excel "Embudo y Registro Leads" por una base de datos con reglas
-y una aplicación para el equipo. Esta carpeta contiene la **fase 1**: el modelo
-de datos, el motor del embudo, la migración de los datos actuales y un prototipo
-navegable de la pantalla principal.
+y un panel para el equipo.
+
+**Estado: funcionando.** La base está instalada y protegida en Supabase
+(proyecto *El Cielo CRM*, cuenta de Glamping El Cielo Adventures) y el panel
+guarda contra ella. Falta subir el panel al hosting —ver
+[SUBIR-EL-PANEL.md](SUBIR-EL-PANEL.md)— y cargar los leads históricos del Excel.
 
 ```
 sistema/
 ├── README.md                 este documento
-├── PUESTA-EN-MARCHA.md       qué se necesita para usarlo de verdad
+├── SUBIR-EL-PANEL.md         cómo poner el panel en internet (10 minutos)
+├── PUESTA-EN-MARCHA.md       de dónde venimos y qué decisiones se tomaron
+├── panel-el-cielo.zip        el panel listo para subir al hosting
+├── panel/                    EL PANEL REAL (lee y escribe en la base)
+│   ├── index.html            las 9 secciones, con pantalla de acceso
+│   ├── datos.js              puente entre el panel y las 27 tablas
+│   ├── config.js             a qué proyecto se conecta (datos públicos a propósito)
+│   └── revision.html         pantalla de diagnóstico si algo falla
 ├── db/
-│   ├── INSTALAR-TODO.sql     esquema + embudo + permisos en una sola pasada (es el que se usa)
-│   ├── seed_embudo.sql       los 14 pasos del embudo de cabañas con sus mensajes
+│   ├── INSTALAR-TODO.sql     todo en una sola pasada: tablas, embudos,
+│   │                         permisos y las 4 migraciones. Es el que se usa.
 │   ├── schema.sql            tablas, funciones (motor de embudo) y vistas
+│   ├── seed_embudo.sql       los 14 pasos del embudo de cabañas con sus mensajes
+│   ├── migracion_002_embudos.sql   varios embudos a la vez
+│   ├── migracion_003_clave.sql     columna clave: el panel guarda sin duplicar
+│   ├── migracion_004_ajustes.sql   lugar libre en eventos + tabla de ajustes
 │   ├── pruebas.sql           pruebas del motor; corren y se revierten solas
 │   ├── cargar_csv.sql        carga en la base lo que genera la migración
 │   └── supabase_rls.sql      permisos: solo el equipo con sesión iniciada
@@ -20,7 +34,8 @@ sistema/
 │   ├── limpiar_excel.py      lee el Excel, limpia y genera CSV + reporte
 │   └── salida/               (ignorada por git: trae teléfonos de clientes)
 └── prototipo/
-    └── index.html            demo de la "lista de hoy" con datos ficticios
+    └── index.html            la maqueta original, con datos de ejemplo
+                              (se conserva como referencia; ya no se usa)
 ```
 
 ## Qué llevaba el Excel y a dónde va

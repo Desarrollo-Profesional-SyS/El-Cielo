@@ -1,0 +1,24 @@
+PANEL DE GLAMPING EL CIELO ADVENTURES
+=====================================
+
+Esta carpeta tiene los 4 archivos del panel. Súbelos TODOS JUNTOS a tu
+hosting, dentro de una carpeta llamada  panel
+
+    index.html     el panel (es el que se abre)
+    datos.js       conexión con la base de datos
+    config.js      a qué base se conecta
+    revision.html  pantalla de revisión, por si algo falla
+
+Al terminar, el panel se abre en:   tusitio.com/panel
+
+QUIÉN PUEDE ENTRAR
+------------------
+Solo los correos dados de alta. Hoy son dos:
+    glampingelcieloadventures@gmail.com
+    asistente01sys@gmail.com
+Cada uno entra con su propia contraseña. Nadie más ve la información.
+
+IMPORTANTE
+----------
+No cambies config.js. Los dos datos que tiene son públicos a propósito;
+lo que protege la información es el permiso de la base, no ese archivo.

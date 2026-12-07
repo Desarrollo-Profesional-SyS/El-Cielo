@@ -36,15 +36,58 @@ declare
     'seguimientos','leads','checklist_catalogo','pasos_embudo','cabanas'];
   sufijo text := to_char(now(), 'YYYYMMDDHH24MI');
   movidas int := 0;
+  vaciadas int := 0;
+  r record;
+  n bigint;
 begin
   foreach t in array tablas loop
     if exists (select 1 from pg_tables where schemaname = 'public' and tablename = t) then
-      execute format('alter table public.%I rename to %I', t, t || '_respaldo_' || sufijo);
-      movidas := movidas + 1;
+      execute format('select count(*) from public.%I', t) into n;
+
+      if n = 0 then
+        -- Tabla vacía de un intento anterior: no hay nada que guardar, se quita
+        -- para que el nombre quede libre.
+        execute format('drop table public.%I cascade', t);
+        vaciadas := vaciadas + 1;
+      else
+        -- Tabla con información: se guarda con otro nombre. Hay que mover además
+        -- sus índices y sus secuencias, porque PostgreSQL NO los renombra junto
+        -- con la tabla y chocarían al crear la tabla nueva.
+        for r in
+          select i.relname as nombre
+            from pg_class i
+            join pg_index x on x.indexrelid = i.oid
+            join pg_class c on c.oid = x.indrelid
+            join pg_namespace ns on ns.oid = c.relnamespace
+           where ns.nspname = 'public' and c.relname = t
+        loop
+          execute format('alter index public.%I rename to %I',
+                         r.nombre, left(r.nombre, 40) || '_respaldo_' || sufijo);
+        end loop;
+
+        for r in
+          select distinct s.relname as nombre
+            from pg_class s
+            join pg_depend d on d.objid = s.oid and d.deptype in ('a', 'i')
+            join pg_class c on c.oid = d.refobjid
+            join pg_namespace ns on ns.oid = s.relnamespace
+           where s.relkind = 'S' and ns.nspname = 'public' and c.relname = t
+        loop
+          execute format('alter sequence public.%I rename to %I',
+                         r.nombre, left(r.nombre, 40) || '_respaldo_' || sufijo);
+        end loop;
+
+        execute format('alter table public.%I rename to %I', t, t || '_respaldo_' || sufijo);
+        movidas := movidas + 1;
+      end if;
     end if;
   end loop;
+
   if movidas > 0 then
-    raise notice 'Se guardaron % tablas de un intento anterior con el sufijo _respaldo_%. Puedes borrarlas después si no las necesitas.', movidas, sufijo;
+    raise notice 'Se guardaron % tablas con información de un intento anterior, con el sufijo _respaldo_%. Puedes borrarlas después si no las necesitas.', movidas, sufijo;
+  end if;
+  if vaciadas > 0 then
+    raise notice 'Se quitaron % tablas vacías que había dejado un intento anterior.', vaciadas;
   end if;
 end $limpieza$;
 
@@ -1278,12 +1321,481 @@ on conflict (codigo) do update set nombre = excluded.nombre, plantilla = exclude
   cierra_como = excluded.cierra_como, orden = excluded.orden, activo = excluded.activo;
 
 -- =============================================================================
+-- Migración 002 · Varios embudos
+-- -----------------------------------------------------------------------------
+-- El sistema nació con un solo embudo (el de cabañas). El panel necesita poder
+-- tener varios (cabañas, eventos, los que hagan falta) y editarlos. Esta
+-- migración agrega esa capacidad sin perder nada de lo que ya existe.
+--
+-- Se puede correr varias veces sin problema: cada paso revisa antes si ya está
+-- hecho. Después de correrla, los pasos que ya existían quedan en el embudo
+-- 'cabanas' y los leads también.
+-- =============================================================================
+
+-- 1. Catálogo de embudos --------------------------------------------------------
+create table if not exists embudos (
+  id          text primary key,
+  nombre      text not null,
+  descripcion text,
+  activo      boolean not null default true,
+  orden       int not null default 0
+);
+
+insert into embudos (id, nombre, descripcion, orden) values
+  ('cabanas', 'Cabañas', 'Quien pregunta por hospedaje en San José o Gómez Farías', 1),
+  ('eventos', 'Eventos', 'Quien pregunta por un evento con cupo limitado', 2)
+on conflict (id) do nothing;
+
+-- 2. Cada paso pertenece a un embudo -------------------------------------------
+alter table pasos_embudo add column if not exists embudo text;
+update pasos_embudo set embudo = 'cabanas' where embudo is null;
+alter table pasos_embudo alter column embudo set not null;
+alter table pasos_embudo alter column embudo set default 'cabanas';
+
+-- 3. Cada lead y cada seguimiento también --------------------------------------
+alter table leads       add column if not exists embudo text;
+alter table seguimientos add column if not exists embudo text;
+update leads        set embudo = 'cabanas' where embudo is null;
+update seguimientos  set embudo = 'cabanas' where embudo is null;
+alter table leads alter column embudo set not null;
+alter table leads alter column embudo set default 'cabanas';
+
+-- 4. Rehacer las llaves: el código de paso ya solo es único dentro de su embudo.
+do $llaves$
+declare r record;
+begin
+  -- Quitar las llaves foráneas que apuntan a pasos_embudo (hay que soltarlas
+  -- antes de poder cambiar su llave primaria).
+  for r in
+    select c.conname, t.relname
+      from pg_constraint c
+      join pg_class t on t.oid = c.conrelid
+      join pg_class f on f.oid = c.confrelid
+     where c.contype = 'f' and f.relname = 'pasos_embudo'
+  loop
+    execute format('alter table public.%I drop constraint %I', r.relname, r.conname);
+  end loop;
+
+  -- Llave primaria compuesta (embudo, codigo).
+  if exists (
+    select 1 from pg_constraint c join pg_class t on t.oid = c.conrelid
+     where t.relname = 'pasos_embudo' and c.contype = 'p'
+       and (select count(*) from unnest(c.conkey)) = 1
+  ) then
+    execute 'alter table pasos_embudo drop constraint pasos_embudo_pkey';
+    execute 'alter table pasos_embudo add primary key (embudo, codigo)';
+  end if;
+
+  -- Un embudo sin pasos no tiene sentido: si se borra el embudo, se van sus pasos.
+  if not exists (select 1 from pg_constraint where conname = 'pasos_embudo_embudo_fkey') then
+    execute 'alter table pasos_embudo add constraint pasos_embudo_embudo_fkey
+             foreign key (embudo) references embudos (id) on update cascade on delete cascade';
+  end if;
+
+  -- El paso de un lead tiene que existir dentro de su propio embudo.
+  if not exists (select 1 from pg_constraint where conname = 'leads_embudo_fkey') then
+    execute 'alter table leads add constraint leads_embudo_fkey
+             foreign key (embudo) references embudos (id) on update cascade';
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'leads_paso_fkey') then
+    execute 'alter table leads add constraint leads_paso_fkey
+             foreign key (embudo, paso_actual) references pasos_embudo (embudo, codigo)
+             on update cascade';
+  end if;
+  -- A propósito: seguimientos NO lleva llave foránea al paso. Es un historial, y
+  -- si mañana borras un paso del embudo el historial de lo que ya pasó se queda.
+end $llaves$;
+
+create index if not exists pasos_embudo_orden_idx on pasos_embudo (embudo, orden);
+create index if not exists leads_embudo_idx on leads (embudo, estado);
+
+-- 5. Funciones: ahora todas trabajan dentro de un embudo -----------------------
+
+drop function if exists siguiente_paso(text, boolean, destino_t);
+create or replace function siguiente_paso(p_embudo text, p_actual text, p_contesto boolean, p_destino destino_t)
+returns text language sql stable as $$
+  select resolver_paso(case when p_contesto then siguiente_si_contesta else siguiente_si_no_contesta end, p_destino)
+  from pasos_embudo where embudo = p_embudo and codigo = p_actual
+$$;
+
+-- El primer paso de un embudo: el de menor orden que no sea final.
+create or replace function primer_paso(p_embudo text)
+returns text language sql stable as $$
+  select codigo from pasos_embudo
+  where embudo = p_embudo and activo and not es_final
+  order by orden, codigo limit 1
+$$;
+
+drop function if exists registrar_lead(text, destino_t, text, origen_t, int, int, text, text, text);
+create or replace function registrar_lead(
+  p_celular text, p_destino destino_t default 'Sin definir', p_nombre text default null,
+  p_origen origen_t default 'Otro', p_personas int default null, p_noches int default null,
+  p_mes text default null, p_comentarios text default null, p_usuario text default null,
+  p_embudo text default 'cabanas')
+returns leads language plpgsql as $$
+declare tel record; l leads; primero text;
+begin
+  if not exists (select 1 from embudos where id = p_embudo) then
+    raise exception 'El embudo % no existe', p_embudo;
+  end if;
+  primero := primer_paso(p_embudo);
+  if primero is null then raise exception 'El embudo % no tiene pasos', p_embudo; end if;
+
+  tel := normalizar_celular(p_celular);
+  select * into l from leads where lada_pais = tel.lada_pais and celular = tel.celular for update;
+
+  if not found then
+    insert into leads (lada_pais, celular, nombre, destino, origen, personas, noches, mes_viaje, comentarios,
+                       embudo, paso_actual, fecha_paso, proxima_fecha, enviado, estado, atiende)
+    values (tel.lada_pais, tel.celular, p_nombre, p_destino, p_origen, p_personas, p_noches, p_mes, p_comentarios,
+            p_embudo, primero, current_date, current_date, false, 'activo', p_usuario)
+    returning * into l;
+    insert into seguimientos (lead_id, tipo, embudo, paso, nota, usuario)
+    values (l.id, 'cambio', p_embudo, primero, 'Lead registrado', p_usuario);
+    return l;
+  end if;
+
+  if l.estado in ('archivado', 'cancelado') then
+    update leads set estado = 'activo', embudo = p_embudo, paso_actual = primero,
+      fecha_paso = current_date, proxima_fecha = current_date, enviado = false,
+      destino = case when p_destino = 'Sin definir' then destino else p_destino end,
+      nombre = coalesce(p_nombre, nombre), personas = coalesce(p_personas, personas),
+      noches = coalesce(p_noches, noches), mes_viaje = coalesce(p_mes, mes_viaje),
+      actualizado_en = now()
+    where id = l.id returning * into l;
+    insert into seguimientos (lead_id, tipo, embudo, paso, nota, usuario)
+    values (l.id, 'cambio', p_embudo, primero, 'Volvió a escribir: se reactivó', p_usuario);
+  else
+    insert into seguimientos (lead_id, tipo, embudo, paso, nota, usuario)
+    values (l.id, 'nota', l.embudo, l.paso_actual, coalesce(p_comentarios, 'Volvió a escribir'), p_usuario);
+  end if;
+  return l;
+end $$;
+
+create or replace function avanzar_lead(p_lead uuid, p_contesto boolean default null,
+                                        p_nota text default null, p_usuario text default null)
+returns leads language plpgsql as $$
+declare l leads; p pasos_embudo; sig text; sp pasos_embudo;
+begin
+  select * into l from leads where id = p_lead for update;
+  if not found then raise exception 'El lead % no existe', p_lead; end if;
+  if l.estado <> 'activo' then raise exception 'El lead no está activo (estado: %)', l.estado; end if;
+  select * into p from pasos_embudo where embudo = l.embudo and codigo = l.paso_actual;
+  if not found then raise exception 'El paso % no existe en el embudo %', l.paso_actual, l.embudo; end if;
+
+  if p_contesto is null then
+    insert into seguimientos (lead_id, tipo, embudo, paso, nota, usuario)
+    values (l.id, 'envio', l.embudo, l.paso_actual, p_nota, p_usuario);
+    update leads set enviado = true, fecha_paso = current_date,
+      proxima_fecha = sumar_dias(current_date, p.dias_espera, p.dias_habiles), actualizado_en = now()
+    where id = l.id returning * into l;
+    return l;
+  end if;
+
+  insert into seguimientos (lead_id, tipo, embudo, paso, contesto, nota, usuario)
+  values (l.id, 'respuesta', l.embudo, l.paso_actual, p_contesto, p_nota, p_usuario);
+  sig := siguiente_paso(l.embudo, l.paso_actual, p_contesto, l.destino);
+  if sig is null then
+    raise exception 'El paso % no define a dónde ir cuando contesto=%', l.paso_actual, p_contesto;
+  end if;
+  select * into sp from pasos_embudo where embudo = l.embudo and codigo = sig;
+  if not found then raise exception 'El paso siguiente % no existe en el embudo %', sig, l.embudo; end if;
+
+  if sp.es_final then
+    update leads set paso_actual = sig, fecha_paso = current_date, proxima_fecha = null, enviado = true,
+      estado = sp.cierra_como, actualizado_en = now()
+    where id = l.id returning * into l;
+    insert into seguimientos (lead_id, tipo, embudo, paso, nota, usuario)
+    values (l.id, 'cambio', l.embudo, sig, 'Cerrado como ' || sp.cierra_como, p_usuario);
+  else
+    update leads set paso_actual = sig, fecha_paso = current_date, enviado = true,
+      proxima_fecha = sumar_dias(current_date, sp.dias_espera, sp.dias_habiles), actualizado_en = now()
+    where id = l.id returning * into l;
+    insert into seguimientos (lead_id, tipo, embudo, paso, usuario)
+    values (l.id, 'envio', l.embudo, sig, p_usuario);
+  end if;
+  return l;
+end $$;
+
+-- Mover a mano a cualquier paso, incluso de otro embudo (p_embudo null = el mismo).
+-- Hay que soltar la versión anterior: si solo se agrega el parámetro quedan dos
+-- funciones con el mismo nombre y PostgreSQL ya no sabe cuál usar.
+drop function if exists mover_lead(uuid, text, text, text);
+create or replace function mover_lead(p_lead uuid, p_codigo text, p_nota text default null,
+                                      p_usuario text default null, p_embudo text default null)
+returns leads language plpgsql as $$
+declare l leads; sp pasos_embudo; destino_embudo text;
+begin
+  select * into l from leads where id = p_lead for update;
+  if not found then raise exception 'El lead % no existe', p_lead; end if;
+  destino_embudo := coalesce(p_embudo, l.embudo);
+  select * into sp from pasos_embudo where embudo = destino_embudo and codigo = p_codigo;
+  if not found then raise exception 'El paso % no existe en el embudo %', p_codigo, destino_embudo; end if;
+
+  update leads set embudo = destino_embudo, paso_actual = p_codigo, fecha_paso = current_date, enviado = false,
+    proxima_fecha = case when sp.es_final then null else current_date end,
+    estado = case when sp.es_final then sp.cierra_como else 'activo' end, actualizado_en = now()
+  where id = p_lead returning * into l;
+  insert into seguimientos (lead_id, tipo, embudo, paso, nota, usuario)
+  values (l.id, 'cambio', destino_embudo, p_codigo,
+          coalesce(p_nota, 'Movido a mano al paso ' || p_codigo), p_usuario);
+  return l;
+end $$;
+
+-- 6. Vistas --------------------------------------------------------------------
+drop view if exists v_lista_hoy;
+create view v_lista_hoy as
+select l.id, l.nombre, l.lada_pais, l.celular, l.destino, l.interes_tours, l.personas, l.noches, l.mes_viaje,
+       l.monto_cotizado, l.origen, l.embudo, e.nombre as embudo_nombre,
+       l.paso_actual, p.nombre as paso_nombre, p.plantilla, l.enviado,
+       l.fecha_paso, l.proxima_fecha, current_date - l.proxima_fecha as dias_retraso,
+       resolver_paso(p.siguiente_si_contesta, l.destino) as si_contesta,
+       resolver_paso(p.siguiente_si_no_contesta, l.destino) as si_no_contesta,
+       l.comentarios, l.atiende
+from leads l
+join pasos_embudo p on p.embudo = l.embudo and p.codigo = l.paso_actual
+join embudos e on e.id = l.embudo
+where l.estado = 'activo' and l.proxima_fecha <= current_date
+order by l.proxima_fecha, p.orden;
+
+drop view if exists v_embudo;
+create view v_embudo as
+select p.embudo, e.nombre as embudo_nombre, p.codigo, p.nombre, p.orden,
+       count(l.id) filter (where l.estado = 'activo') as activos,
+       count(l.id) as historico
+from pasos_embudo p
+join embudos e on e.id = p.embudo
+left join leads l on l.embudo = p.embudo and l.paso_actual = p.codigo
+where p.activo
+group by p.embudo, e.nombre, e.orden, p.codigo, p.nombre, p.orden
+order by e.orden, p.orden;
+
+drop view if exists v_historial;
+create view v_historial as
+select s.lead_id, s.fecha, s.tipo, s.embudo, s.paso, p.nombre as paso_nombre,
+       s.contesto, s.canal, s.nota, s.usuario
+from seguimientos s
+left join pasos_embudo p on p.embudo = s.embudo and p.codigo = s.paso
+order by s.fecha desc;
+
+-- 7. Pasos del embudo de Eventos -----------------------------------------------
+-- Los de Cabañas ya estaban (los 14 que salieron del Excel). Estos son los del
+-- embudo de eventos con cupo limitado. Se pueden editar desde el panel.
+insert into pasos_embudo (embudo, codigo, nombre, plantilla, dias_espera, dias_habiles,
+                          siguiente_si_contesta, siguiente_si_no_contesta, es_final, cierra_como,
+                          orden, activo) values
+  ('eventos', $t$1$t$, $t$Mensaje inicial$t$, $t$¡Hola! 😊 Qué gusto que te interese nuestro evento en El Cielo.
+
+Te cuento de qué se trata y qué incluye 👇$t$, 1, false, $t$2$t$, $t$2.1$t$, false, null, 1, true),
+  ('eventos', $t$2$t$, $t$Detalle del evento$t$, $t${respuesta del evento: fecha, lugar, qué incluye y precio}
+
+¿Te aparto lugar? Los cupos son limitados.$t$, 1, false, $t$3$t$, $t$2.1$t$, false, null, 2, true),
+  ('eventos', $t$3$t$, $t$Apartar lugar$t$, $t$Tu lugar se aparta con el anticipo y el resto lo liquidas dos semanas antes.
+
+Enseguida te paso los datos de pago 🙌🏽$t$, 1, false, $t$4$t$, $t$3.1$t$, false, null, 3, true),
+  ('eventos', $t$4$t$, $t$Confirmación e instrucciones$t$, $t$¡Listo, ya quedaste! 🎉
+
+Unos días antes te mando la hora, el punto de salida y qué llevar.$t$, 0, false, null, null, true, $t$reservo$t$, 4, true),
+  ('eventos', $t$2.1$t$, $t$Recordatorio de cupo$t$, $t$¡Hola! 😊 Te aviso que quedan pocos lugares para el evento. ¿Te apunto?$t$, 2, false, $t$3$t$, $t$3.1$t$, false, null, 5, true),
+  ('eventos', $t$3.1$t$, $t$Última llamada$t$, $t$Hoy cerramos la lista de asistentes. Si te animas, avísame y te aparto 🙂$t$, 3, false, $t$3$t$, $t$4.1$t$, false, null, 6, true),
+  ('eventos', $t$4.1$t$, $t$Cancelado$t$, $t$Sin problema. Te aviso cuando abramos el siguiente evento 🌲$t$, 0, false, null, null, true, $t$cancelado$t$, 7, true)
+on conflict (embudo, codigo) do nothing;
+
+-- 8. Permisos de la tabla nueva ------------------------------------------------
+-- Igual que el resto: solo quien inició sesión puede leer y escribir.
+do $permisos$
+begin
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    execute 'alter table embudos enable row level security';
+    execute 'revoke all on embudos from anon';
+    execute 'grant select, insert, update, delete on embudos to authenticated';
+    if not exists (select 1 from pg_policies where tablename = 'embudos' and policyname = 'equipo_lee') then
+      execute 'create policy equipo_lee on embudos for select to authenticated using (true)';
+    end if;
+    if not exists (select 1 from pg_policies where tablename = 'embudos' and policyname = 'equipo_escribe') then
+      execute 'create policy equipo_escribe on embudos for all to authenticated using (true) with check (true)';
+    end if;
+  end if;
+end $permisos$;
+
+-- =============================================================================
+-- Migración 003 · Columna "clave" para que el panel guarde sin duplicar
+-- -----------------------------------------------------------------------------
+-- El panel trabaja en el navegador con sus propios identificadores (1, 2, 3,
+-- 'b1', 'p-2026-12-07-reel'...). La base usa los suyos (números automáticos y
+-- uuid). Si el panel guardara sin más, cada vez que guardas crearía filas
+-- nuevas en lugar de actualizar las que ya están.
+--
+-- La columna "clave" resuelve eso: guarda el identificador del panel y es
+-- única, así que al guardar se puede decir "inserta esta fila, y si ya existe
+-- una con esta clave, actualízala". Nunca se duplica nada.
+--
+-- Se puede correr varias veces sin problema.
+-- =============================================================================
+
+do $clave$
+declare
+  t text;
+  tablas text[] := array[
+    'leads', 'seguimientos',
+    'reservaciones', 'gastos_reserva', 'checklist_reserva',
+    'eventos', 'evento_tareas', 'gastos_evento', 'inscripciones', 'pagos',
+    'metas', 'bloqueos', 'agenda_actividades', 'publicaciones',
+    'cotizaciones', 'cotizacion_servicios',
+    'cabanas', 'temporadas', 'servicios', 'rutina_tareas',
+    'checklist_catalogo', 'evento_tareas_catalogo'];
+  agregadas int := 0;
+  llave text;
+begin
+  foreach t in array tablas loop
+    if not exists (select 1 from pg_tables where schemaname = 'public' and tablename = t) then
+      raise exception 'Falta la tabla %. Corre primero INSTALAR-TODO.sql', t;
+    end if;
+
+    if not exists (
+      select 1 from information_schema.columns
+       where table_schema = 'public' and table_name = t and column_name = 'clave'
+    ) then
+      execute format('alter table public.%I add column clave text', t);
+      agregadas := agregadas + 1;
+    end if;
+
+    -- Las filas que ya existen (los catálogos y lo que se haya cargado del
+    -- Excel) reciben una clave a partir de su propia llave primaria, para que el
+    -- panel pueda reconocerlas. No todas las tablas tienen una columna "id":
+    -- algunas usan llave compuesta, así que se arma con las columnas que tengan.
+    select string_agg(format('coalesce(%I::text, %L)', a.attname, ''), ' || ''|'' || '
+                      order by k.ord)
+      into llave
+      from pg_constraint c
+      join pg_class rel on rel.oid = c.conrelid
+      join pg_namespace ns on ns.oid = rel.relnamespace
+      cross join lateral unnest(c.conkey) with ordinality as k(att, ord)
+      join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.att
+     where ns.nspname = 'public' and rel.relname = t and c.contype = 'p';
+
+    if llave is null then
+      raise exception 'La tabla % no tiene llave primaria', t;
+    end if;
+    execute format('update public.%I set clave = %s where clave is null', t, llave);
+
+    -- Única, pero permitiendo nulos: una fila sin clave es una fila que el panel
+    -- todavía no ha tocado y no estorba.
+    if not exists (
+      select 1 from pg_indexes
+       where schemaname = 'public' and tablename = t and indexname = t || '_clave_idx'
+    ) then
+      execute format('create unique index %I on public.%I (clave)', t || '_clave_idx', t);
+    end if;
+  end loop;
+
+  raise notice 'Columna clave: % tablas nuevas, % tablas en total.', agregadas, array_length(tablas, 1);
+end $clave$;
+
+-- plan_dia no se toca: ya usa (fecha, clave) como llave natural.
+
+-- =============================================================================
+-- Migración 004 · Lugar libre en eventos y tabla de ajustes
+-- -----------------------------------------------------------------------------
+-- Dos cosas que salieron al conectar el panel con la base:
+--
+-- 1. El lugar de un evento estaba limitado a la lista de destinos de hospedaje
+--    (San José, Gómez Farías...). Pero los eventos se hacen también en Alta Cima
+--    y donde haga falta. Ahora el lugar es texto libre.
+--
+-- 2. Hacían falta un par de datos sueltos que no son una tabla: el porcentaje de
+--    anticipo, la plantilla del cotizador y los contadores del panel. Van en una
+--    tabla de ajustes, una fila por dato.
+--
+-- Se puede correr varias veces sin problema.
+-- =============================================================================
+
+-- 1. Lugar del evento: texto libre ---------------------------------------------
+do $lugar$
+begin
+  if exists (
+    select 1 from information_schema.columns
+     where table_schema = 'public' and table_name = 'eventos'
+       and column_name = 'lugar' and udt_name = 'destino_t'
+  ) then
+    -- Las vistas que leen la columna hay que rehacerlas después del cambio.
+    drop view if exists v_calendario cascade;
+    drop view if exists v_evento_resumen cascade;
+    alter table eventos alter column lugar type text using lugar::text;
+    raise notice 'El lugar de los eventos ya es texto libre.';
+  end if;
+end $lugar$;
+
+-- 2. Ajustes -------------------------------------------------------------------
+create table if not exists ajustes (
+  clave       text primary key,
+  valor       jsonb not null,
+  descripcion text,
+  cambiado_en timestamptz not null default now()
+);
+
+insert into ajustes (clave, valor, descripcion) values
+  ('anticipo_pct', '30'::jsonb, 'Porcentaje de anticipo que se pide para apartar'),
+  ('plantilla_cotizacion', '""'::jsonb, 'Texto con el que se manda la cotización por WhatsApp'),
+  ('contadores', '{}'::jsonb, 'Siguientes números que usa el panel para nombrar lo que crea')
+on conflict (clave) do nothing;
+
+do $permisos$
+begin
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    execute 'alter table ajustes enable row level security';
+    execute 'revoke all on ajustes from anon';
+    execute 'grant select, insert, update, delete on ajustes to authenticated';
+    if not exists (select 1 from pg_policies where tablename = 'ajustes' and policyname = 'equipo_lee') then
+      execute 'create policy equipo_lee on ajustes for select to authenticated using (true)';
+    end if;
+    if not exists (select 1 from pg_policies where tablename = 'ajustes' and policyname = 'equipo_escribe') then
+      execute 'create policy equipo_escribe on ajustes for all to authenticated using (true) with check (true)';
+    end if;
+  end if;
+end $permisos$;
+
+-- 3. Rehacer las dos vistas que leían el lugar del evento -----------------------
+create or replace view v_evento_resumen as
+select e.*,
+       coalesce(i.inscritos, 0) as inscritos,
+       coalesce(i.esperado, 0) as esperado,
+       coalesce(pg.cobrado, 0) as cobrado,
+       coalesce(g.gastos, 0) + coalesce(e.costo, 0) * coalesce(i.inscritos, 0) as gastos,
+       coalesce(pg.cobrado, 0) - (coalesce(g.gastos, 0) + coalesce(e.costo, 0) * coalesce(i.inscritos, 0)) as ganancia,
+       coalesce(t.pendientes, 0) as tareas_pendientes,
+       coalesce(t.vencidas, 0) as tareas_vencidas
+from eventos e
+left join (select evento_id, count(*) as inscritos, sum(precio) as esperado from inscripciones group by 1) i on i.evento_id = e.id
+left join (select ins.evento_id, sum(p.monto) as cobrado from pagos p join inscripciones ins on ins.id = p.inscripcion_id group by 1) pg
+       on pg.evento_id = e.id
+left join (select evento_id, sum(monto) as gastos from gastos_evento group by 1) g on g.evento_id = e.id
+left join (select evento_id, count(*) filter (where not hecho) as pendientes,
+                  count(*) filter (where not hecho and fecha_limite < current_date) as vencidas
+           from evento_tareas group by 1) t on t.evento_id = e.id;
+
+create or replace view v_calendario as
+select r.fecha_llegada as desde, r.fecha_salida as hasta, 'reserva'::text as tipo, r.cabana_id,
+       coalesce(r.nombre, '') || ' · ' || r.origen as titulo, r.id::text as ref
+from reservaciones r where r.estado <> 'cancelada' and r.fecha_llegada is not null and r.fecha_salida is not null
+union all
+select b.desde, b.hasta, 'bloqueo', b.cabana_id, b.motivo, b.id::text from bloqueos b
+union all
+select e.fecha, e.fecha + 1, 'evento', null, e.nombre, e.id::text from eventos e where e.estado <> 'cancelado' and e.fecha is not null
+union all
+select a.fecha, a.fecha + 1, 'actividad', null, coalesce(to_char(a.hora, 'HH24:MI') || ' ', '') || a.nombre, a.id::text from agenda_actividades a
+union all
+select p.fecha, p.fecha + 1, 'publicacion', null, p.tipo || ': ' || p.tema, p.id::text from publicaciones p;
+
+-- =============================================================================
 -- Paso final: comprobación. Esto es lo que debe verse al terminar.
 -- =============================================================================
 select 'tablas creadas' as revision, count(*)::text as resultado from pg_tables where schemaname = 'public' and tablename not like '%_respaldo_%'
 union all
 select 'tablas protegidas', count(*)::text from pg_tables t join pg_class c on c.relname = t.tablename
   where t.schemaname = 'public' and c.relrowsecurity
+union all
+select 'embudos', count(*)::text from embudos
 union all
 select 'pasos del embudo', count(*)::text from pasos_embudo
 union all

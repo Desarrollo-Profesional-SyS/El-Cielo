@@ -5,7 +5,7 @@
 // NUNCA poner aquí la llave service_role, una que empiece con sb_secret_, ni la
 // contraseña de la base de datos.
 window.CONFIG = {
-  url: 'https://melklsbhzzhbidjrchwy.supabase.co',
-  key: 'sb_publishable_Cg6CGpxP8nLyDrY8js8lqQ_5vQ_SpV5',
-  proyecto: 'El Cielo Adventures'
+  url: 'https://nbnfqnrwwzjdgqocbzub.supabase.co',
+  key: 'sb_publishable_VntWh3FLSftZwFEXakQQfw_IDeMYSZV',
+  proyecto: 'El Cielo CRM'
 };

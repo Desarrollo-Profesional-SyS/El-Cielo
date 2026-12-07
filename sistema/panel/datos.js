@@ -1,0 +1,651 @@
+/* =============================================================================
+   El Cielo Adventures · Puente entre el panel y la base de datos
+   -----------------------------------------------------------------------------
+   El panel trabaja en memoria con un solo objeto de estado (S). Este archivo se
+   encarga de dos cosas, y nada más:
+
+     Datos.leerTodo()   → arma ese objeto S leyendo las tablas de Supabase.
+     Datos.guardar(S)   → compara S con lo último que se guardó y manda a la
+                          base únicamente lo que cambió.
+
+   Guardar por diferencias importa: así dos personas pueden trabajar al mismo
+   tiempo sin borrarse el trabajo, y guardar es rápido aunque haya miles de leads.
+
+   MAPA (más abajo) es la traducción: qué nombre tiene cada cosa en el panel y
+   qué nombre tiene en la base. Si se agrega un campo, se agrega ahí.
+============================================================================= */
+window.Datos = (function () {
+  'use strict';
+
+  let sb = null;             // cliente de Supabase
+  let correoUsuario = null;  // quién está trabajando
+  let foto = {};             // última instantánea de lo guardado: foto[tabla][clave] = texto
+  let ids = {};              // ids reales de la base: ids[tabla][clave] = id
+
+  function cliente() {
+    if (!sb) {
+      if (!window.CONFIG || !window.CONFIG.url) throw new Error('Falta config.js');
+      sb = window.supabase.createClient(window.CONFIG.url, window.CONFIG.key, {
+        auth: { persistSession: true, autoRefreshToken: true }
+      });
+    }
+    return sb;
+  }
+
+  /* ---------- ayudantes ---------- */
+  const txt  = v => (v === undefined || v === null || v === '') ? null : String(v);
+  const num  = v => (v === undefined || v === null || v === '' || isNaN(Number(v))) ? null : Number(v);
+  const ent  = v => { const n = num(v); return n === null ? null : Math.round(n); };
+  const bool = v => !!v;
+  const fecha = v => {
+    if (!v) return null;
+    const s = String(v);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    if (/^\d{4}-\d{2}$/.test(s)) return s + '-01';   // '2026-10' -> primer día del mes
+    return null;
+  };
+  const mesDe = v => v ? String(v).slice(0, 7) : null;   // '2026-10-01' -> '2026-10'
+  const marca = (f, hora) => {
+    const d = fecha(f); if (!d) return null;
+    return d + 'T' + (/^\d{1,2}:\d{2}/.test(hora || '') ? String(hora).padStart(5, '0') : '12:00') + ':00';
+  };
+  const horaDe = m => m ? String(m).slice(11, 16) : null;
+
+  // Quita las claves en null para no pisar valores por omisión de la base.
+  function sinVacios(o) {
+    const r = {};
+    Object.keys(o).forEach(k => { if (o[k] !== null && o[k] !== undefined) r[k] = o[k]; });
+    return r;
+  }
+  // Serialización estable, para poder comparar una fila con la anterior.
+  function firma(o) {
+    return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+  }
+
+  /* ---------- listas cerradas de la base ---------- */
+  const DESTINOS = ['San José', 'Gómez Farías', 'Camping', 'Tours', 'Evento', 'Sin definir'];
+  const ORIGENES = ['Anuncio Meta', 'Facebook / Instagram', 'Sitio web', 'Google', 'Recomendación', 'Airbnb', 'Otro'];
+  const ESTADOS_LEAD = ['activo', 'reservo', 'cancelado', 'archivado'];
+  const TIPOS_SEG = ['envio', 'respuesta', 'nota', 'cambio', 'migracion'];
+  const FASES = ['planeacion', 'difusion', 'inscripciones', 'logistica', 'evento', 'cierre'];
+  const COBROS = ['viaje', 'persona', 'grupo'];
+  const PERIODOS = ['mes', 'trimestre'];
+  const dentro = (v, lista, porOmision) => lista.indexOf(v) >= 0 ? v : porOmision;
+
+  /* ---------- resolución de referencias entre tablas ---------- */
+  // ref('cabanas', 3) -> el id real que tiene en la base la cabaña que el panel
+  // llama 3. Si todavía no existe, devuelve null y la fila se guarda sin esa
+  // referencia (se completa en el siguiente guardado).
+  function ref(tabla, clave) {
+    if (clave === null || clave === undefined || clave === '') return null;
+    const m = ids[tabla]; if (!m) return null;
+    const v = m[String(clave)];
+    return v === undefined ? null : v;
+  }
+
+  /* =========================================================================
+     MAPA · del panel a la base
+     Orden importante: primero lo que otros apuntan (embudos, cabañas, eventos,
+     leads) y después lo que apunta a ellos (seguimientos, pagos, inscritos...).
+     ========================================================================= */
+  const MAPA = [
+    { tabla: 'embudos', conflicto: 'id', devuelve: 'id', indexar: false,
+      filas: S => (S.embudos || []).map((e, i) => ({
+        clave: String(e.id),
+        fila: { id: String(e.id), nombre: e.nombre || 'Embudo', descripcion: txt(e.descripcion),
+                activo: e.activo !== false, orden: i + 1 } })) },
+
+    { tabla: 'pasos_embudo', conflicto: 'embudo,codigo', devuelve: 'embudo, codigo', indexar: false,
+      filas: S => (S.embudos || []).flatMap(e => (e.pasos || []).map((p, i) => ({
+        clave: String(e.id) + '|' + String(p.codigo),
+        fila: { embudo: String(e.id), codigo: String(p.codigo), nombre: p.nombre || 'Paso',
+                plantilla: txt(p.plantilla), dias_espera: ent(p.dias_espera) || 0,
+                dias_habiles: bool(p.dias_habiles),
+                siguiente_si_contesta: txt(p.si), siguiente_si_no_contesta: txt(p.no),
+                es_final: bool(p.es_final),
+                cierra_como: p.es_final ? dentro(p.cierra_como, ESTADOS_LEAD, 'cancelado') : null,
+                orden: ent(p.orden) || i + 1, activo: p.activo !== false } }))) },
+
+    { tabla: 'cabanas', conflicto: 'clave',
+      filas: S => ((S.catalogo || {}).cabanas || []).map(c => ({
+        clave: String(c.id),
+        fila: { clave: String(c.id), nombre: c.nombre || 'Cabaña',
+                ubicacion: dentro(c.ubicacion, DESTINOS, 'Sin definir'),
+                capacidad: ent(c.capacidad), personas_incluidas: ent(c.incluidas),
+                precio_base: num(c.precioNoche), extra_persona: num(c.extraPersona),
+                activa: c.activa !== false } })) },
+
+    { tabla: 'temporadas', conflicto: 'clave',
+      filas: S => ((S.catalogo || {}).temporadas || []).map(t => ({
+        clave: String(t.id),
+        fila: { clave: String(t.id), nombre: t.nombre || 'Temporada',
+                desde: String(t.desde), hasta: String(t.hasta),
+                factor: num(t.factor) || 1, activa: t.activa !== false } })) },
+
+    { tabla: 'servicios', conflicto: 'clave',
+      filas: S => {
+        const c = S.catalogo || {};
+        const uno = (lista, tipo) => (lista || []).map(s => ({
+          clave: String(s.id),
+          fila: { clave: String(s.id), tipo: tipo, nombre: s.nombre || 'Servicio',
+                  precio: num(s.precio) || 0, cobro: dentro(s.por, COBROS, 'viaje'),
+                  activo: s.activo !== false } }));
+        return uno(c.transporte, 'transporte').concat(uno(c.actividades, 'actividad'));
+      } },
+
+    { tabla: 'rutina_tareas', conflicto: 'clave',
+      filas: S => {
+        const r = S.rutina || {}; const out = [];
+        (r.diario || []).forEach((t, i) => out.push({ clave: 'd-' + i,
+          fila: { clave: 'd-' + i, tarea: String(t), dia: null, orden: i + 1, activa: true } }));
+        for (let d = 0; d <= 6; d++) (r[d] || []).forEach((t, i) => out.push({ clave: d + '-' + i,
+          fila: { clave: d + '-' + i, tarea: String(t), dia: d, orden: i + 1, activa: true } }));
+        return out;
+      } },
+
+    { tabla: 'metas', conflicto: 'clave',
+      filas: S => (S.metas || []).map(m => ({
+        clave: String(m.id),
+        fila: { clave: String(m.id), objetivo: m.objetivo || 'Objetivo',
+                indicador: String(m.indicador), periodo: dentro(m.periodo, PERIODOS, 'mes'),
+                desde: fecha(m.desde), valor_meta: num(m.meta) || 0,
+                avance_manual: num(m.avance) } })) },
+
+    { tabla: 'eventos', conflicto: 'clave',
+      filas: S => (S.eventos || []).map(e => ({
+        clave: String(e.id),
+        fila: { clave: String(e.id), nombre: e.nombre || 'Evento', fecha: fecha(e.fecha),
+                mes: mesDe(fecha(e.fecha)), lugar: txt(e.lugar),
+                fecha_publicacion: fecha(e.publicacion), incluye: txt(e.incluye),
+                costo: num(e.costo), precio_publico: num(e.precio), cupo: ent(e.cupo),
+                respuesta_predeterminada: txt(e.respuesta), notas: txt(e.notas),
+                estado: txt(e.estado) || 'planeado' } })) },
+
+    { tabla: 'leads', conflicto: 'clave',
+      filas: S => (S.leads || []).map(l => ({
+        clave: String(l.id),
+        fila: sinVacios({ clave: String(l.id), lada_pais: String(l.lada || '52'),
+                celular: String(l.celular || ''), nombre: txt(l.nombre),
+                destino: dentro(l.destino, DESTINOS, 'Sin definir'),
+                interes_tours: bool(l.tours), mes_viaje: txt(l.mes),
+                personas: ent(l.personas), noches: ent(l.noches), monto_cotizado: num(l.monto),
+                origen: dentro(l.origen, ORIGENES, 'Otro'), embudo: String(l.embudo || 'cabanas'),
+                paso_actual: txt(l.paso), fecha_paso: fecha(l.fechaPaso),
+                proxima_fecha: fecha(l.proxima), comentarios: txt(l.comentarios),
+                atiende: txt(l.atiende), creado_en: marca(l.creado) })
+          /* enviado y estado se ponen aparte: son false/null válidos */
+          , extra: { enviado: bool(l.enviado), estado: dentro(l.estado, ESTADOS_LEAD, 'activo') } })) },
+
+    { tabla: 'seguimientos', conflicto: 'clave',
+      filas: S => (S.leads || []).flatMap(l => (l.seguimientos || []).map((s, i) => ({
+        clave: String(l.id) + '#' + i,
+        fila: sinVacios({ clave: String(l.id) + '#' + i, lead_id: ref('leads', l.id),
+                fecha: marca(s.fecha), tipo: dentro(s.tipo, TIPOS_SEG, 'nota'),
+                embudo: String(s.embudo || l.embudo || 'cabanas'), paso: txt(s.paso),
+                nota: txt(s.nota), usuario: txt(s.usuario) }),
+        extra: { contesto: (s.contesto === true || s.contesto === false) ? s.contesto : null },
+        requiere: ['lead_id'] }))) },
+
+    { tabla: 'evento_tareas', conflicto: 'clave',
+      filas: S => (S.eventos || []).flatMap(e => (e.tareas || []).map((t, i) => ({
+        clave: String(e.id) + '#' + String(t.id),
+        fila: sinVacios({ clave: String(e.id) + '#' + String(t.id), evento_id: ref('eventos', e.id),
+                fase: dentro(t.fase, FASES, 'planeacion'), tarea: String(t.tarea || 'Tarea'),
+                dias_antes: ent(t.dias_antes), fecha_limite: fecha(t.limite),
+                responsable: txt(t.responsable), orden: i + 1 }),
+        extra: { hecho: bool(t.hecho) },
+        requiere: ['evento_id'] }))) },
+
+    { tabla: 'inscripciones', conflicto: 'clave',
+      filas: S => (S.eventos || []).flatMap(e => (e.inscritos || []).map(x => ({
+        clave: String(e.id) + '#' + String(x.id),
+        fila: sinVacios({ clave: String(e.id) + '#' + String(x.id), evento_id: ref('eventos', e.id),
+                nombre: String(x.nombre || 'Inscrito'), lada_pais: String(x.lada || '52'),
+                celular: txt(x.celular), precio: num(x.precio),
+                alojamiento: txt(x.alojamiento), comentarios: txt(x.nota) }),
+        requiere: ['evento_id'] }))) },
+
+    { tabla: 'gastos_evento', conflicto: 'clave',
+      filas: S => (S.eventos || []).flatMap(e => (e.gastos || []).map(g => ({
+        clave: String(e.id) + '#' + String(g.id),
+        fila: sinVacios({ clave: String(e.id) + '#' + String(g.id), evento_id: ref('eventos', e.id),
+                concepto: String(g.concepto || 'Gasto'), monto: num(g.monto) || 0,
+                fecha: fecha(g.fecha) }),
+        requiere: ['evento_id'] }))) },
+
+    { tabla: 'reservaciones', conflicto: 'clave',
+      filas: S => (S.reservas || []).map(r => ({
+        clave: String(r.id),
+        fila: sinVacios({ clave: String(r.id), cabana_id: ref('cabanas', r.cabana),
+                nombre: String(r.nombre || 'Reserva'), personas: ent(r.personas),
+                fecha_llegada: fecha(r.llegada), fecha_salida: fecha(r.salida),
+                total: num(r.total), comentarios: txt(r.nota),
+                origen: txt(r.origen) || 'Directa' }) })) },
+
+    { tabla: 'cotizaciones', conflicto: 'clave',
+      filas: S => (S.cotizaciones || []).map(c => ({
+        clave: String(c.id),
+        fila: sinVacios({ clave: String(c.id), lead_id: ref('leads', c.leadId),
+                cabana_id: ref('cabanas', c.cabana), llegada: fecha(c.llegada),
+                salida: fecha(c.salida), personas: ent(c.personas) || 1,
+                total: num(c.total) || 0, anticipo: num(c.anticipo) || 0,
+                mensaje: txt(c.mensaje), creada_en: marca(c.fecha),
+                creada_por: txt(c.por) }) })) },
+
+    { tabla: 'pagos', conflicto: 'clave',
+      filas: S => {
+        const out = [];
+        (S.reservas || []).forEach(r => {
+          if (num(r.pagado)) out.push({ clave: String(r.id) + '#pago',
+            fila: sinVacios({ clave: String(r.id) + '#pago', reservacion_id: ref('reservaciones', r.id),
+                    monto: num(r.pagado), tipo: 'liquidacion', fecha: fecha(r.llegada),
+                    nota: 'Registrado desde el panel' }),
+            requiere: ['reservacion_id'] });
+        });
+        (S.eventos || []).forEach(e => (e.inscritos || []).forEach(x => {
+          if (num(x.pagado)) out.push({ clave: String(e.id) + '#' + String(x.id) + '#pago',
+            fila: sinVacios({ clave: String(e.id) + '#' + String(x.id) + '#pago',
+                    inscripcion_id: ref('inscripciones', String(e.id) + '#' + String(x.id)),
+                    monto: num(x.pagado), tipo: 'evento', fecha: fecha(e.fecha) }),
+            requiere: ['inscripcion_id'] });
+        }));
+        return out;
+      } },
+
+    { tabla: 'bloqueos', conflicto: 'clave',
+      filas: S => (S.bloqueos || []).map(b => ({
+        clave: String(b.id),
+        fila: sinVacios({ clave: String(b.id), cabana_id: ref('cabanas', b.cabanaId),
+                desde: fecha(b.desde), hasta: fecha(b.hasta),
+                motivo: txt(b.motivo), nota: txt(b.nota) }),
+        requiere: ['cabana_id'] })) },
+
+    { tabla: 'agenda_actividades', conflicto: 'clave',
+      filas: S => (S.agenda || []).map(a => ({
+        clave: String(a.id),
+        fila: sinVacios({ clave: String(a.id), fecha: fecha(a.fecha),
+                hora: /^\d{1,2}:\d{2}$/.test(a.hora || '') ? a.hora : null,
+                servicio_id: ref('servicios', a.actividadId),
+                nombre: String(a.nombre || 'Actividad'), personas: ent(a.personas),
+                para: txt(a.para), nota: txt(a.nota) }) })) },
+
+    { tabla: 'publicaciones', conflicto: 'clave',
+      filas: S => (S.publicaciones || []).map(p => ({
+        clave: String(p.id),
+        fila: sinVacios({ clave: String(p.id), fecha: fecha(p.fecha), tipo: txt(p.tipo),
+                tema: String(p.tema || 'Publicación'), canal: txt(p.canal),
+                evento_id: p.eventoId ? ref('eventos', p.eventoId) : null,
+                estado: txt(p.estado) || 'pendiente', liga: txt(p.liga) }) })) },
+
+    { tabla: 'plan_dia', conflicto: 'fecha,clave', devuelve: 'fecha, clave', indexar: false,
+      filas: S => {
+        const out = [];
+        Object.keys(S.dias || {}).forEach(f => {
+          const items = (S.dias[f] || {}).items || {};
+          Object.keys(items).forEach(k => {
+            const it = items[k] || {};
+            out.push({ clave: f + '|' + k,
+              fila: sinVacios({ fecha: f, clave: k, hecho_en: it.hora ? marca(f, it.hora) : null,
+                      hecho_por: txt(it.por),
+                      evidencia_texto: txt((it.evidencia || {}).texto),
+                      evidencia_url: txt((it.evidencia || {}).url) }),
+              extra: { hecho: bool(it.hecho) } });
+          });
+        });
+        return out;
+      } },
+
+    { tabla: 'ajustes', conflicto: 'clave', devuelve: 'clave', indexar: false,
+      filas: S => {
+        const c = S.catalogo || {};
+        return [
+          { clave: 'anticipo_pct', fila: { clave: 'anticipo_pct', valor: num(c.anticipoPct) || 30 } },
+          { clave: 'plantilla_cotizacion', fila: { clave: 'plantilla_cotizacion', valor: c.plantilla || '' } },
+          { clave: 'contadores', fila: { clave: 'contadores',
+              valor: { sig: S.sig || 1, sigE: S.sigE || 1, sigM: S.sigM || 1, sigX: S.sigX || 100 } } }
+        ];
+      } }
+  ];
+
+  /* =========================================================================
+     Guardar: manda solo lo que cambió
+     ========================================================================= */
+  // Cómo borrar de cada tabla (la mayoría por la columna clave).
+  const BORRAR = {
+    embudos: (q, claves) => q.in('id', claves),
+    pasos_embudo: null,   // clave compuesta: se borra una por una
+    plan_dia: null
+  };
+
+  async function guardarTabla(spec, S) {
+    const c = cliente();
+    const lista = spec.filas(S).map(x => ({
+      clave: x.clave,
+      fila: Object.assign({}, x.fila, x.extra || {}),
+      requiere: x.requiere || []
+    }));
+
+    // Las filas que todavía no pueden guardarse porque les falta una referencia
+    // (por ejemplo un seguimiento cuyo lead es nuevo) se dejan para la siguiente
+    // vuelta, cuando el lead ya tenga su id.
+    const listas = lista.filter(x => !x.requiere.some(k => x.fila[k] === null || x.fila[k] === undefined));
+    const esperando = lista.length - listas.length;
+
+    const antes = foto[spec.tabla] || {};
+    const ahora = {}; const cambiadas = [];
+    listas.forEach(x => {
+      const f = firma(x.fila);
+      ahora[x.clave] = f;
+      if (antes[x.clave] !== f) cambiadas.push(x.fila);
+    });
+    // Solo se borra lo que estaba y ya no está. Lo que nunca se pudo guardar
+    // (esperando una referencia) no cuenta como borrado.
+    const aBorrar = Object.keys(antes).filter(k => !(k in ahora) && !lista.some(x => x.clave === k));
+
+    let escritas = 0;
+    for (let i = 0; i < cambiadas.length; i += 200) {
+      const lote = cambiadas.slice(i, i + 200);
+      const { data, error } = await c.from(spec.tabla)
+        .upsert(lote, { onConflict: spec.conflicto })
+        .select(spec.devuelve || 'id, clave');
+      if (error) throw new Error(spec.tabla + ': ' + error.message);
+      escritas += lote.length;
+      // Guardar los ids reales para que los hijos puedan apuntar a ellos.
+      if (spec.indexar !== false) {
+        ids[spec.tabla] = ids[spec.tabla] || {};
+        (data || []).forEach(f => { ids[spec.tabla][String(f.clave)] = f.id; });
+      }
+    }
+
+    if (aBorrar.length) {
+      if (spec.tabla === 'pasos_embudo') {
+        for (const k of aBorrar) {
+          const [emb, cod] = k.split('|');
+          const { error } = await c.from('pasos_embudo').delete().eq('embudo', emb).eq('codigo', cod);
+          if (error) throw new Error('pasos_embudo: ' + error.message);
+        }
+      } else if (spec.tabla === 'plan_dia') {
+        for (const k of aBorrar) {
+          const i = k.indexOf('|');
+          const { error } = await c.from('plan_dia').delete()
+            .eq('fecha', k.slice(0, i)).eq('clave', k.slice(i + 1));
+          if (error) throw new Error('plan_dia: ' + error.message);
+        }
+      } else {
+        let q = c.from(spec.tabla).delete();
+        q = BORRAR[spec.tabla] ? BORRAR[spec.tabla](q, aBorrar) : q.in('clave', aBorrar);
+        const { error } = await q;
+        if (error) throw new Error(spec.tabla + ': ' + error.message);
+      }
+    }
+
+    foto[spec.tabla] = ahora;
+    return { tabla: spec.tabla, escritas: escritas, borradas: aBorrar.length, esperando: esperando };
+  }
+
+  async function guardar(S) {
+    const resumen = []; let faltan = 0;
+    for (const spec of MAPA) {
+      const r = await guardarTabla(spec, S);
+      if (r.escritas || r.borradas) resumen.push(r);
+      faltan += r.esperando;
+    }
+    // Segunda vuelta solo si quedó algo esperando el id de su padre.
+    if (faltan > 0) {
+      for (const spec of MAPA) {
+        if (!spec.filas(S).some(x => (x.requiere || []).length)) continue;
+        const r = await guardarTabla(spec, S);
+        if (r.escritas || r.borradas) resumen.push(r);
+      }
+    }
+    return resumen;
+  }
+
+  /* =========================================================================
+     Leer: arma el estado del panel desde la base
+     ========================================================================= */
+  // Supabase entrega como máximo 1000 filas por consulta. Los leads del Excel
+  // son más de mil, así que se piden por tandas hasta que ya no venga nada.
+  async function todas(tabla, orden) {
+    const c = cliente(); const out = []; const tanda = 1000;
+    for (let desde = 0; ; desde += tanda) {
+      let q = c.from(tabla).select('*').range(desde, desde + tanda - 1);
+      if (orden) q = q.order(orden, { ascending: true });
+      const { data, error } = await q;
+      if (error) throw new Error('No se pudo leer ' + tabla + ': ' + error.message);
+      out.push.apply(out, data || []);
+      if (!data || data.length < tanda) return out;
+    }
+  }
+
+  // El identificador que usa el panel es siempre la clave guardada en la base.
+  const idDe = f => String(f.clave !== null && f.clave !== undefined ? f.clave : f.id);
+  // Para los hijos, la parte de la clave después del '#'.
+  const hijo = f => { const s = idDe(f); const i = s.lastIndexOf('#'); return i < 0 ? s : s.slice(i + 1); };
+
+  async function leerTodo() {
+    const t = {};
+    const nombres = ['embudos', 'pasos_embudo', 'cabanas', 'temporadas', 'servicios', 'rutina_tareas',
+                     'metas', 'eventos', 'leads', 'seguimientos', 'evento_tareas', 'inscripciones',
+                     'gastos_evento', 'reservaciones', 'cotizaciones', 'pagos', 'bloqueos',
+                     'agenda_actividades', 'publicaciones', 'plan_dia', 'ajustes'];
+    // En paralelo: tarda lo que la consulta más lenta, no la suma de todas.
+    const res = await Promise.all(nombres.map(n => todas(n, n === 'leads' ? 'creado_en' : null)));
+    nombres.forEach((n, i) => { t[n] = res[i]; });
+
+    // ids reales, para resolver referencias al guardar
+    nombres.forEach(n => {
+      if (n === 'plan_dia' || n === 'ajustes') return;
+      ids[n] = {};
+      t[n].forEach(f => {
+        const k = n === 'embudos' ? String(f.id)
+                : n === 'pasos_embudo' ? f.embudo + '|' + f.codigo
+                : idDe(f);
+        ids[n][k] = f.id;
+      });
+    });
+    const porId = {};
+    nombres.forEach(n => { porId[n] = {}; t[n].forEach(f => { porId[n][f.id] = f; }); });
+
+    const ajuste = (k, pord) => {
+      const f = t.ajustes.find(a => a.clave === k);
+      return f && f.valor !== null && f.valor !== undefined ? f.valor : pord;
+    };
+
+    /* ---- embudos con sus pasos ---- */
+    const embudos = t.embudos.sort((a, b) => (a.orden || 0) - (b.orden || 0)).map(e => ({
+      id: String(e.id), nombre: e.nombre, descripcion: e.descripcion || '', activo: e.activo !== false,
+      pasos: t.pasos_embudo.filter(p => p.embudo === e.id)
+        .sort((a, b) => (a.orden || 0) - (b.orden || 0))
+        .map(p => ({ codigo: p.codigo, nombre: p.nombre, plantilla: p.plantilla || '',
+                     dias_espera: p.dias_espera, dias_habiles: !!p.dias_habiles,
+                     si: p.siguiente_si_contesta, no: p.siguiente_si_no_contesta,
+                     es_final: !!p.es_final, cierra_como: p.cierra_como,
+                     orden: p.orden, activo: p.activo !== false }))
+    }));
+
+    /* ---- catálogo ---- */
+    const catalogo = {
+      cabanas: t.cabanas.filter(c => c.activa !== false).map(c => ({
+        id: idDe(c), nombre: c.nombre, ubicacion: c.ubicacion, incluidas: c.personas_incluidas || 1,
+        capacidad: c.capacidad || 1, precioNoche: Number(c.precio_base || 0),
+        extraPersona: Number(c.extra_persona || 0) })),
+      temporadas: t.temporadas.filter(x => x.activa !== false).map(x => ({
+        id: idDe(x), nombre: x.nombre, desde: x.desde, hasta: x.hasta, factor: Number(x.factor || 1) })),
+      transporte: t.servicios.filter(s => s.tipo === 'transporte' && s.activo !== false).map(s => ({
+        id: idDe(s), nombre: s.nombre, precio: Number(s.precio || 0), por: s.cobro })),
+      actividades: t.servicios.filter(s => s.tipo === 'actividad' && s.activo !== false).map(s => ({
+        id: idDe(s), nombre: s.nombre, precio: Number(s.precio || 0), por: s.cobro })),
+      anticipoPct: Number(ajuste('anticipo_pct', 30)),
+      plantilla: String(ajuste('plantilla_cotizacion', '') || '')
+    };
+
+    /* ---- leads con su historial ---- */
+    const segPorLead = {};
+    t.seguimientos.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).forEach(s => {
+      (segPorLead[s.lead_id] = segPorLead[s.lead_id] || []).push({
+        fecha: String(s.fecha).slice(0, 10), tipo: s.tipo, paso: s.paso,
+        contesto: s.contesto, nota: s.nota || '', usuario: s.usuario || '', embudo: s.embudo });
+    });
+    const leads = t.leads.map(l => ({
+      id: idDe(l), embudo: l.embudo || 'cabanas', nombre: l.nombre || '', celular: l.celular,
+      lada: l.lada_pais || '52', destino: l.destino, tours: !!l.interes_tours,
+      personas: l.personas, noches: l.noches, mes: l.mes_viaje || '',
+      monto: l.monto_cotizado === null ? 0 : Number(l.monto_cotizado), origen: l.origen,
+      paso: l.paso_actual, enviado: !!l.enviado,
+      fechaPaso: l.fecha_paso, proxima: l.proxima_fecha, estado: l.estado,
+      creado: String(l.creado_en || '').slice(0, 10), comentarios: l.comentarios || '',
+      atiende: l.atiende || '', seguimientos: segPorLead[l.id] || [], reserva: null
+    }));
+
+    /* ---- eventos con tareas, inscritos y gastos ---- */
+    const pagoPorInscripcion = {};
+    t.pagos.forEach(p => {
+      if (p.inscripcion_id) pagoPorInscripcion[p.inscripcion_id] =
+        (pagoPorInscripcion[p.inscripcion_id] || 0) + Number(p.monto || 0);
+    });
+    const pagoPorReserva = {};
+    t.pagos.forEach(p => {
+      if (p.reservacion_id) pagoPorReserva[p.reservacion_id] =
+        (pagoPorReserva[p.reservacion_id] || 0) + Number(p.monto || 0);
+    });
+    const eventos = t.eventos.map(e => ({
+      id: idDe(e), nombre: e.nombre, fecha: e.fecha, lugar: e.lugar || '',
+      precio: Number(e.precio_publico || 0), costo: Number(e.costo || 0), cupo: e.cupo || 0,
+      estado: e.estado || 'planeado', incluye: e.incluye || '',
+      publicacion: e.fecha_publicacion, respuesta: e.respuesta_predeterminada || '',
+      notas: e.notas || '',
+      tareas: t.evento_tareas.filter(x => x.evento_id === e.id)
+        .sort((a, b) => (a.orden || 0) - (b.orden || 0))
+        .map(x => ({ id: hijo(x), fase: x.fase, tarea: x.tarea, dias_antes: x.dias_antes,
+                     limite: x.fecha_limite, responsable: x.responsable || '', hecho: !!x.hecho })),
+      inscritos: t.inscripciones.filter(x => x.evento_id === e.id).map(x => ({
+        id: hijo(x), nombre: x.nombre, celular: x.celular || '', lada: x.lada_pais || '52',
+        alojamiento: x.alojamiento || '', precio: Number(x.precio || 0),
+        pagado: pagoPorInscripcion[x.id] || 0, nota: x.comentarios || '' })),
+      gastos: t.gastos_evento.filter(x => x.evento_id === e.id).map(x => ({
+        id: hijo(x), concepto: x.concepto, monto: Number(x.monto || 0), fecha: x.fecha }))
+    }));
+
+    /* ---- lo demás ---- */
+    const metas = t.metas.map(m => ({
+      id: idDe(m), objetivo: m.objetivo, indicador: m.indicador, periodo: m.periodo,
+      desde: mesDe(m.desde), meta: Number(m.valor_meta || 0),
+      avance: m.avance_manual === null ? 0 : Number(m.avance_manual) }));
+
+    const bloqueos = t.bloqueos.map(b => ({
+      id: idDe(b), cabanaId: (porId.cabanas[b.cabana_id] ? idDe(porId.cabanas[b.cabana_id]) : null),
+      desde: b.desde, hasta: b.hasta, motivo: b.motivo || '', nota: b.nota || '' }));
+
+    const reservas = t.reservaciones.map(r => ({
+      id: idDe(r), cabana: (porId.cabanas[r.cabana_id] ? idDe(porId.cabanas[r.cabana_id]) : null),
+      nombre: r.nombre, personas: r.personas, llegada: r.fecha_llegada, salida: r.fecha_salida,
+      total: Number(r.total || 0), pagado: pagoPorReserva[r.id] || 0,
+      origen: r.origen || 'Directa', nota: r.comentarios || '' }));
+
+    const agenda = t.agenda_actividades.map(a => ({
+      id: idDe(a), fecha: a.fecha, hora: (a.hora || '').slice(0, 5),
+      actividadId: (porId.servicios[a.servicio_id] ? idDe(porId.servicios[a.servicio_id]) : null),
+      nombre: a.nombre, personas: a.personas || 1, para: a.para || '', nota: a.nota || '' }));
+
+    const publicaciones = t.publicaciones.map(p => ({
+      id: idDe(p), fecha: p.fecha, tipo: p.tipo || 'Post', tema: p.tema, canal: p.canal || '',
+      estado: p.estado || 'pendiente', liga: p.liga || '',
+      eventoId: (porId.eventos[p.evento_id] ? idDe(porId.eventos[p.evento_id]) : null) }));
+
+    const cotizaciones = t.cotizaciones.map(c => ({
+      id: idDe(c), fecha: String(c.creada_en || '').slice(0, 10),
+      leadId: (porId.leads[c.lead_id] ? idDe(porId.leads[c.lead_id]) : null),
+      cabana: (porId.cabanas[c.cabana_id] ? idDe(porId.cabanas[c.cabana_id]) : null),
+      llegada: c.llegada, salida: c.salida, personas: c.personas,
+      total: Number(c.total || 0), anticipo: Number(c.anticipo || 0), mensaje: c.mensaje || '' }));
+
+    const rutina = { diario: [], 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+    t.rutina_tareas.filter(r => r.activa !== false)
+      .sort((a, b) => (a.orden || 0) - (b.orden || 0))
+      .forEach(r => { (r.dia === null || r.dia === undefined ? rutina.diario : rutina[r.dia]).push(r.tarea); });
+
+    const dias = {};
+    t.plan_dia.forEach(p => {
+      const f = String(p.fecha).slice(0, 10);
+      (dias[f] = dias[f] || { items: {} }).items[p.clave] = {
+        hecho: !!p.hecho, hora: horaDe(p.hecho_en), por: p.hecho_por || '',
+        evidencia: (p.evidencia_texto || p.evidencia_url)
+          ? { texto: p.evidencia_texto || '', url: p.evidencia_url || '' } : null };
+    });
+
+    const cont = ajuste('contadores', {}) || {};
+    const S = { leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
+                bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
+                publicaciones: publicaciones, cotizaciones: cotizaciones,
+                sig: cont.sig || leads.length + 1, sigE: cont.sigE || eventos.length + 1,
+                sigM: cont.sigM || metas.length + 1, sigX: cont.sigX || 100 };
+
+    // Instantánea inicial: a partir de aquí, guardar solo manda lo que cambie.
+    foto = {};
+    MAPA.forEach(spec => {
+      const m = {};
+      spec.filas(S).forEach(x => { m[x.clave] = firma(Object.assign({}, x.fila, x.extra || {})); });
+      foto[spec.tabla] = m;
+    });
+    return S;
+  }
+
+  /* =========================================================================
+     Acceso
+     ========================================================================= */
+  async function sesion() {
+    const { data } = await cliente().auth.getSession();
+    const s = data && data.session;
+    correoUsuario = s && s.user ? s.user.email : null;
+    return s || null;
+  }
+
+  async function entrar(correo, contrasena) {
+    const { data, error } = await cliente().auth.signInWithPassword({
+      email: String(correo || '').trim(), password: String(contrasena || '')
+    });
+    if (error) {
+      const m = String(error.message || '');
+      if (/Invalid login credentials/i.test(m)) throw new Error('El correo o la contraseña no coinciden.');
+      if (/Email not confirmed/i.test(m)) throw new Error('Esa cuenta todavía no está confirmada.');
+      throw new Error(m || 'No se pudo entrar.');
+    }
+    correoUsuario = data.user.email;
+    return data.user;
+  }
+
+  async function salir() {
+    await cliente().auth.signOut();
+    correoUsuario = null; foto = {}; ids = {};
+  }
+
+  async function cambiarContrasena(nueva) {
+    const { error } = await cliente().auth.updateUser({ password: String(nueva) });
+    if (error) throw new Error(error.message);
+  }
+
+  // Nombre corto para firmar lo que se hace: lo que va antes de la arroba.
+  function usuario() {
+    if (!correoUsuario) return 'equipo';
+    const n = correoUsuario.split('@')[0];
+    return n.length > 18 ? n.slice(0, 18) : n;
+  }
+
+  /* =========================================================================
+     Interfaz pública
+     ========================================================================= */
+  return {
+    sesion: sesion,
+    entrar: entrar,
+    salir: salir,
+    cambiarContrasena: cambiarContrasena,
+    usuario: usuario,
+    correo: () => correoUsuario,
+    leerTodo: leerTodo,
+    guardar: guardar,
+    // Para la pantalla de revisión y para depurar.
+    cliente: cliente,
+    tablas: () => MAPA.map(m => m.tabla)
+  };
+})();

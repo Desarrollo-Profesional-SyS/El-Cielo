@@ -55,3 +55,10 @@ sistema/migracion/salida/
 *.xlsx
 # El esquema y los scripts del sistema sí van al repositorio (no son respaldos)
 !sistema/db/*.sql
+
+# Datos de acceso: nunca al repositorio
+sistema/privado/
+ACCESO.txt
+
+# El zip se genera a partir de sistema/panel/
+sistema/panel-el-cielo.zip
