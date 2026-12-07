@@ -19,6 +19,7 @@ window.Datos = (function () {
 
   let sb = null;             // cliente de Supabase
   let correoUsuario = null;  // quién está trabajando
+  let yo = null;             // mi fila del equipo: dice qué puedo hacer
   let foto = {};             // última instantánea de lo guardado: foto[tabla][clave] = texto
   let ids = {};              // ids reales de la base: ids[tabla][clave] = id
 
@@ -295,6 +296,15 @@ window.Datos = (function () {
         return out;
       } },
 
+    { tabla: 'equipo', conflicto: 'correo', devuelve: 'correo', indexar: false,
+      filas: S => (S.equipo || []).map(x => ({
+        clave: String(x.correo).toLowerCase(),
+        fila: { correo: String(x.correo).toLowerCase(), nombre: txt(x.nombre) },
+        extra: { es_dueno: !!x.es_dueno, activo: x.activo !== false,
+                 leads: !!x.leads, reservas: !!x.reservas, dinero: !!x.dinero,
+                 eventos: !!x.eventos, metas: !!x.metas, embudos: !!x.embudos,
+                 catalogos: !!x.catalogos, borrar: !!x.borrar } })) },
+
     { tabla: 'ajustes', conflicto: 'clave', devuelve: 'clave', indexar: false,
       filas: S => {
         const c = S.catalogo || {};
@@ -313,9 +323,16 @@ window.Datos = (function () {
   // Cómo borrar de cada tabla (la mayoría por la columna clave).
   const BORRAR = {
     embudos: (q, claves) => q.in('id', claves),
+    equipo: (q, claves) => q.in('correo', claves),
     pasos_embudo: null,   // clave compuesta: se borra una por una
     plan_dia: null
   };
+
+  // Reconoce un "no tienes permiso" de la base, en sus varias formas.
+  function sinPermiso(error) {
+    const m = (error && (error.message || '')) + ' ' + (error && error.code || '');
+    return /row-level security|permission denied|42501|violates row-level/i.test(m);
+  }
 
   async function guardarTabla(spec, S) {
     const c = cliente();
@@ -348,6 +365,9 @@ window.Datos = (function () {
       const { data, error } = await c.from(spec.tabla)
         .upsert(lote, { onConflict: spec.conflicto })
         .select(spec.devuelve || 'id, clave');
+      // Si esta persona no tiene permiso sobre esta tabla, no es un fallo del
+      // sistema: simplemente no le toca. Se salta y se sigue con lo demás.
+      if (error && sinPermiso(error)) return { tabla: spec.tabla, escritas: 0, borradas: 0, esperando: 0, vetada: true };
       if (error) throw new Error(spec.tabla + ': ' + error.message);
       escritas += lote.length;
       // Guardar los ids reales para que los hijos puedan apuntar a ellos.
@@ -375,6 +395,7 @@ window.Datos = (function () {
         let q = c.from(spec.tabla).delete();
         q = BORRAR[spec.tabla] ? BORRAR[spec.tabla](q, aBorrar) : q.in('clave', aBorrar);
         const { error } = await q;
+        if (error && sinPermiso(error)) return { tabla: spec.tabla, escritas: 0, borradas: 0, esperando: 0, vetada: true };
         if (error) throw new Error(spec.tabla + ': ' + error.message);
       }
     }
@@ -428,14 +449,14 @@ window.Datos = (function () {
     const nombres = ['embudos', 'pasos_embudo', 'cabanas', 'temporadas', 'servicios', 'rutina_tareas',
                      'metas', 'eventos', 'leads', 'seguimientos', 'evento_tareas', 'inscripciones',
                      'gastos_evento', 'reservaciones', 'cotizaciones', 'pagos', 'bloqueos',
-                     'agenda_actividades', 'publicaciones', 'plan_dia', 'ajustes'];
+                     'agenda_actividades', 'publicaciones', 'plan_dia', 'ajustes', 'equipo'];
     // En paralelo: tarda lo que la consulta más lenta, no la suma de todas.
     const res = await Promise.all(nombres.map(n => todas(n, n === 'leads' ? 'creado_en' : null)));
     nombres.forEach((n, i) => { t[n] = res[i]; });
 
     // ids reales, para resolver referencias al guardar
     nombres.forEach(n => {
-      if (n === 'plan_dia' || n === 'ajustes') return;
+      if (n === 'plan_dia' || n === 'ajustes' || n === 'equipo') return;
       ids[n] = {};
       t[n].forEach(f => {
         const k = n === 'embudos' ? String(f.id)
@@ -574,8 +595,19 @@ window.Datos = (function () {
           ? { texto: p.evidencia_texto || '', url: p.evidencia_url || '' } : null };
     });
 
+    const PERMISOS = ['leads', 'reservas', 'dinero', 'eventos', 'metas', 'embudos', 'catalogos', 'borrar'];
+    const equipo = (t.equipo || []).map(x => {
+      const o = { correo: x.correo, nombre: x.nombre || '', es_dueno: !!x.es_dueno, activo: x.activo !== false };
+      PERMISOS.forEach(k => { o[k] = !!x[k]; });
+      return o;
+    }).sort((a, b) => (b.es_dueno - a.es_dueno) || a.correo.localeCompare(b.correo));
+
+    // Lo que puede hacer quien está usando el panel ahora.
+    yo = equipo.find(x => x.correo === String(correoUsuario || '').toLowerCase()) || null;
+
     const cont = ajuste('contadores', {}) || {};
-    const S = { leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
+    const S = { equipo: equipo,
+                leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
                 bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
                 publicaciones: publicaciones, cotizaciones: cotizaciones,
                 sig: cont.sig || leads.length + 1, sigE: cont.sigE || eventos.length + 1,
@@ -617,7 +649,7 @@ window.Datos = (function () {
 
   async function salir() {
     await cliente().auth.signOut();
-    correoUsuario = null; foto = {}; ids = {};
+    correoUsuario = null; yo = null; foto = {}; ids = {};
   }
 
   async function cambiarContrasena(nueva) {
@@ -642,6 +674,12 @@ window.Datos = (function () {
     cambiarContrasena: cambiarContrasena,
     usuario: usuario,
     correo: () => correoUsuario,
+    // Qué puede hacer quien entró. Ojo: esto sirve para ACOMODAR LA PANTALLA.
+    // La seguridad de verdad la aplica la base de datos, no estas funciones.
+    yo: () => yo,
+    soyDueno: () => !!(yo && yo.es_dueno),
+    puedo: p => !!(yo && yo.activo && (yo.es_dueno || yo[p])),
+    PERMISOS: ['leads', 'reservas', 'dinero', 'eventos', 'metas', 'embudos', 'catalogos', 'borrar'],
     leerTodo: leerTodo,
     guardar: guardar,
     // Para la pantalla de revisión y para depurar.

@@ -415,6 +415,24 @@
   .guardado[data-estado="guardando"] { color: var(--sun-ink); }
   .guardado[data-estado="guardado"]  { color: var(--accent-ink); }
   .guardado[data-estado="error"]     { color: var(--rojo); }
+
+  /* ---------- equipo y permisos ---------- */
+  .eq-tabla { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  .eq-tabla th, .eq-tabla td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: center; }
+  .eq-tabla th:first-child, .eq-tabla td:first-child { text-align: left; min-width: 190px; }
+  .eq-tabla thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+                       color: var(--ink-2); font-weight: 600; vertical-align: bottom; }
+  .eq-tabla tbody tr:hover { background: var(--panel-2); }
+  .eq-persona b { display: block; }
+  .eq-persona small { color: var(--ink-2); }
+  .eq-tabla input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent-ink); cursor: pointer; }
+  .eq-tabla .inactivo { opacity: .45; }
+  .eq-dueno { font-size: 11px; font-weight: 600; color: var(--accent-ink);
+              background: var(--accent-soft); padding: 2px 8px; border-radius: 99px; }
+  .eq-wrap { overflow-x: auto; }
+  .eq-nota { margin: 18px 0 0; padding: 14px 16px; background: var(--panel-2);
+             border-radius: 12px; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+  .eq-nota b { color: var(--ink); }
 </style>
 </head>
 <body>
@@ -432,6 +450,7 @@
       <button role="tab" aria-selected="false" data-vista="cotizador" id="tab-cotizador">Cotizador</button>
       <button role="tab" aria-selected="false" data-vista="calendario" id="tab-calendario">Calendario</button>
       <button role="tab" aria-selected="false" data-vista="plan" id="tab-plan">Plan del día <span class="cnt ok" id="cnt-plan">0</span></button>
+      <button role="tab" aria-selected="false" data-vista="equipo" id="tab-equipo" hidden>Equipo</button>
     </nav>
     <div class="right">
       <span class="user"><b id="u-inicial"></b> <span id="u-nombre"></span></span>
@@ -631,11 +650,42 @@
       <div id="pub-lista"></div>
     </div>
   </section>
+  <!-- ================= EQUIPO ================= -->
+  <section class="vista" id="vista-equipo" role="tabpanel" aria-labelledby="tab-equipo" hidden>
+    <h2>Equipo</h2>
+    <p class="sub">Decide qué puede hacer cada persona. Los cambios se guardan solos y
+      se aplican de inmediato, aunque esa persona ya esté dentro del panel.</p>
+
+    <div class="eq-wrap"><table class="eq-tabla" id="eq-tabla"></table></div>
+
+    <div class="eq-nota">
+      <p style="margin:0 0 10px"><b>Cómo agregar a alguien.</b> Primero créale su cuenta
+        <a id="eq-liga" href="#" target="_blank" rel="noopener">en esta pantalla de Supabase</a>
+        (botón <b>Add user</b> → <b>Create new user</b>, y marca <b>Auto Confirm User</b>).
+        Después escribe aquí su correo y dale sus permisos.</p>
+      <p style="margin:0 0 10px"><b>Para quitarle el acceso a alguien</b> basta con desmarcar
+        <b>Activo</b>. Deja de ver todo al instante, sin borrar su historial.</p>
+      <p style="margin:0"><b>Qué significa cada permiso.</b>
+        <b>Ver dinero</b> es el único que esconde información: sin él, esa persona no ve
+        pagos ni gastos. Los demás permiten <i>cambiar</i> cosas: todo el equipo puede
+        <i>ver</i> el embudo, los precios y las metas, porque si no el panel no sirve
+        para trabajar.</p>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <form id="form-nueva-persona" class="grid" autocomplete="off">
+        <label class="f">Correo de la persona<input id="np-correo" type="email" placeholder="nombre@gmail.com" required></label>
+        <label class="f">Cómo le dicen<input id="np-nombre" placeholder="Karla"></label>
+        <div class="botones"><button class="btn primary" type="submit">Agregar al equipo</button></div>
+      </form>
+    </div>
+  </section>
 </main>
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
   <span id="pie-usuario"></span>
+  <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
 </footer>
 
@@ -1651,9 +1701,75 @@
   let scrollFicha = 0;
   document.addEventListener('scroll', e => { if (e.target && e.target.id === 'ficha') scrollFicha = e.target.scrollTop; }, true);
   function cerrarFicha() { $('#ficha').hidden = true; $('#backdrop').hidden = true; delete $('#ficha').dataset.id; delete $('#ficha').dataset.tipo; fichaEdit = false; evEdit = false; }
+  // ---------- equipo y permisos ----------
+  // Ojo: esconder una pestaña NO es seguridad. La seguridad la aplica la base
+  // de datos. Esto solo evita que alguien vea botones que no le van a servir.
+  const COLUMNAS_PERMISO = [
+    ['activo',    'Activo',         'Si lo apagas, deja de entrar al panel'],
+    ['leads',     'Leads',          'Trabajar y editar leads'],
+    ['reservas',  'Reservas',       'Reservaciones, cotizaciones y calendario'],
+    ['dinero',    'Ver dinero',     'Ver pagos y gastos. Sin esto, no los ve'],
+    ['eventos',   'Eventos',        'Eventos, tareas e inscritos'],
+    ['metas',     'Editar metas',   'Verlas puede cualquiera; cambiarlas no'],
+    ['embudos',   'Editar embudo',  'Cambiar los pasos y los mensajes'],
+    ['catalogos', 'Editar precios', 'Cabañas, servicios y temporadas'],
+    ['borrar',    'Borrar',         'Puede eliminar registros']
+  ];
+
+  function renderEquipo() {
+    const tabla = $('#eq-tabla');
+    if (!tabla || !Datos.soyDueno()) return;
+    const liga = $('#eq-liga');
+    if (liga && window.CONFIG) {
+      const ref = String(CONFIG.url).replace('https://', '').split('.')[0];
+      liga.href = 'https://supabase.com/dashboard/project/' + ref + '/auth/users';
+    }
+    tabla.innerHTML =
+      '<thead><tr><th>Persona</th>' +
+      COLUMNAS_PERMISO.map(c => '<th title="' + h(c[2]) + '">' + h(c[1]) + '</th>').join('') +
+      '<th></th></tr></thead><tbody>' +
+      (S.equipo || []).map(x => {
+        const apagado = !x.activo && !x.es_dueno;
+        return '<tr class="' + (apagado ? 'inactivo' : '') + '">' +
+          '<td class="eq-persona"><b>' + h(x.nombre || x.correo.split('@')[0]) + '</b>' +
+          '<small>' + h(x.correo) + '</small>' +
+          (x.es_dueno ? '<span class="eq-dueno">dueño</span>' : '') + '</td>' +
+          COLUMNAS_PERMISO.map(c => {
+            const campo = c[0];
+            const marcado = x.es_dueno ? true : !!x[campo];
+            return '<td><input type="checkbox" data-act="eq-permiso" data-correo="' + h(x.correo) +
+              '" data-campo="' + campo + '"' + (marcado ? ' checked' : '') +
+              (x.es_dueno ? ' disabled title="El dueño puede todo, siempre"' : '') +
+              ' aria-label="' + h(c[1] + ' de ' + x.correo) + '"></td>';
+          }).join('') +
+          '<td>' + (x.es_dueno ? '' :
+            '<button class="del" data-act="eq-quitar" data-correo="' + h(x.correo) +
+            '" title="Sacar del equipo">✕</button>') + '</td>' +
+        '</tr>';
+      }).join('') + '</tbody>';
+  }
+
+  // Esconde lo que esta persona no puede usar.
+  function acomodarPorPermisos() {
+    const ver = (id, si) => { const e = $(id); if (e) e.hidden = !si; };
+    ver('#tab-equipo', Datos.soyDueno());
+    ver('#tab-metas', true);
+    ver('#tab-cotizador', Datos.puedo('reservas'));
+    ver('#tab-calendario', Datos.puedo('reservas'));
+    ver('#tab-eventos', Datos.puedo('eventos'));
+    ver('#tab-leads', Datos.puedo('leads'));
+    ver('#tab-hoy', Datos.puedo('leads'));
+    // Si la pestaña abierta ya no se puede ver, mandar a una que sí.
+    const abierta = document.querySelector('nav.tabs button[aria-selected="true"]');
+    if (abierta && abierta.hidden) {
+      const otra = [...document.querySelectorAll('nav.tabs button')].find(b => !b.hidden);
+      if (otra) verVista(otra.dataset.vista);
+    }
+  }
+
   function render() {
     renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero();
-    renderCotizador(); renderCalendario(); renderPlan();
+    renderCotizador(); renderCalendario(); renderPlan(); renderEquipo(); acomodarPorPermisos();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
       if (f.dataset.tipo === 'evento') renderEvento(f.dataset.id);
@@ -1971,6 +2087,19 @@
     if (b.tagName === 'INPUT' || b.tagName === 'SELECT') return; // los checkbox y select se atienden en "change"
     const act = b.dataset.act, l = b.dataset.id ? porId(b.dataset.id) : null, ev = b.dataset.id ? evId(b.dataset.id) : null;
     // confirmaciones de borrado
+    if (act === 'eq-quitar') {
+      const correo = b.dataset.correo;
+      const x = (S.equipo || []).find(y => y.correo === correo);
+      if (!x || x.es_dueno) return;
+      if (!confirm('¿Sacar a ' + (x.nombre || correo) + ' del equipo?\n\n' +
+                   'Deja de ver todo de inmediato. Su cuenta de correo sigue existiendo, ' +
+                   'pero sin acceso al sistema.\n\n' +
+                   'Si solo quieres pausarlo, mejor desmarca "Activo".')) return;
+      S.equipo = S.equipo.filter(y => y.correo !== correo);
+      guardar(); renderEquipo();
+      toast('Se sacó a ' + (x.nombre || correo) + ' del equipo.');
+      return;
+    }
     if (act === 'pedir') { confirmando = b.dataset.clave; render(); return; }
     if (act === 'no-confirmar') { confirmando = null; render(); return; }
     if (act === 'confirmar') {
@@ -2094,6 +2223,16 @@
   });
   document.addEventListener('change', e => {
     const b = e.target.closest('[data-act]');
+    if (e.target.dataset.act === 'eq-permiso') {
+      const x = (S.equipo || []).find(y => y.correo === e.target.dataset.correo);
+      if (x && !x.es_dueno) {
+        x[e.target.dataset.campo] = e.target.checked;
+        guardar(); renderEquipo();
+        toast(e.target.checked ? 'Permiso dado a ' + (x.nombre || x.correo) + '.'
+                               : 'Permiso quitado a ' + (x.nombre || x.correo) + '.');
+      }
+      return;
+    }
     if (e.target.matches('[data-sel]')) { if (e.target.checked) sel.add(e.target.dataset.sel); else sel.delete(e.target.dataset.sel); renderLeads(); return; }
     if (e.target.id === 'sel-todos') { const ls = leadsFiltrados(); if (e.target.checked) ls.forEach(l => sel.add(l.id)); else ls.forEach(l => sel.delete(l.id)); renderLeads(); return; }
     if (e.target.dataset.cat) {
@@ -2323,6 +2462,39 @@
       } finally {
         boton.disabled = false; boton.textContent = 'Entrar';
       }
+    });
+  }
+
+  // Agregar a alguien al equipo
+  const formPersona = ver('form-nueva-persona');
+  if (formPersona) {
+    formPersona.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const correo = String(ver('np-correo').value || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) { toast('Ese correo no se ve bien.'); return; }
+      if ((S.equipo || []).some(x => x.correo === correo)) { toast('Esa persona ya está en el equipo.'); return; }
+      S.equipo.push({ correo: correo, nombre: String(ver('np-nombre').value || '').trim(),
+                      es_dueno: false, activo: true,
+                      leads: true, reservas: true, dinero: false, eventos: true,
+                      metas: false, embudos: false, catalogos: false, borrar: false });
+      ver('np-correo').value = ''; ver('np-nombre').value = '';
+      guardar(); renderEquipo();
+      toast('Listo. Ahora créale su cuenta en Supabase con ese mismo correo para que pueda entrar.');
+    });
+  }
+
+  // Cambiar mi propia contraseña
+  const botonClave = ver('cambiar-clave');
+  if (botonClave) {
+    botonClave.addEventListener('click', async () => {
+      const nueva = prompt('Escribe tu contraseña nueva.\n\nMínimo 8 caracteres. Apúntala en un lugar seguro.');
+      if (nueva === null) return;
+      if (String(nueva).length < 8) { toast('Muy corta: necesita al menos 8 caracteres.'); return; }
+      if (prompt('Escríbela otra vez para confirmar:') !== nueva) { toast('No coinciden. No se cambió nada.'); return; }
+      try {
+        await Datos.cambiarContrasena(nueva);
+        toast('Contraseña cambiada. Úsala la próxima vez que entres.');
+      } catch (e) { toast('No se pudo cambiar: ' + e.message); }
     });
   }
 
