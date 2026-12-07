@@ -64,3 +64,5 @@ ACCESO.txt
 sistema/panel-el-cielo.zip
 sistema/respaldo-del-trabajo.bundle
 sistema/sistema-el-cielo-completo.zip
+__pycache__/
+*.pyc
