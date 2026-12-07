@@ -63,6 +63,29 @@ window.Datos = (function () {
     return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
   }
 
+  // Punto de partida de las respuestas rápidas. Se editan desde el panel y a
+  // partir de ahí mandan las guardadas, no estas.
+  const FAQ_INICIAL = () => ([
+    { p: '¿Cuánto cuesta la cabaña?',
+      r: 'Hola 😊 El precio depende de la cabaña, las fechas y cuántas personas vienen.\n\n¿Para qué fechas lo tienes pensado y cuántos serían? Con eso te paso el precio exacto 🌲' },
+    { p: '¿Qué incluye?',
+      r: 'La estancia incluye la cabaña completa con ropa de cama, toallas, baño y área para fogata 🔥\n\nLas actividades (senderismo, caballos, tours) y el transporte 4x4 se cotizan aparte.' },
+    { p: '¿Se necesita 4x4 para llegar?',
+      r: 'Sí 🚙 El camino a San José es de terracería y en temporada de lluvias solo sube camioneta 4x4.\n\nSi no tienes, nosotros te subimos: sale $1,500 el viaje redondo desde Gómez Farías.' },
+    { p: '¿Cómo aparto?',
+      r: 'Con un anticipo apartas la fecha, y el resto lo liquidas al llegar 🙌🏽\n\n¿Te paso los datos de pago?' },
+    { p: '¿Hay señal o internet?',
+      r: 'Casi no hay señal, y wifi no tenemos 📵\n\nEs parte de la experiencia: la gente baja diciendo que fue lo mejor. Te recomendamos avisar en casa antes de subir.' },
+    { p: '¿Puedo llevar mi mascota?',
+      r: '¡Claro! 🐶 Solo pedimos que no se suba a las camas y que recojan lo que haga.' },
+    { p: '¿Qué llevo?',
+      r: 'Ropa abrigadora (en la noche baja mucho la temperatura), zapato cerrado para caminar, lámpara, repelente y lo que quieran cocinar 🧥🔦\n\nAllá arriba no hay tienda, así que mejor subir con todo.' },
+    { p: '¿Hay comida?',
+      r: 'La cabaña tiene cocina equipada para que preparen lo suyo 🍳\n\nSi prefieren que les cocinemos, se puede acordar aparte.' },
+    { p: '¿Y si llueve o tengo que cancelar?',
+      r: 'Si avisas con tiempo te reagendamos la fecha sin problema 🙂\n\nEl anticipo no se devuelve, pero se respeta para cuando quieras venir.' }
+  ]);
+
   /* ---------- listas cerradas de la base ---------- */
   const DESTINOS = ['San José', 'Gómez Farías', 'Camping', 'Tours', 'Evento', 'Sin definir'];
   const ORIGENES = ['Anuncio Meta', 'Facebook / Instagram', 'Sitio web', 'Google', 'Recomendación', 'Airbnb', 'Otro'];
@@ -359,7 +382,9 @@ window.Datos = (function () {
           { clave: 'anticipo_pct', fila: { clave: 'anticipo_pct', valor: num(c.anticipoPct) || 30 } },
           { clave: 'plantilla_cotizacion', fila: { clave: 'plantilla_cotizacion', valor: c.plantilla || '' } },
           { clave: 'contadores', fila: { clave: 'contadores',
-              valor: { sig: S.sig || 1, sigE: S.sigE || 1, sigM: S.sigM || 1, sigX: S.sigX || 100 } } }
+              valor: { sig: S.sig || 1, sigE: S.sigE || 1, sigM: S.sigM || 1, sigX: S.sigX || 100 } } },
+          { clave: 'preguntas_frecuentes', fila: { clave: 'preguntas_frecuentes',
+              valor: (S.faq || []) } }
         ];
       } }
   ];
@@ -709,11 +734,16 @@ window.Datos = (function () {
     // Lo que puede hacer quien está usando el panel ahora.
     yo = equipo.find(x => x.correo === String(correoUsuario || '').toLowerCase()) || null;
 
+    // Respuestas rápidas de WhatsApp. Si nunca se han guardado, se arranca con
+    // las preguntas que de verdad llegan sobre hospedaje en El Cielo.
+    let faq = ajuste('preguntas_frecuentes', null);
+    if (!Array.isArray(faq) || !faq.length) faq = FAQ_INICIAL();
+
     const cont = ajuste('contadores', {}) || {};
     const S = { equipo: equipo, proveedores: proveedores, checklistCatalogo: checklistCatalogo,
                 leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
                 bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
-                publicaciones: publicaciones, cotizaciones: cotizaciones,
+                publicaciones: publicaciones, cotizaciones: cotizaciones, faq: faq,
                 sig: cont.sig || leads.length + 1, sigE: cont.sigE || eventos.length + 1,
                 sigM: cont.sigM || metas.length + 1, sigX: cont.sigX || 100 };
 

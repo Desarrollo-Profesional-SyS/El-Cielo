@@ -494,6 +494,45 @@
   .chk-item.hecha label { text-decoration: line-through; color: var(--ink-2); }
   .chk-item input { margin-top: 2px; width: 17px; height: 17px; accent-color: var(--accent-ink); flex: none; }
   .chk-item .firma { margin-left: auto; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+
+  /* ---------- ajustes ---------- */
+  .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 18px 0; }
+  .subtabs button { padding: 8px 15px; font: inherit; font-size: 14px; font-weight: 500;
+                    color: var(--ink-2); background: var(--panel); border: 1px solid var(--line);
+                    border-radius: 99px; cursor: pointer; }
+  .subtabs button[aria-pressed="true"] { background: var(--accent-soft);
+                    border-color: var(--accent-ink); color: var(--accent-ink); font-weight: 600; }
+  .aj-panel h2 { margin-top: 0; }
+
+  /* ---------- preguntas frecuentes ---------- */
+  .faq-boton { position: fixed; right: 20px; bottom: 20px; z-index: 70;
+               width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer;
+               background: var(--bar); color: #fff; font-size: 24px; font-weight: 700;
+               font-family: Fraunces, serif; box-shadow: var(--shadow); }
+  .faq-boton:hover { filter: brightness(1.12); }
+  .faq-fondo { position: fixed; inset: 0; z-index: 71; background: rgba(19,26,17,.38); }
+  .faq-caja { position: fixed; z-index: 72; right: 20px; bottom: 84px;
+              width: min(440px, calc(100vw - 40px)); max-height: min(70vh, 640px); overflow: auto;
+              background: var(--bg); border: 1px solid var(--line); border-radius: 18px;
+              box-shadow: var(--shadow); padding: 18px 20px 22px; }
+  .faq-caja header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .faq-caja h3 { margin: 0; font-family: Fraunces, serif; font-size: 19px; }
+  .faq-caja .x { margin-left: auto; border: 0; background: none; font-size: 17px;
+                 cursor: pointer; color: var(--ink-2); }
+  .faq-ayuda { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-2); }
+  .faq-item { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+  .faq-item > button { width: 100%; text-align: left; padding: 11px 14px; font: inherit;
+                       font-size: 14px; font-weight: 600; color: var(--ink);
+                       background: var(--panel); border: 0; cursor: pointer; }
+  .faq-item > button:hover { background: var(--panel-2); }
+  .faq-item .r { padding: 0 14px 12px; font-size: 13.5px; line-height: 1.55;
+                 color: var(--ink-2); white-space: pre-wrap; }
+  .faq-item .copiar { margin: 0 14px 12px; }
+  .faq-edit { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .faq-edit input, .faq-edit textarea { width: 100%; box-sizing: border-box; padding: 7px 9px;
+       font: inherit; font-size: 14px; color: var(--ink); background: var(--bg);
+       border: 1px solid var(--line-2); border-radius: 8px; margin-bottom: 7px; }
+  @media (max-width: 640px) { .faq-caja { right: 10px; left: 10px; width: auto; bottom: 78px; } }
 </style>
 </head>
 <body>
@@ -512,7 +551,7 @@
       <button role="tab" aria-selected="false" data-vista="cotizador" id="tab-cotizador">Cotizador</button>
       <button role="tab" aria-selected="false" data-vista="calendario" id="tab-calendario">Calendario</button>
       <button role="tab" aria-selected="false" data-vista="plan" id="tab-plan">Plan del día <span class="cnt ok" id="cnt-plan">0</span></button>
-      <button role="tab" aria-selected="false" data-vista="equipo" id="tab-equipo" hidden>Equipo</button>
+      <button role="tab" aria-selected="false" data-vista="ajustes" id="tab-ajustes">Ajustes</button>
     </nav>
     <div class="right">
       <span class="user"><b id="u-inicial"></b> <span id="u-nombre"></span></span>
@@ -671,10 +710,8 @@
       <div class="panel" style="margin:0"><form id="form-cot" class="grid" autocomplete="off"></form></div>
       <div id="cot-resultado"></div>
     </div>
-    <details class="panel cat" id="catalogo" style="margin-top:16px">
-      <summary style="cursor:pointer;font-weight:600">Catálogo de precios (editable)</summary>
-      <div id="catalogo-cuerpo"></div>
-    </details>
+    <p class="sub" style="margin-top:16px">¿Los precios no cuadran?
+      Se editan en <b>Ajustes → Precios</b>.</p>
   </section>
 
   <!-- ================= CALENDARIO ================= -->
@@ -722,8 +759,55 @@
     <div id="res-lista"></div>
   </section>
 
-  <!-- ================= EQUIPO ================= -->
-  <section class="vista" id="vista-equipo" role="tabpanel" aria-labelledby="tab-equipo" hidden>
+  <!-- ================= AJUSTES ================= -->
+  <section class="vista" id="vista-ajustes" role="tabpanel" aria-labelledby="tab-ajustes" hidden>
+    <h2>Ajustes</h2>
+    <p class="sub">Lo que casi nunca cambia, pero cuando cambia tiene que ser fácil.</p>
+    <nav class="subtabs" id="aj-nav" aria-label="Secciones de ajustes">
+      <button type="button" data-aj="precios" aria-pressed="true">Precios</button>
+      <button type="button" data-aj="proveedores" aria-pressed="false">Proveedores</button>
+      <button type="button" data-aj="faq" aria-pressed="false">Preguntas frecuentes</button>
+      <button type="button" data-aj="equipo" aria-pressed="false" id="aj-btn-equipo" hidden>Equipo</button>
+    </nav>
+
+    <div class="aj-panel" id="aj-precios">
+      <div id="catalogo-cuerpo"></div>
+    </div>
+
+    <div class="aj-panel" id="aj-proveedores" hidden>
+      <p class="sub">A quién le pagas, cuánto le debes y cómo contactarlo.</p>
+      <div class="eq-wrap"><table class="eq-tabla" id="prov-tabla"></table></div>
+      <div class="panel" style="margin-top:16px">
+        <form id="form-proveedor" class="grid" autocomplete="off">
+          <label class="f">Nombre<input id="pv-nombre" required placeholder="Oliver"></label>
+          <label class="f">Qué hace<select id="pv-tipo">
+            <option value="transporte">Transporte 4x4</option>
+            <option value="guia">Guía</option>
+            <option value="limpieza">Limpieza</option>
+            <option value="insumos">Insumos y comida</option>
+            <option value="publicidad">Publicidad</option>
+            <option value="otro">Otro</option>
+          </select></label>
+          <label class="f">Celular<input id="pv-celular" placeholder="831 155 0702" inputmode="tel"></label>
+          <div class="botones"><button class="btn primary" type="submit">Agregar proveedor</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="aj-panel" id="aj-faq" hidden>
+      <p class="sub">Las respuestas que el equipo manda a diario por WhatsApp.
+        Tócalas en el botón flotante <b>?</b> de cualquier pantalla y se copian solas.</p>
+      <div id="faq-editor"></div>
+      <div class="panel" style="margin-top:16px">
+        <form id="form-faq" class="grid" autocomplete="off">
+          <label class="f full">Pregunta<input id="fq-p" required placeholder="¿Se permiten mascotas?"></label>
+          <label class="f full">Respuesta<textarea id="fq-r" rows="3" required placeholder="Sí, perros de hasta 15 kg..."></textarea></label>
+          <div class="botones"><button class="btn primary" type="submit">Agregar pregunta</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="aj-panel" id="aj-equipo" hidden>
     <h2>Equipo</h2>
     <p class="sub">Decide qué puede hacer cada persona. Los cambios se guardan solos y
       se aplican de inmediato, aunque esa persona ya esté dentro del panel.</p>
@@ -751,7 +835,9 @@
         <div class="botones"><button class="btn primary" type="submit">Agregar al equipo</button></div>
       </form>
     </div>
+    </div>
   </section>
+
 </main>
 
 <footer class="pie">
@@ -775,6 +861,14 @@
   </form>
 </div>
 <div class="cargando" id="cargando"><div class="cargando-caja">Cargando la información…</div></div>
+
+<button type="button" id="faq-boton" class="faq-boton" title="Preguntas frecuentes de WhatsApp" aria-label="Preguntas frecuentes">?</button>
+<div class="faq-fondo" id="faq-fondo" hidden></div>
+<div class="faq-caja" id="faq-caja" hidden role="dialog" aria-label="Preguntas frecuentes">
+  <header><h3>Respuestas rápidas</h3><button type="button" class="x" id="faq-cerrar" aria-label="Cerrar">✕</button></header>
+  <p class="faq-ayuda">Toca una respuesta y se copia. Pégala en WhatsApp.</p>
+  <div id="faq-lista"></div>
+</div>
 
 <div class="backdrop" id="backdrop" hidden></div>
 <aside class="sheet" id="ficha" hidden aria-label="Detalle"></aside>
@@ -2030,6 +2124,107 @@
       '<textarea data-act="res-campo" data-id="' + h(String(r.id)) + '" data-campo="nota" rows="3" style="width:100%;box-sizing:border-box;padding:8px;font:inherit;border:1px solid var(--line-2);border-radius:8px;background:var(--bg);color:var(--ink)">' + h(r.nota || '') + '</textarea></div>';
   }
 
+  // ---------- ajustes: precios, proveedores, preguntas y equipo ----------
+  let ajActivo = 'precios';
+  function verAjuste(cual) {
+    ajActivo = cual;
+    ['precios', 'proveedores', 'faq', 'equipo'].forEach(k => {
+      const panel = $('#aj-' + k); if (panel) panel.hidden = k !== cual;
+    });
+    document.querySelectorAll('#aj-nav button').forEach(b =>
+      b.setAttribute('aria-pressed', b.dataset.aj === cual ? 'true' : 'false'));
+  }
+
+  // Lo que se le debe a cada proveedor, sumando gastos de reservas, de eventos
+  // y los traslados 4x4 que todavía no se pagan.
+  function cuentasProveedor(pid) {
+    let total = 0, pagado = 0, trabajos = 0;
+    const suma = g => { total += g.monto || 0; if (g.pagado) pagado += g.monto || 0; trabajos++; };
+    (S.reservas || []).forEach(r => {
+      (r.gastos || []).forEach(g => { if (String(g.proveedorId) === String(pid)) suma(g); });
+      if (String(r.transporteCon) === String(pid) && (r.transporteMonto || 0) > 0)
+        suma({ monto: r.transporteMonto, pagado: String(r.transporteEstado || '').toUpperCase() === 'PAGADO' });
+    });
+    (S.eventos || []).forEach(e => (e.gastos || []).forEach(g => {
+      if (String(g.proveedorId) === String(pid)) suma(g);
+    }));
+    return { total: total, pagado: pagado, debe: total - pagado, trabajos: trabajos };
+  }
+
+  function renderProveedores() {
+    const tabla = $('#prov-tabla'); if (!tabla) return;
+    const puede = Datos.puedo('catalogos');
+    const verDinero = Datos.puedo('dinero');
+    const TIPOS = { transporte: 'Transporte 4x4', guia: 'Guía', limpieza: 'Limpieza',
+                    insumos: 'Insumos y comida', publicidad: 'Publicidad', otro: 'Otro' };
+    tabla.innerHTML =
+      '<thead><tr><th>Proveedor</th><th>Qué hace</th><th>Celular</th>' +
+      (verDinero ? '<th>Trabajos</th><th>Pagado</th><th>Se le debe</th>' : '') +
+      '<th></th></tr></thead><tbody>' +
+      (S.proveedores || []).map(x => {
+        const c = cuentasProveedor(x.id);
+        return '<tr class="' + (x.activo === false ? 'inactivo' : '') + '">' +
+          '<td class="eq-persona"><b>' + h(x.nombre) + '</b>' +
+          (x.notas ? '<small>' + h(x.notas) + '</small>' : '') + '</td>' +
+          '<td>' + (puede
+            ? '<select data-act="prov-campo" data-id="' + h(String(x.id)) + '" data-campo="tipo">' +
+              Object.keys(TIPOS).map(k => '<option value="' + k + '"' + (x.tipo === k ? ' selected' : '') + '>' + h(TIPOS[k]) + '</option>').join('') + '</select>'
+            : h(TIPOS[x.tipo] || x.tipo)) + '</td>' +
+          '<td>' + (puede
+            ? '<input data-act="prov-campo" data-id="' + h(String(x.id)) + '" data-campo="celular" value="' + h(x.celular || '') + '" style="max-width:130px">'
+            : h(x.celular || '—')) +
+            (x.celular ? ' <a class="btn tiny wa" href="' + waLink(x.lada || '52', x.celular, '') + '" target="_blank" rel="noopener" title="WhatsApp">' + WA_SVG + '</a>' : '') + '</td>' +
+          (verDinero
+            ? '<td class="num">' + c.trabajos + '</td>' +
+              '<td class="num">' + fmtMonto(c.pagado) + '</td>' +
+              '<td class="num"><b style="color:' + (c.debe > 0 ? 'var(--rojo)' : 'var(--ink-2)') + '">' + fmtMonto(c.debe) + '</b></td>'
+            : '') +
+          '<td>' + (puede ? '<button class="del" data-act="prov-quitar" data-id="' + h(String(x.id)) + '" title="Quitar">✕</button>' : '') + '</td>' +
+        '</tr>';
+      }).join('') + '</tbody>';
+  }
+
+  // ---------- respuestas rápidas de WhatsApp ----------
+  let faqAbierta = null;
+  function renderFaq() {
+    const lista = $('#faq-lista');
+    if (lista) lista.innerHTML = (S.faq || []).map((q, i) =>
+      '<div class="faq-item">' +
+      '<button type="button" data-act="faq-abrir" data-i="' + i + '">' + h(q.p) + '</button>' +
+      (faqAbierta === i
+        ? '<div class="r">' + h(q.r) + '</div>' +
+          '<div class="copiar"><button class="btn small" data-act="faq-copiar" data-i="' + i + '">Copiar respuesta</button></div>'
+        : '') + '</div>').join('') ||
+      '<p style="color:var(--ink-2);font-size:13px">Todavía no hay respuestas guardadas.</p>';
+
+    const ed = $('#faq-editor');
+    if (ed) ed.innerHTML = (S.faq || []).map((q, i) =>
+      '<div class="faq-edit">' +
+      '<input value="' + h(q.p) + '" data-act="faq-campo" data-i="' + i + '" data-campo="p" aria-label="Pregunta">' +
+      '<textarea rows="3" data-act="faq-campo" data-i="' + i + '" data-campo="r" aria-label="Respuesta">' + h(q.r) + '</textarea>' +
+      '<button class="btn tiny ghost danger" data-act="faq-quitar" data-i="' + i + '">Quitar</button></div>').join('');
+  }
+
+  function abrirFaq(si) {
+    const caja = $('#faq-caja'), fondo = $('#faq-fondo');
+    if (!caja) return;
+    caja.hidden = !si; fondo.hidden = !si;
+    if (si) renderFaq();
+  }
+
+  async function copiar(texto) {
+    try { await navigator.clipboard.writeText(texto); return true; }
+    catch (e) {
+      // Algunos navegadores no dejan copiar así; se selecciona para copiar a mano.
+      const a = document.createElement('textarea');
+      a.value = texto; document.body.appendChild(a); a.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      document.body.removeChild(a);
+      return ok;
+    }
+  }
+
   // ---------- equipo y permisos ----------
   // Ojo: esconder una pestaña NO es seguridad. La seguridad la aplica la base
   // de datos. Esto solo evita que alguien vea botones que no le van a servir.
@@ -2081,7 +2276,8 @@
   // Esconde lo que esta persona no puede usar.
   function acomodarPorPermisos() {
     const ver = (id, si) => { const e = $(id); if (e) e.hidden = !si; };
-    ver('#tab-equipo', Datos.soyDueno());
+    ver('#aj-btn-equipo', Datos.soyDueno());
+    if (!Datos.soyDueno() && ajActivo === 'equipo') verAjuste('precios');
     ver('#tab-metas', true);
     ver('#tab-reservas', Datos.puedo('reservas'));
     ver('#tab-cotizador', Datos.puedo('reservas'));
@@ -2100,7 +2296,8 @@
   function render() {
     renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero();
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
-    renderReservas(); renderAnuncios(); acomodarPorPermisos();
+    renderReservas(); renderAnuncios(); renderProveedores(); renderFaq();
+    acomodarPorPermisos();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
       if (f.dataset.tipo === 'reserva') renderReserva(f.dataset.id);
@@ -2433,6 +2630,25 @@
     const act = b.dataset.act, l = b.dataset.id ? porId(b.dataset.id) : null, ev = b.dataset.id ? evId(b.dataset.id) : null;
     // confirmaciones de borrado
     if (act === 'res-filtro') { filtroRes = b.dataset.f; renderReservas(); return; }
+    if (act === 'faq-abrir') { const i = +b.dataset.i; faqAbierta = (faqAbierta === i ? null : i); renderFaq(); return; }
+    if (act === 'faq-copiar') {
+      const q = (S.faq || [])[+b.dataset.i];
+      if (q) copiar(q.r).then(ok => toast(ok ? 'Respuesta copiada. Pégala en WhatsApp.' : 'No se pudo copiar; selecciónala a mano.'));
+      return;
+    }
+    if (act === 'faq-quitar') {
+      S.faq.splice(+b.dataset.i, 1); faqAbierta = null; guardar(); renderFaq();
+      toast('Pregunta quitada.'); return;
+    }
+    if (act === 'prov-quitar') {
+      const x = (S.proveedores || []).find(y => String(y.id) === b.dataset.id);
+      if (!x) return;
+      const c = cuentasProveedor(x.id);
+      if (c.debe > 0 && !confirm('A ' + x.nombre + ' todavía le debes ' + fmtMonto(c.debe) + '.\n\n¿Quitarlo de todas formas?')) return;
+      S.proveedores = S.proveedores.filter(y => String(y.id) !== b.dataset.id);
+      guardar(); renderProveedores(); toast('Proveedor quitado.');
+      return;
+    }
     if (act === 'ver-reserva') {
       abrirSheet('reserva', b.dataset.id); renderReserva(b.dataset.id);
       if (!Datos.puedo('reservas')) toast('Solo puedes verla: no tienes permiso para cambiar reservaciones.');
@@ -2611,6 +2827,16 @@
   });
   document.addEventListener('change', e => {
     const b = e.target.closest('[data-act]');
+    if (e.target.dataset.act === 'prov-campo') {
+      const x = (S.proveedores || []).find(y => String(y.id) === e.target.dataset.id);
+      if (x) { x[e.target.dataset.campo] = e.target.value; guardar(); }
+      return;
+    }
+    if (e.target.dataset.act === 'faq-campo') {
+      const q = (S.faq || [])[+e.target.dataset.i];
+      if (q) { q[e.target.dataset.campo] = e.target.value; guardar(); }
+      return;
+    }
     if (e.target.dataset.act === 'res-campo') {
       const r = resId(e.target.dataset.id); if (!r) return;
       const campo = e.target.dataset.campo;
@@ -2923,6 +3149,45 @@
       } catch (e) { toast('No se pudo cambiar: ' + e.message); }
     });
   }
+
+  // Ajustes: cambiar de sección
+  const navAj = ver('aj-nav');
+  if (navAj) navAj.addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-aj]'); if (b) verAjuste(b.dataset.aj);
+  });
+
+  // Alta de proveedor
+  const formProv = ver('form-proveedor');
+  if (formProv) formProv.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const nombre = String(ver('pv-nombre').value || '').trim();
+    if (!nombre) return;
+    S.proveedores.push({ id: nuevoId('pv'), nombre: nombre, tipo: ver('pv-tipo').value,
+                         lada: '52', celular: String(ver('pv-celular').value || '').replace(/\D/g, ''),
+                         notas: '', activo: true });
+    ver('pv-nombre').value = ''; ver('pv-celular').value = '';
+    guardar(); renderProveedores(); toast('Proveedor agregado.');
+  });
+
+  // Alta de pregunta frecuente
+  const formFaq = ver('form-faq');
+  if (formFaq) formFaq.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const pregunta = String(ver('fq-p').value || '').trim();
+    const respuesta = String(ver('fq-r').value || '').trim();
+    if (!pregunta || !respuesta) return;
+    S.faq = S.faq || [];
+    S.faq.push({ p: pregunta, r: respuesta });
+    ver('fq-p').value = ''; ver('fq-r').value = '';
+    guardar(); renderFaq(); toast('Pregunta agregada.');
+  });
+
+  // El botón flotante de respuestas rápidas
+  const bFaq = ver('faq-boton'), cFaq = ver('faq-cerrar'), fFaq = ver('faq-fondo');
+  if (bFaq) bFaq.addEventListener('click', () => abrirFaq($('#faq-caja').hidden));
+  if (cFaq) cFaq.addEventListener('click', () => abrirFaq(false));
+  if (fFaq) fFaq.addEventListener('click', () => abrirFaq(false));
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') abrirFaq(false); });
 
   const botonSalir = ver('salir');
   if (botonSalir) {
