@@ -63,6 +63,27 @@ window.Datos = (function () {
     return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
   }
 
+  // Con qué texto sale la cotización por WhatsApp cuando todavía no se ha
+  // guardado ninguno. Antes era texto vacío, y el mensaje salía en blanco.
+  const PLANTILLA_INICIAL = [
+    '¡Claro! Aquí va tu cotización 📸👇',
+    '',
+    '📍 {cabana}',
+    '📅 {llegada} al {salida} · {noches}',
+    '👥 {personas} personas',
+    '',
+    '{desglose}',
+    '',
+    '💵 Total: {total}',
+    '🔒 Aparta tu fecha con {anticipo} ({pct} %) por transferencia o depósito; ' +
+      'el resto lo pagas 3 días antes de llegar. No hay reembolsos.',
+    '',
+    '{fotos}',
+    '',
+    '{disponibilidad}',
+    '¿Te aparto la fecha? 😊'
+  ].join('\n');
+
   // Punto de partida de las respuestas rápidas. Se editan desde el panel y a
   // partir de ahí mandan las guardadas, no estas.
   const FAQ_INICIAL = () => ([
@@ -586,7 +607,7 @@ window.Datos = (function () {
       actividades: t.servicios.filter(s => s.tipo === 'actividad' && s.activo !== false).map(s => ({
         id: idDe(s), nombre: s.nombre, precio: Number(s.precio || 0), por: s.cobro })),
       anticipoPct: Number(ajuste('anticipo_pct', 30)),
-      plantilla: String(ajuste('plantilla_cotizacion', '') || '')
+      plantilla: String(ajuste('plantilla_cotizacion', '') || PLANTILLA_INICIAL)
     };
 
     /* ---- leads con su historial ---- */

@@ -40,6 +40,8 @@ create table if not exists ajustes (
 
 insert into ajustes (clave, valor, descripcion) values
   ('anticipo_pct', '30'::jsonb, 'Porcentaje de anticipo que se pide para apartar'),
+  -- Se deja vacío a propósito: el panel lo llena con su texto por omisión
+  -- (PLANTILLA_INICIAL en datos.js) la primera vez que alguien entra.
   ('plantilla_cotizacion', '""'::jsonb, 'Texto con el que se manda la cotización por WhatsApp'),
   ('contadores', '{}'::jsonb, 'Siguientes números que usa el panel para nombrar lo que crea')
 on conflict (clave) do nothing;

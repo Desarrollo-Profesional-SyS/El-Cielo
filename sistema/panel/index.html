@@ -1078,12 +1078,8 @@
   const pasoDe = (embudoId, codigo) => pasosDe(embudoId).find(p => p.codigo === codigo) || null;
   const ordenDe = (embudoId, codigo) => { const p = pasoDe(embudoId, codigo); return p ? p.orden : 999; };
   const pasoLead = l => pasoDe(l.embudo, l.paso);
-  const CABANAS = [
-    { id: 1, nombre: 'Cabaña San José', precio: 8299 },
-    { id: 2, nombre: 'Cabaña Alpina Gómez Farías', precio: 2500 },
-    { id: 3, nombre: 'Cabaña Yussef', precio: 5599 },
-    { id: 4, nombre: 'Camping', precio: 1500 }
-  ];
+  // (Aquí vivía una lista de 4 cabañas escrita a mano. Se quitó: las cabañas
+  //  de verdad son las de Ajustes → Precios, que son 7 y se pueden cambiar.)
   const CHECKLIST = [
     ['antes', 'Mensaje de bienvenida con detalles de check-in'], ['antes', 'Preparar la cabaña'],
     ['antes', 'Confirmar transporte, tours y actividades'], ['antes', 'Recordatorio de llegada'],
@@ -1574,8 +1570,8 @@
     const { desde, hasta } = rangoMeta(m);
     const dentro = f => { if (!f) return false; const k = f.slice(0, 7); return k >= desde && k < hasta; };
     switch (m.indicador) {
-      case 'reservas': return S.leads.filter(l => l.reserva && dentro(l.reserva.llegada)).length + S.reservas.filter(r => dentro(r.llegada)).length;
-      case 'ingresos': return S.leads.filter(l => l.reserva && dentro(l.reserva.llegada)).reduce((a, l) => a + l.reserva.total, 0) + S.reservas.filter(r => dentro(r.llegada)).reduce((a, r) => a + (r.total || 0), 0) + S.eventos.filter(e => dentro(e.fecha) && e.estado !== 'cancelado').reduce((a, e) => a + ingresosEv(e), 0);
+      case 'reservas': return S.reservas.filter(r => dentro(r.llegada)).length;
+      case 'ingresos': return S.reservas.filter(r => dentro(r.llegada)).reduce((a, r) => a + (r.total || 0), 0) + S.eventos.filter(e => dentro(e.fecha) && e.estado !== 'cancelado').reduce((a, e) => a + ingresosEv(e), 0);
       case 'leads': return S.leads.filter(l => dentro(l.creado)).length;
       case 'eventos': return S.eventos.filter(e => dentro(e.fecha) && e.estado === 'realizado').length;
       default: return m.avance || 0;
@@ -1941,7 +1937,7 @@
     }
     let reserva = '';
     if (l.reserva) {
-      const r = l.reserva, cab = CABANAS.find(c => c.id === r.cabana);
+      const r = l.reserva, cab = S.catalogo.cabanas.find(c => mismoId(c.id, r.cabana));
       reserva = '<section><h3>Reservación</h3><div class="datos">' +
         '<div><span class="lbl">Cabaña</span>' + h(cab ? cab.nombre : '') + '</div><div><span class="lbl">Fechas</span>' + fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + '</div>' +
         '<div><span class="lbl">Total</span>' + fmtMonto(r.total) + '</div><div><span class="lbl">Pagado / saldo</span>' + fmtMonto(r.pagado) + ' / ' + fmtMonto(r.total - r.pagado) + '</div></div>' +
@@ -1951,8 +1947,11 @@
         (r.checklist || []).map(c => '<li class="' + (c.hecho ? 'hecho' : '') + '"><input type="checkbox" id="chk-' + l.id + '-' + c.id + '" data-act="chk" data-id="' + l.id + '" data-i="' + c.id + '"' + (c.hecho ? ' checked' : '') + '><span class="m">' + h(c.momento) + '</span><label for="chk-' + l.id + '-' + c.id + '">' + h(c.tarea) + '</label></li>').join('') + '</ul></section>';
     } else if (l.estado === 'activo') {
       const precio = l.monto || (l.destino === 'Gómez Farías' ? 2500 : 8299);
+      // Se sugiere la primera cabaña del destino que pidió el lead, no todas
+      // las de ese destino (si no, el navegador se queda con la última).
+      const sug = S.catalogo.cabanas.find(c => c.ubicacion === l.destino) || S.catalogo.cabanas[0];
       reserva = '<section class="caja"><h3>Convertir en reservación</h3><form id="form-reserva" class="grid" data-id="' + l.id + '">' +
-        '<label class="f full">Cabaña<select id="r-cabana">' + CABANAS.map(c => '<option value="' + c.id + '"' + ((l.destino === 'Gómez Farías' ? 2 : 1) === c.id ? ' selected' : '') + '>' + h(c.nombre) + '</option>').join('') + '</select></label>' +
+        '<label class="f full">Cabaña<select id="r-cabana">' + S.catalogo.cabanas.map(c => '<option value="' + h(String(c.id)) + '"' + (sug && mismoId(c.id, sug.id) ? ' selected' : '') + '>' + h(c.nombre) + '</option>').join('') + '</select></label>' +
         '<label class="f">Llegada<input type="date" id="r-llegada" required value="' + iso(addDays(hoy(), 7)) + '"></label><label class="f">Salida<input type="date" id="r-salida" required value="' + iso(addDays(hoy(), 8)) + '"></label>' +
         '<label class="f">Total<input type="number" id="r-total" required min="1" value="' + precio + '"></label><label class="f">Anticipo (50 %)<input type="number" id="r-anticipo" min="0" value="' + Math.round(precio / 2) + '"></label>' +
         '<div class="full"><button class="btn primary" type="submit">Reservar</button></div></form></section>';
@@ -2733,17 +2732,21 @@
     const md = fecha.slice(5);
     return S.catalogo.temporadas.find(t => t.desde <= t.hasta ? (md >= t.desde && md <= t.hasta) : (md >= t.desde || md <= t.hasta)) || null;
   }
-  // Quién ocupa una cabaña en un rango [llegada, salida): reservas de leads, reservas sueltas y bloqueos.
+  // Los id de cabañas, transportes y actividades son texto ("2"). En varios
+  // lugares se comparaban con === contra un número y nunca coincidían: el
+  // cotizador terminaba cotizando siempre la primera cabaña. Se comparan así.
+  const mismoId = (a, b) => String(a) === String(b);
+
+  // Quién ocupa una cabaña en un rango [llegada, salida): reservas y bloqueos.
   function ocupantes(cabId, llegada, salida) {
     const out = [];
-    S.reservas.forEach(r => { if (r.estado !== 'cancelada' && String(r.cabana) === String(cabId) && r.llegada < salida && llegada < r.salida) out.push({ tipo: 'reserva', nombre: r.nombre, desde: r.llegada, hasta: r.salida, leadId: r.leadId || null }); });
-    S.reservas.forEach(r => { if (r.cabana === cabId && r.llegada < salida && llegada < r.salida) out.push({ tipo: 'reserva', nombre: r.nombre, desde: r.llegada, hasta: r.salida, extraId: r.id }); });
-    S.bloqueos.forEach(b => { if (b.cabanaId === cabId && b.desde < salida && llegada < b.hasta) out.push({ tipo: 'bloqueo', nombre: b.motivo, desde: b.desde, hasta: b.hasta, bloqueoId: b.id }); });
+    S.reservas.forEach(r => { if (r.estado !== 'cancelada' && mismoId(r.cabana, cabId) && r.llegada < salida && llegada < r.salida) out.push({ tipo: 'reserva', nombre: r.nombre, desde: r.llegada, hasta: r.salida, leadId: r.leadId || null, extraId: r.id }); });
+    S.bloqueos.forEach(b => { if (mismoId(b.cabanaId, cabId) && b.desde < salida && llegada < b.hasta) out.push({ tipo: 'bloqueo', nombre: b.motivo, desde: b.desde, hasta: b.hasta, bloqueoId: b.id }); });
     return out;
   }
   const cabanaLibre = (cabId, llegada, salida) => ocupantes(cabId, llegada, salida).length === 0;
   function cotizar(q) {
-    const C = S.catalogo, cab = C.cabanas.find(c => c.id === q.cabana) || C.cabanas[0];
+    const C = S.catalogo, cab = C.cabanas.find(c => mismoId(c.id, q.cabana)) || C.cabanas[0];
     const noches = Math.max(1, dias(q.salida, q.llegada) || 1);
     const temp = temporadaDe(q.llegada);
     const factor = temp ? temp.factor : 1;
@@ -2754,11 +2757,11 @@
     const lineas = [{ c: '🏡 ' + cab.nombre + ' · ' + noches + (noches === 1 ? ' noche' : ' noches') + ' (hasta ' + cab.incluidas + ' personas)', m: Math.round(base * factor) }];
     if (extras) lineas.push({ c: '👥 ' + extraP + (extraP === 1 ? ' persona extra' : ' personas extra') + ' × ' + fmtMonto(cab.extraPersona) + ' × ' + noches, m: Math.round(extras * factor) });
     if (temp) lineas.push({ c: '📆 Temporada ' + temp.nombre + ': ' + Math.round((temp.factor - 1) * 100) + ' % ya incluido', m: null });
-    const tr = C.transporte.find(t => t.id === q.transporte);
+    const tr = C.transporte.find(t => mismoId(t.id, q.transporte));
     let transporte = 0;
     if (tr && tr.precio) { transporte = tr.por === 'persona' ? tr.precio * q.personas : tr.precio; lineas.push({ c: '🚙 ' + tr.nombre, m: transporte }); }
     let actividades = 0;
-    q.actividades.forEach(id => { const a = C.actividades.find(x => x.id === id); if (!a) return; const m = a.por === 'persona' ? a.precio * q.personas : a.precio; actividades += m; lineas.push({ c: '✨ ' + a.nombre + (a.por === 'persona' ? ' × ' + q.personas : ''), m }); });
+    q.actividades.forEach(id => { const a = C.actividades.find(x => mismoId(x.id, id)); if (!a) return; const m = a.por === 'persona' ? a.precio * q.personas : a.precio; actividades += m; lineas.push({ c: '✨ ' + a.nombre + (a.por === 'persona' ? ' × ' + q.personas : ''), m }); });
     const subtotal = hospedaje + transporte + actividades;
     const descuento = Math.round(subtotal * (q.descuento || 0) / 100);
     if (descuento) lineas.push({ c: '🎁 Descuento ' + q.descuento + ' %', m: -descuento, desc: true });
@@ -2774,7 +2777,10 @@
       .split('{noches}').join(r.noches + (r.noches === 1 ? ' noche' : ' noches')).split('{personas}').join(q.personas).split('{desglose}').join(desglose)
       .split('{total}').join(fmtMonto(r.total)).split('{anticipo}').join(fmtMonto(r.anticipo)).split('{pct}').join(C.anticipoPct)
       .split('{disponibilidad}').join(r.libre ? '✅ Tenemos disponible esa fecha.' : '⚠️ Esa fecha ya está apartada; te propongo otras fechas.')
-      .split('{fotos}').join(linksDe(r.cab.id));
+      .split('{fotos}').join(linksDe(r.cab.id))
+      // Si la cabaña todavía no tiene fotos, {fotos} se va en blanco y quedaría
+      // un hueco de renglones vacíos en medio del mensaje. Se cierra solo.
+      .replace(/\n{3,}/g, '\n\n').trim();
   }
   function renderCotizador() {
     const C = S.catalogo;
@@ -2783,11 +2789,11 @@
     if (cot.leadId && !lead) cot.leadId = '';
     $('#form-cot').innerHTML =
       '<label class="f full">Lead (opcional)<select id="c-lead"><option value="">Sin lead · cotización suelta</option>' + activos.map(l => '<option value="' + l.id + '"' + (l.id === cot.leadId ? ' selected' : '') + '>' + h(nombreDe(l)) + ' · ' + fmtTel(l.lada, l.celular) + (l.destino !== 'Sin definir' ? ' · ' + h(l.destino) : '') + '</option>').join('') + '</select></label>' +
-      '<label class="f full">Cabaña<select id="c-cabana">' + C.cabanas.map(c => '<option value="' + c.id + '"' + (c.id === cot.cabana ? ' selected' : '') + '>' + h(c.nombre) + ' · ' + fmtMonto(c.precioNoche) + ' por noche hasta ' + c.incluidas + ' pers</option>').join('') + '</select></label>' +
+      '<label class="f full">Cabaña<select id="c-cabana">' + C.cabanas.map(c => '<option value="' + c.id + '"' + (mismoId(c.id, cot.cabana) ? ' selected' : '') + '>' + h(c.nombre) + ' · ' + fmtMonto(c.precioNoche) + ' por noche hasta ' + c.incluidas + ' pers</option>').join('') + '</select></label>' +
       '<label class="f">Llegada<input type="date" id="c-llegada" value="' + cot.llegada + '"></label><label class="f">Salida<input type="date" id="c-salida" value="' + cot.salida + '"></label>' +
       '<label class="f">Personas<input type="number" id="c-personas" min="1" value="' + cot.personas + '"></label><label class="f">Descuento %<input type="number" id="c-descuento" min="0" max="50" value="' + cot.descuento + '"></label>' +
-      '<label class="f full">Transporte<select id="c-transporte">' + C.transporte.map(t => '<option value="' + t.id + '"' + (t.id === cot.transporte ? ' selected' : '') + '>' + h(t.nombre) + (t.precio ? ' · ' + fmtMonto(t.precio) + (t.por === 'persona' ? ' por persona' : '') : '') + '</option>').join('') + '</select></label>' +
-      '<div class="acts"><span class="lbl">Actividades</span>' + C.actividades.map(a => '<label><input type="checkbox" class="c-act" value="' + a.id + '"' + (cot.actividades.includes(a.id) ? ' checked' : '') + '> ' + h(a.nombre) + '<small>' + fmtMonto(a.precio) + (a.por === 'persona' ? ' por persona' : ' por grupo') + '</small></label>').join('') + '</div>' +
+      '<label class="f full">Transporte<select id="c-transporte">' + C.transporte.map(t => '<option value="' + t.id + '"' + (mismoId(t.id, cot.transporte) ? ' selected' : '') + '>' + h(t.nombre) + (t.precio ? ' · ' + fmtMonto(t.precio) + (t.por === 'persona' ? ' por persona' : '') : '') + '</option>').join('') + '</select></label>' +
+      '<div class="acts"><span class="lbl">Actividades</span>' + C.actividades.map(a => '<label><input type="checkbox" class="c-act" value="' + a.id + '"' + (cot.actividades.some(x => mismoId(x, a.id)) ? ' checked' : '') + '> ' + h(a.nombre) + '<small>' + fmtMonto(a.precio) + (a.por === 'persona' ? ' por persona' : ' por grupo') + '</small></label>').join('') + '</div>' +
       (lead ? '<div class="full" style="font-size:12px;color:var(--ink-2)">Tomado del lead: ' + [lead.personas ? lead.personas + ' personas' : '', lead.noches ? lead.noches + ' noches' : '', lead.mes ? h(lead.mes) : ''].filter(Boolean).join(', ') + '</div>' : '');
     renderCotResultado();
     renderCatalogo();
@@ -2856,7 +2862,7 @@
     S.publicaciones.forEach(p => push(p.fecha, { tipo: 'pub', label: p.tipo + ': ' + p.tema, id: p.id, hecho: p.estado === 'publicada' }));
     return m;
   }
-  const nombreCab = id => { const c = S.catalogo.cabanas.find(x => x.id === id); return c ? c.nombre : 'Cabaña'; };
+  const nombreCab = id => { const c = S.catalogo.cabanas.find(x => mismoId(x.id, id)); return c ? c.nombre : 'Cabaña'; };
   const abrevCab = id => nombreCab(id).replace('Cabaña ', '').replace('Alpina Gómez Farías', 'Gómez F.').slice(0, 10);
   function renderCalendario() {
     const [y, m] = cal.mes.split('-').map(Number);
@@ -3304,7 +3310,7 @@
       if (lead) { log(lead, { tipo: 'envio', paso: lead.paso, nota: 'Cotización enviada: ' + fmtMonto(cotizar(cot).total) }); guardar(); }
     }
     else if (act === 'cot-guardar') {
-      const lead = porId(cot.leadId), r = cotizar(cot), c = S.catalogo.cabanas.find(x => x.id === cot.cabana);
+      const lead = porId(cot.leadId), r = cotizar(cot), c = S.catalogo.cabanas.find(x => mismoId(x.id, cot.cabana));
       lead.monto = r.total; lead.personas = cot.personas; lead.noches = r.noches;
       if (c && lead.destino === 'Sin definir') lead.destino = c.ubicacion;
       log(lead, { tipo: 'nota', nota: 'Cotización: ' + r.cab.nombre + ', ' + fmtFecha(cot.llegada) + ' al ' + fmtFecha(cot.salida) + ', ' + cot.personas + ' personas, total ' + fmtMonto(r.total) });
@@ -3467,7 +3473,7 @@
     } else if (f.id === 'form-reserva') {
       const ll = v('r-llegada'), sa = v('r-salida');
       if (!ll || !sa || sa <= ll) { toast('La salida debe ser después de la llegada.'); return; }
-      reservar(l, { cabana: +v('r-cabana'), llegada: ll, salida: sa, total: +v('r-total'), anticipo: +v('r-anticipo') });
+      reservar(l, { cabana: v('r-cabana'), llegada: ll, salida: sa, total: +v('r-total'), anticipo: +v('r-anticipo') });
     } else if (f.id === 'form-evento-nuevo') {
       crearEvento({ nombre: v('e-nombre'), fecha: v('e-fecha'), lugar: v('e-lugar'), precio: n('e-precio') || 0, costo: n('e-costo') || 0, cupo: n('e-cupo'), incluye: v('e-incluye') });
       f.reset(); $('#e-fecha').value = iso(addDays(hoy(), 35)); $('#registro-evento').hidden = true;
@@ -3569,9 +3575,11 @@
       if (l) { if (l.personas) cot.personas = l.personas; if (l.noches) cot.salida = iso(addDays(parse(cot.llegada), l.noches)); const c = S.catalogo.cabanas.find(x => x.ubicacion === l.destino); if (c) cot.cabana = c.id; }
       cot.mensajeEditado = null; renderCotizador(); return;
     }
-    cot.cabana = +$('#c-cabana').value; cot.llegada = $('#c-llegada').value || cot.llegada; cot.salida = $('#c-salida').value || cot.salida;
-    cot.personas = Math.max(1, +$('#c-personas').value || 1); cot.descuento = Math.max(0, +$('#c-descuento').value || 0); cot.transporte = +$('#c-transporte').value;
-    cot.actividades = [...document.querySelectorAll('.c-act:checked')].map(x => +x.value);
+    // Ojo: estos tres son id, no cantidades. Convertirlos a número con + era
+    // justo lo que rompía el cotizador.
+    cot.cabana = $('#c-cabana').value; cot.llegada = $('#c-llegada').value || cot.llegada; cot.salida = $('#c-salida').value || cot.salida;
+    cot.personas = Math.max(1, +$('#c-personas').value || 1); cot.descuento = Math.max(0, +$('#c-descuento').value || 0); cot.transporte = $('#c-transporte').value;
+    cot.actividades = [...document.querySelectorAll('.c-act:checked')].map(x => x.value);
     if (cot.salida <= cot.llegada) { cot.salida = iso(addDays(parse(cot.llegada), 1)); $('#c-salida').value = cot.salida; }
     cot.mensajeEditado = null; renderCotResultado();
   };
