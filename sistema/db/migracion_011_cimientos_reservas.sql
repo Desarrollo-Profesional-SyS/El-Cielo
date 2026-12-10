@@ -296,7 +296,7 @@ declare
     ['validado_por',     'text'],
     ['validado_en',      'timestamptz'],
     ['motivo_rechazo',   'text'],
-    ['revertido_de',     'uuid'],          -- apunta al pago que esta fila corrige
+    ['revertido_de',     'bigint'],        -- apunta al pago que esta fila corrige (pagos.id es bigint)
     ['moneda',           'text not null default ''MXN'''],
     ['creado_en',        'timestamptz not null default now()'],
     ['idem',             'text']];         -- evita duplicados por doble clic
@@ -309,6 +309,17 @@ begin
     end if;
   end loop;
 end $pagos$;
+
+-- Si una corrida anterior dejó revertido_de como uuid, se corrige. Está vacía,
+-- así que el cambio no pierde nada.
+do $arreglo_tipo$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_name = 'pagos' and column_name = 'revertido_de'
+                and udt_name = 'uuid') then
+    alter table pagos alter column revertido_de type bigint using null;
+  end if;
+end $arreglo_tipo$;
 
 do $pagos_ck$
 begin
@@ -384,13 +395,15 @@ end $acceso_ck$;
 -- práctica. Se guarda en base64 sin los caracteres que estorban en una URL.
 create or replace function nuevo_token_acceso(
   p_reserva uuid, p_tipo text default 'huesped', p_dias int default null)
-returns text language plpgsql security definer set search_path = public as $$
+-- Ojo con el search_path: en Supabase pgcrypto vive en el esquema `extensions`,
+-- no en `public`. Sin nombrarlo, gen_random_bytes no se encuentra.
+returns text language plpgsql security definer set search_path = public, extensions as $$
 declare t text;
 begin
   if not puedo('reservas') then
     raise exception 'No tienes permiso para generar enlaces de reservación';
   end if;
-  t := replace(replace(replace(encode(gen_random_bytes(32), 'base64'), '+', '-'), '/', '_'), '=', '');
+  t := replace(replace(replace(encode(extensions.gen_random_bytes(32), 'base64'), '+', '-'), '/', '_'), '=', '');
   insert into reserva_acceso (token, reservacion_id, tipo, creado_por, vence_en)
   values (t, p_reserva, p_tipo, mi_correo(),
           case when p_dias is null then null else now() + (p_dias || ' days')::interval end);
