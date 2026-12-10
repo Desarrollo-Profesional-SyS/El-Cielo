@@ -533,11 +533,30 @@ window.Datos = (function () {
      ========================================================================= */
   // Supabase entrega como máximo 1000 filas por consulta. Los leads del Excel
   // son más de mil, así que se piden por tandas hasta que ya no venga nada.
+  // Con qué orden se pide cada tabla. ESTO IMPORTA MÁS DE LO QUE PARECE:
+  // si no se pide un orden, la base devuelve las filas en el orden en que
+  // están guardadas por dentro, y ese orden CAMBIA cada vez que se modifica
+  // una fila (la modificada se va al final). O sea que cambiabas el precio de
+  // una cabaña, recargabas, y esa cabaña ya no estaba donde estaba: parecía
+  // que no se había guardado. Además, al leer por tandas de 1000 sin orden se
+  // pueden repetir o perder filas. Por eso ahora todas las tablas se piden
+  // ordenadas, y siempre por algo que no se repite.
+  const ORDEN = {
+    leads: ['creado_en', 'id'],
+    embudos: ['orden', 'id'],
+    pasos_embudo: ['embudo', 'orden', 'codigo'],
+    plan_dia: ['fecha', 'clave'],
+    ajustes: ['clave'],
+    equipo: ['correo'],
+    checklist_reserva: ['reservacion_id', 'catalogo_id']
+  };
+
   async function todas(tabla, orden) {
     const c = cliente(); const out = []; const tanda = 1000;
+    const cols = [].concat(orden || ORDEN[tabla] || ['id']);
     for (let desde = 0; ; desde += tanda) {
       let q = c.from(tabla).select('*').range(desde, desde + tanda - 1);
-      if (orden) q = q.order(orden, { ascending: true });
+      cols.forEach(col => { q = q.order(col, { ascending: true }); });
       const { data, error } = await q;
       if (error) throw new Error('No se pudo leer ' + tabla + ': ' + error.message);
       out.push.apply(out, data || []);
@@ -559,7 +578,7 @@ window.Datos = (function () {
                      'proveedores', 'checklist_catalogo', 'checklist_reserva', 'gastos_reserva',
                      'incidencias', 'archivos'];
     // En paralelo: tarda lo que la consulta más lenta, no la suma de todas.
-    const res = await Promise.all(nombres.map(n => todas(n, n === 'leads' ? 'creado_en' : null)));
+    const res = await Promise.all(nombres.map(n => todas(n)));
     nombres.forEach((n, i) => { t[n] = res[i]; });
 
     // ids reales, para resolver referencias al guardar
