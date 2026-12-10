@@ -180,13 +180,19 @@ window.Datos = (function () {
         return uno(c.transporte, 'transporte').concat(uno(c.actividades, 'actividad'));
       } },
 
+    // OJO: cada tarea de la rutina se guarda con SU PROPIA clave, no con su
+    // posición en la lista. Antes la clave era 'd-0', 'd-1'... es decir el
+    // lugar que ocupaba. Si agregabas o quitabas una tarea, todas las de abajo
+    // se recorrían y terminaban escribiéndose encima unas a otras: aparecían
+    // tareas repetidas y los palomeos del día se iban a la tarea equivocada.
     { tabla: 'rutina_tareas', conflicto: 'clave',
       filas: S => {
         const r = S.rutina || {}; const out = [];
-        (r.diario || []).forEach((t, i) => out.push({ clave: 'd-' + i,
-          fila: { clave: 'd-' + i, tarea: String(t), dia: null, orden: i + 1, activa: true } }));
-        for (let d = 0; d <= 6; d++) (r[d] || []).forEach((t, i) => out.push({ clave: d + '-' + i,
-          fila: { clave: d + '-' + i, tarea: String(t), dia: d, orden: i + 1, activa: true } }));
+        const uno = (t, i, dia) => ({ clave: String(t.id),
+          fila: { clave: String(t.id), tarea: String(t.tarea || ''), dia: dia,
+                  orden: i + 1, activa: true } });
+        (r.diario || []).forEach((t, i) => out.push(uno(t, i, null)));
+        for (let d = 0; d <= 6; d++) (r[d] || []).forEach((t, i) => out.push(uno(t, i, d)));
         return out;
       } },
 
@@ -778,7 +784,8 @@ window.Datos = (function () {
     const rutina = { diario: [], 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
     t.rutina_tareas.filter(r => r.activa !== false)
       .sort((a, b) => (a.orden || 0) - (b.orden || 0))
-      .forEach(r => { (r.dia === null || r.dia === undefined ? rutina.diario : rutina[r.dia]).push(r.tarea); });
+      .forEach(r => { (r.dia === null || r.dia === undefined ? rutina.diario : rutina[r.dia])
+                        .push({ id: idDe(r), tarea: r.tarea }); });
 
     const dias = {};
     t.plan_dia.forEach(p => {

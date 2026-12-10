@@ -1167,11 +1167,15 @@
     anticipoPct: 50,
     plantilla: '¡Claro! Aquí va tu cotización 📸👇\n\n📍 {cabana}\n📅 {llegada} al {salida} · {noches}\n👥 {personas} personas\n\n{desglose}\n\n💵 Total: {total}\n🔒 Aparta tu fecha con {anticipo} ({pct} %) por transferencia o depósito; el resto lo pagas 3 días antes de llegar. No hay reembolsos.\n\n{disponibilidad}\n¿Te aparto la fecha? 😊'
   });
-  const RUTINA = () => ({
-    diario: ['Mandar los buenos días al grupo', 'Contestar mensajes de WhatsApp', 'Registrar los leads nuevos que llegaron', 'Seguimiento del embudo (lista de hoy)', 'Contestar mensajes y comentarios de Facebook e Instagram', 'Barrer y limpieza rápida', 'Enviar el registro diario de leads al grupo'],
-    1: ['Limpieza profunda de baños y áreas comunes', 'Compartir en la comunidad de WhatsApp'], 2: [], 3: [], 4: ['Revisar anticipos por liquidar de la semana'], 5: ['Confirmar llegadas del fin de semana'],
-    6: ['Compartir fotos de las cabañas en grupos', 'Limpiar senderos y zona de entrada', 'Junta con Dirección'], 0: ['Revisar la semana: leads, reservas y pendientes']
-  });
+  // Cada tarea lleva su propio id, que no cambia aunque se muevan de lugar.
+  const RUTINA = () => {
+    let k = 0; const t = x => ({ id: 'rt' + (++k), tarea: x });
+    return {
+      diario: ['Mandar los buenos días al grupo', 'Contestar mensajes de WhatsApp', 'Registrar los leads nuevos que llegaron', 'Seguimiento del embudo (lista de hoy)', 'Contestar mensajes y comentarios de Facebook e Instagram', 'Barrer y limpieza rápida', 'Enviar el registro diario de leads al grupo'].map(t),
+      1: ['Limpieza profunda de baños y áreas comunes', 'Compartir en la comunidad de WhatsApp'].map(t), 2: [], 3: [], 4: ['Revisar anticipos por liquidar de la semana'].map(t), 5: ['Confirmar llegadas del fin de semana'].map(t),
+      6: ['Compartir fotos de las cabañas en grupos', 'Limpiar senderos y zona de entrada', 'Junta con Dirección'].map(t), 0: ['Revisar la semana: leads, reservas y pendientes'].map(t)
+    };
+  };
   const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
   // ---------- fechas ----------
@@ -1414,6 +1418,16 @@
   window.addEventListener('beforeunload', e => {
     if (hayPendiente || guardando) { e.preventDefault(); e.returnValue = ''; }
   });
+
+  // En el celular, cambiarse de aplicación NO dispara el aviso de arriba: la
+  // página simplemente se esconde, y si quedó algo esperando el medio segundo
+  // de rigor, se perdía. Aquí se manda de inmediato en cuanto la pantalla se
+  // va, que es justo cuando la gente cierra o se cambia de app.
+  const mandarYa = () => { if (hayPendiente && !guardando) { clearTimeout(reloj); enviarCambios(); } };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') mandarYa();
+  });
+  window.addEventListener('pagehide', mandarYa);
 
   // Esta función ya no se usa: la información vive en la base, no en el navegador.
   function cargar() { throw new Error('El panel lee la información de la base de datos.'); }
@@ -2956,8 +2970,11 @@
   function itemsDelDia(f) {
     const wd = wdDe(f), R = S.rutina, reg = (S.dias[f] && S.dias[f].items) || {};
     const items = [];
-    R.diario.forEach((t, i) => items.push({ clave: 'r-d-' + i, texto: t, grupo: 'Rutina diaria', tipo: 'rutina' }));
-    (R[wd] || []).forEach((t, i) => items.push({ clave: 'r-' + wd + '-' + i, texto: t, grupo: 'Cada ' + DIAS_SEMANA[wd].toLowerCase(), tipo: 'rutina' }));
+    // La marca de "hecho" se guarda contra el id de la tarea, no contra el
+    // renglón en el que aparece. Si no, al agregar o quitar una tarea los
+    // palomeos se recorrían a la tarea de al lado.
+    R.diario.forEach(t => items.push({ clave: 'r-' + t.id, texto: t.tarea, grupo: 'Rutina diaria', tipo: 'rutina' }));
+    (R[wd] || []).forEach(t => items.push({ clave: 'r-' + t.id, texto: t.tarea, grupo: 'Cada ' + DIAS_SEMANA[wd].toLowerCase(), tipo: 'rutina' }));
     S.publicaciones.filter(p => p.fecha === f).forEach(p => items.push({ clave: 'p-' + p.id, texto: p.tipo + ': ' + p.tema + ' · ' + p.canal, grupo: 'Publicaciones del día', tipo: 'publicacion', ref: p, hecho: p.estado === 'publicada' }));
     S.eventos.forEach(e => {
       if (e.estado === 'realizado' || e.estado === 'cancelado') return;
@@ -3077,7 +3094,7 @@
   }
   function renderRutina() {
     const R = S.rutina;
-    const lista = (clave, titulo) => '<section><h3>' + titulo + '</h3><div class="rutina-lista">' + (R[clave] || []).map((t, i) => '<div><input value="' + h(t) + '" data-rut="' + clave + '" data-i="' + i + '" aria-label="Tarea"><button class="btn tiny ghost danger" data-act="rutina-del" data-lista="' + clave + '" data-i="' + i + '" title="Quitar">✕</button></div>').join('') + '</div>' +
+    const lista = (clave, titulo) => '<section><h3>' + titulo + '</h3><div class="rutina-lista">' + (R[clave] || []).map((t, i) => '<div><input value="' + h(t.tarea) + '" data-rut="' + clave + '" data-i="' + i + '" aria-label="Tarea"><button class="btn tiny ghost danger" data-act="rutina-del" data-lista="' + clave + '" data-i="' + i + '" title="Quitar">✕</button></div>').join('') + '</div>' +
       '<form class="ev-form" data-lista="' + clave + '" id="form-rutina-' + clave + '" style="grid-template-columns:1fr auto"><input placeholder="Nueva tarea" required aria-label="Nueva tarea"><button class="btn small" type="submit">Agregar</button></form></section>';
     $('#ficha').className = 'sheet';
     $('#ficha').innerHTML = '<button class="btn small ghost close" data-act="cerrar-ficha" aria-label="Cerrar">✕</button><div><span class="lbl">Plan de trabajo</span><h2>Rutina del equipo</h2><div class="sub">Lo que se hace todos los días y lo que toca cada día de la semana. Los cambios aplican desde hoy.</div></div>' +
@@ -3411,7 +3428,7 @@
       else { const o = C[cat].find(x => String(x.id) === e.target.dataset.id); if (o) { const k = e.target.dataset.campo; o[k] = e.target.type === 'number' ? (+e.target.value || 0) : e.target.value; } }
       cot.mensajeEditado = null; guardar(); renderCotizador(); return;   // el select de cabaña también refleja el precio nuevo
     }
-    if (e.target.dataset.rut) { S.rutina[e.target.dataset.rut][+e.target.dataset.i] = e.target.value.trim(); guardar(); renderPlan(); return; }
+    if (e.target.dataset.rut) { const t = S.rutina[e.target.dataset.rut][+e.target.dataset.i]; if (t) { t.tarea = e.target.value.trim(); guardar(); renderPlan(); } return; }
     if (e.target.id === 'cal-cabana') { cal.cabana = e.target.value; renderCalendario(); return; }
     if (e.target.id === 'cal-publico') { cal.publico = e.target.checked; renderCalendario(); return; }
     if (e.target.id === 'plan-fecha') { if (e.target.value) { planFecha = e.target.value; evAbierta = null; renderPlan(); } return; }
@@ -3565,7 +3582,7 @@
       pasoAbierto = nuevoCod; guardar(); render(); toast('Paso guardado.');
     } else if (f.id.indexOf('form-rutina-') === 0) {
       const inp = f.querySelector('input'), t = inp.value.trim(); if (!t) return;
-      (S.rutina[f.dataset.lista] = S.rutina[f.dataset.lista] || []).push(t); guardar(); render();
+      (S.rutina[f.dataset.lista] = S.rutina[f.dataset.lista] || []).push({ id: nuevoId('rt'), tarea: t }); guardar(); render();
     }
   });
   ['buscar', 'filtro-estado', 'filtro-destino'].forEach(id => $('#' + id).addEventListener('input', renderLeads));
