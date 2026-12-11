@@ -1264,6 +1264,34 @@ window.Datos = (function () {
     if (error) throw new Error(mensajeClaro(error));
   }
 
+  // Una condición nueva, en blanco, lista para escribirle encima.
+  async function crearPolitica() {
+    const { data, error } = await cliente().from('politicas')
+      .insert({ titulo: 'Condici\u00f3n nueva', texto: '', activa: false,
+                obligatoria: false, orden: 99, actualizada_por: correoUsuario })
+      .select().single();
+    if (error) throw new Error(mensajeClaro(error));
+    return data;
+  }
+
+  // Las condiciones que el huésped ya aceptó quedan guardadas con su texto
+  // completo en 'aceptaciones', así que borrar una de aquí no borra la
+  // prueba de lo que alguien aceptó en su momento.
+  async function borrarPolitica(id) {
+    const { error } = await cliente().from('politicas').delete().eq('id', id);
+    if (error) throw new Error(mensajeClaro(error));
+  }
+
+  // Una experiencia nueva. Vive en 'servicios', igual que las de Precios.
+  async function crearExperiencia(tipo) {
+    const { data, error } = await cliente().from('servicios')
+      .insert({ nombre: 'Experiencia nueva', tipo: tipo === 'transporte' ? 'transporte' : 'actividad',
+                precio: 0, cobro: 'persona', activo: true, mostrar_portal: false })
+      .select().single();
+    if (error) throw new Error(mensajeClaro(error));
+    return data;
+  }
+
   // Qué experiencias se le muestran al huésped, y con qué texto.
   async function guardarExperiencia(id, campos) {
     const { error } = await cliente().from('servicios').update(campos).eq('id', id);
@@ -1313,6 +1341,9 @@ window.Datos = (function () {
     atenderSolicitud: atenderSolicitud,
     politicas: politicas,
     guardarPolitica: guardarPolitica,
+    crearPolitica: crearPolitica,
+    borrarPolitica: borrarPolitica,
+    crearExperiencia: crearExperiencia,
     guardarExperiencia: guardarExperiencia,
     aceptacionesDe: aceptacionesDe,
     dineroDe: dineroDe,

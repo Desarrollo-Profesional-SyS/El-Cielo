@@ -530,6 +530,46 @@
   @keyframes correr { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) { .franja-cinta { animation: none; } }
 
+  /* ---------- campanita y bandeja de avisos ---------- */
+  .campana { position: relative; display: grid; place-items: center; width: 38px; height: 38px;
+             border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+             color: var(--ink-2); cursor: pointer; flex: none; }
+  .campana:hover { color: var(--ink); border-color: var(--line-2); }
+  .campana .punto { position: absolute; top: -6px; right: -6px; min-width: 19px; height: 19px;
+                    padding: 0 5px; border-radius: 99px; background: var(--rojo); color: #fff;
+                    font-size: 11px; font-weight: 700; display: grid; place-items: center;
+                    border: 2px solid var(--bg); }
+  .campana.hay { border-color: var(--rojo); color: var(--rojo); }
+  .bandeja-caja { position: fixed; z-index: 72; right: 20px; top: 74px;
+                  width: min(430px, calc(100vw - 32px)); max-height: min(76vh, 680px);
+                  overflow: auto; background: var(--bg); border: 1px solid var(--line);
+                  border-radius: 18px; box-shadow: var(--shadow); padding: 16px 18px 20px; }
+  .bandeja-caja header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .bandeja-caja h3 { margin: 0; font-family: var(--titulo); font-size: 18px; }
+  .bandeja-caja .x { margin-left: auto; border: 0; background: none; font-size: 17px;
+                     cursor: pointer; color: var(--ink-2); }
+  .bgrupo { margin-bottom: 18px; }
+  .bgrupo:last-child { margin-bottom: 0; }
+  .bgrupo > h4 { margin: 0 0 7px; font-size: 11.5px; font-weight: 700; letter-spacing: .07em;
+                 text-transform: uppercase; color: var(--ink-2); }
+  .bitem { display: grid; grid-template-columns: auto 1fr; gap: 2px 11px; align-items: start;
+           width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 7px; font: inherit;
+           background: var(--panel); border: 1px solid var(--line); border-left-width: 3px;
+           border-radius: 11px; cursor: pointer; color: var(--ink); }
+  .bitem:hover { background: var(--panel-2); }
+  .bitem.mal  { border-left-color: var(--rojo); }
+  .bitem.ojo  { border-left-color: var(--sun-ink); }
+  .bitem.info { border-left-color: var(--azul-ink); }
+  .bitem .ico { grid-row: 1 / 3; font-size: 17px; line-height: 1.3; }
+  .bitem .t { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .bitem .s { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+  .bandeja-vacia { text-align: center; padding: 26px 10px; color: var(--ink-2); font-size: 14px;
+                   line-height: 1.6; }
+  .bandeja-vacia b { display: block; font-family: var(--titulo); font-size: 17px; color: var(--ink);
+                     margin-bottom: 5px; }
+  .bandeja-pie { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px;
+                 font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+
   /* ---------- resumen del día para el grupo ---------- */
   .resumen-dia { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px;
                  background: var(--panel); margin: 0 0 18px; }
@@ -809,6 +849,14 @@
       <button role="tab" aria-selected="false" data-vista="ajustes" id="tab-ajustes">Ajustes</button>
     </nav>
     <div class="right">
+      <button type="button" class="campana" id="campana" aria-label="Avisos" title="Lo que te está esperando">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
+             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+        </svg>
+        <span class="punto" id="campana-n" hidden>0</span>
+      </button>
       <span class="user"><b id="u-inicial"></b> <span id="u-nombre"></span></span>
     </div>
   </div>
@@ -1151,10 +1199,19 @@
         <b>Si cambias un texto, lo que alguien ya aceptó NO cambia:</b> queda guardado lo que
         esa persona tenía enfrente ese día.</p>
       <div id="pol-lista"></div>
+      <div class="botones" style="margin-top:10px">
+        <button class="btn primary" type="button" data-act="pol-nueva">+ Agregar condición</button>
+      </div>
       <h3 style="font-family:var(--titulo);font-size:17px;margin:26px 0 4px">Experiencias que se le ofrecen</h3>
       <p class="sub" style="margin-top:0">Prende las que quieras mostrar. Si el huésped le da
         a "Me interesa", te llega a la bandeja de Reservas. No se le cobra nada automáticamente.</p>
       <div id="exp-lista"></div>
+      <div class="botones" style="margin-top:10px">
+        <button class="btn primary" type="button" data-act="exp-nueva" data-tipo="actividad">+ Agregar experiencia</button>
+        <button class="btn" type="button" data-act="exp-nueva" data-tipo="transporte">+ Agregar transporte</button>
+      </div>
+      <p class="sub" style="margin-top:8px;font-size:12.5px">Lo que agregues aquí también aparece
+        en <b>Ajustes › Precios</b>, que es donde le pones precio y cómo se cobra.</p>
     </div>
 
     <div class="aj-panel" id="aj-historial" hidden>
@@ -1200,7 +1257,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 8 · 11 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 9 · 11 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -1241,6 +1298,13 @@
     <p class="faq-ayuda">Toca una respuesta y se copia. Pégala en WhatsApp.</p>
     <div id="faq-lista"></div>
   </div>
+</div>
+
+<div class="faq-fondo" id="bandeja-fondo" hidden></div>
+<div class="bandeja-caja" id="bandeja-caja" hidden role="dialog" aria-label="Avisos">
+  <header><h3>Lo que te está esperando</h3>
+    <button type="button" class="x" id="bandeja-cerrar" aria-label="Cerrar">✕</button></header>
+  <div id="bandeja-cuerpo"></div>
 </div>
 
 <div class="backdrop" id="backdrop" hidden></div>
@@ -2486,6 +2550,130 @@
     cinta.style.animationDuration = Math.max(24, t.length * 9) + 's';
   }
 
+  /* =========================================================================
+     Bandeja de avisos
+     -------------------------------------------------------------------------
+     Un solo lugar donde cae TODO lo que necesita una mano, venga de donde
+     venga: lo que pidió un huésped desde su portal, lo que contestó (o no)
+     el dueño de una cabaña, los comprobantes por revisar y lo que se va a
+     atorar hoy. Cada renglón lleva al lugar donde se resuelve.
+     ========================================================================= */
+  function bandeja() {
+    const g = { esperan: [], hoy: [], atora: [], abierto: [] };
+    const nom = r => r.nombre || 'Sin nombre';
+
+    // --- gente esperando una respuesta nuestra ---
+    pedidos.forEach(x => g.esperan.push({
+      c: 'mal', ico: '\ud83d\udc34',
+      t: (x.cliente || 'Un hu\u00e9sped') + ' pidi\u00f3 ' + (x.servicio || 'un servicio'),
+      s: (x.personas ? x.personas + ' personas \u00b7 ' : '') +
+         (x.llegada ? 'llega ' + fmtFecha(x.llegada) + ' \u00b7 ' : '') +
+         (x.horas != null ? 'lleva ' + (x.horas < 1 ? 'menos de una hora' : x.horas + ' h') + ' esperando' : 'nadie le ha contestado'),
+      ir: ['reservas', null]
+    }));
+    comprobantes.forEach(x => g.esperan.push({
+      c: 'mal', ico: '\ud83d\udcc4',
+      t: (x.cliente || 'Un hu\u00e9sped') + ' subi\u00f3 un comprobante de ' + fmtMonto(x.monto),
+      s: (x.folio ? x.folio + ' \u00b7 ' : '') + 'hay que revisar en el banco que el dinero s\u00ed lleg\u00f3',
+      ir: ['reservas', null]
+    }));
+    disponibilidades.filter(d => d.estado === 'enviada').forEach(d => g.esperan.push({
+      c: 'ojo', ico: '\ud83c\udfda\ufe0f',
+      t: (d.propietario || 'El due\u00f1o') + ' no ha contestado por ' + d.cabana,
+      s: fmtFecha(d.llegada) + ' al ' + fmtFecha(d.salida) +
+         (d.horas != null ? ' \u00b7 lleva ' + (d.horas < 1 ? 'menos de una hora' : d.horas + ' h') : ''),
+      ir: ['reservas', null]
+    }));
+    disponibilidades.filter(d => ['no_disponible', 'con_condiciones', 'contactar'].indexOf(d.estado) >= 0)
+      .forEach(d => g.esperan.push({
+        c: 'mal', ico: '\ud83c\udfda\ufe0f',
+        t: (d.propietario || 'El due\u00f1o') + ' contest\u00f3 por ' + d.cabana,
+        s: (EST_DISP[d.estado] || ['', d.estado])[1] +
+           (d.respuesta ? ': \u201c' + d.respuesta + '\u201d' : ''),
+        ir: ['reservas', null]
+      }));
+
+    // --- lo de hoy ---
+    (S.reservas || []).forEach(r => {
+      if (r.borrador) return;
+      const q = pendientesDe(r);
+      if (q.llegaHoy) g.hoy.push({ c: 'info', ico: '\ud83d\udece\ufe0f',
+        t: nom(r) + ' llega hoy',
+        s: nombreCabana(r.cabana) + (r.personas ? ' \u00b7 ' + r.personas + ' personas' : '') +
+           (r.hora ? ' \u00b7 ' + r.hora : ' \u00b7 sin hora confirmada') +
+           (q.prep.criticas.length ? ' \u00b7 FALTA: ' + primeraPalabras(q.prep.criticas[0], 4) : ''),
+        ir: ['reservas', r.id] });
+      if (q.saleHoy) g.hoy.push({ c: 'info', ico: '\ud83e\uddf9',
+        t: nom(r) + ' sale hoy', s: nombreCabana(r.cabana) + ' \u00b7 hay que limpiar',
+        ir: ['reservas', r.id] });
+    });
+
+    // --- lo que se va a atorar ---
+    (S.reservas || []).forEach(r => {
+      if (r.borrador) return;
+      const q = pendientesDe(r);
+      if (q.faltaTransporte) g.atora.push({ c: 'mal', ico: '\ud83d\ude99',
+        t: 'Falta confirmar el 4x4 de ' + nom(r),
+        s: q.dias === null ? 'sin fecha' : q.dias === 0 ? 'llega HOY'
+           : q.dias > 0 ? 'llega en ' + q.dias + ' d\u00edas' : 'ya lleg\u00f3',
+        ir: ['reservas', r.id] });
+      if (q.faltaLimpiar) g.atora.push({ c: 'mal', ico: '\ud83e\uddfd',
+        t: nombreCabana(r.cabana) + ' sigue sin limpiar',
+        s: 'sali\u00f3 ' + nom(r) + ' el ' + fmtFecha(r.salida),
+        ir: ['reservas', r.id] });
+      if (q.debe && q.dias !== null && q.dias >= 0 && q.dias <= 7)
+        g.atora.push({ c: 'ojo', ico: '\ud83d\udcb0',
+          t: nom(r) + ' debe ' + fmtMonto(q.saldo),
+          s: q.dias === 0 ? 'llega hoy' : 'llega en ' + q.dias + ' d\u00edas',
+          ir: ['reservas', r.id] });
+    });
+
+    // --- cosas abiertas ---
+    (S.incidencias || []).filter(x => !x.resuelta).forEach(x => g.abierto.push({
+      c: 'ojo', ico: '\u26a0\ufe0f', t: 'Incidencia sin resolver',
+      s: (x.nota || x.tipo) + ' \u00b7 ' + fmtFecha(x.fecha), ir: ['hoy', null] }));
+    const vencidos = (S.leads || []).filter(l => l.estado === 'activo' && l.proxima && l.proxima < HOY).length;
+    if (vencidos) g.abierto.push({ c: 'ojo', ico: '\ud83d\udcac',
+      t: vencidos + (vencidos === 1 ? ' lead con el seguimiento vencido' : ' leads con el seguimiento vencido'),
+      s: 'les tocaba mensaje y no se ha mandado', ir: ['hoy', null] });
+
+    return g;
+  }
+
+  function renderBandeja() {
+    const g = bandeja();
+    const total = g.esperan.length + g.hoy.length + g.atora.length + g.abierto.length;
+    const n = $('#campana-n'), c = $('#campana');
+    if (n) { n.textContent = total > 99 ? '99+' : total; n.hidden = total === 0; }
+    if (c) c.classList.toggle('hay', g.esperan.length > 0);
+
+    const cuerpo = $('#bandeja-cuerpo'); if (!cuerpo) return;
+    const grupo = (titulo, ls) => ls.length
+      ? '<div class="bgrupo"><h4>' + h(titulo) + '</h4>' + ls.map((x, i) =>
+          '<button type="button" class="bitem ' + x.c + '" data-act="bandeja-ir" ' +
+          'data-vista="' + h(x.ir[0]) + '"' + (x.ir[1] ? ' data-id="' + h(String(x.ir[1])) + '"' : '') + '>' +
+          '<span class="ico">' + x.ico + '</span>' +
+          '<span class="t">' + h(x.t) + '</span><span class="s">' + h(x.s) + '</span></button>').join('') +
+        '</div>'
+      : '';
+    cuerpo.innerHTML = total
+      ? grupo('Te est\u00e1n esperando', g.esperan) +
+        grupo('Hoy', g.hoy) +
+        grupo('Se va a atorar', g.atora) +
+        grupo('Sin cerrar', g.abierto) +
+        '<p class="bandeja-pie">Esto se arma solo cada vez que abres el panel. ' +
+        'Lo mismo te llega cada ma\u00f1ana a las 7:30 en el resumen de la pantalla Hoy.</p>'
+      : '<div class="bandeja-vacia"><b>Nada pendiente</b>' +
+        'Nadie est\u00e1 esperando respuesta, no hay comprobantes por revisar y no se va a atorar nada hoy.</div>';
+  }
+
+  function abrirBandeja(si) {
+    const caja = $('#bandeja-caja'), fondo = $('#bandeja-fondo');
+    if (!caja) return;
+    caja.hidden = !si; fondo.hidden = !si;
+    if (si) renderBandeja();
+  }
+
   // ---------- resumen del día que arma sola la base a las 7:30 ----------
   let avisoHoy = null;
   async function cargarResumenDia() {
@@ -2698,7 +2886,14 @@
         '<input type="text" data-act="pol-campo" data-id="' + p.id + '" data-campo="titulo" ' +
           'value="' + h(p.titulo) + '"' + (puede ? '' : ' disabled') + '>' +
         '<textarea data-act="pol-campo" data-id="' + p.id + '" data-campo="texto"' +
-          (puede ? '' : ' disabled') + '>' + h(p.texto) + '</textarea></div>';
+          (puede ? '' : ' disabled') + '>' + h(p.texto) + '</textarea>' +
+        (puede && !p.obligatoria
+          ? '<div class="botones" style="margin-top:8px">' +
+            btnConfirm('pol:' + p.id, 'Quitar', '\u00bfQuitar esta condici\u00f3n?').replace('btn small', 'btn tiny') +
+            '</div>'
+          : (p.obligatoria ? '<p class="sub" style="margin:8px 0 0;font-size:12px">' +
+             'Esta es de las clave: se puede editar y apagar, pero no quitar.</p>' : '')) +
+        '</div>';
     }).join('') || '<p class="sub">No hay condiciones cargadas.</p>';
 
     if (el) {
@@ -3506,7 +3701,7 @@
   function render() {
     renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero();
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
-    renderReservas(); renderDisponibilidad(); renderAnuncios(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
+    renderReservas(); renderDisponibilidad(); renderBandeja(); renderAnuncios(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
     renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
     renderPedidos(); renderPortalEd(); acomodarPorPermisos();
     const f = $('#ficha');
@@ -4228,6 +4423,12 @@
         l.reserva = null; l.estado = 'cancelado'; l.proxima = null;
         guardar(); render(); toast('Reservación cancelada.');
       }
+      else if (tipo === 'pol') {
+        Datos.borrarPolitica(Number(id))
+          .then(() => { toast('Condici\u00f3n quitada.'); return cargarPortal(); })
+          .catch(e => alert(e.message));
+        render(); return;
+      }
       else if (tipo === 'resx') {
         const r = S.reservas.find(x => x.id === id);
         const era = r && r.borrador ? 'Cotización' : 'Reservación';
@@ -4381,6 +4582,29 @@
     else if (act === 'cot-liga-wa') {
       if (!cot.enlace || !cot.enlace.tel) return;
       window.open(waLink(cot.enlace.tel.lada, cot.enlace.tel.cel, cot.enlace.msg), '_blank', 'noopener');
+      return;
+    }
+    else if (act === 'pol-nueva') {
+      b.disabled = true;
+      Datos.crearPolitica()
+        .then(() => { toast('Condici\u00f3n agregada. Escr\u00edbele el t\u00edtulo y el texto, y pr\u00e9ndela.'); return cargarPortal(); })
+        .catch(e => alert(e.message))
+        .then(() => { b.disabled = false; });
+      return;
+    }
+    else if (act === 'exp-nueva') {
+      b.disabled = true;
+      Datos.crearExperiencia(b.dataset.tipo)
+        .then(() => { toast('Agregada. P\u00f3nle nombre y precio en Ajustes \u203a Precios.'); return Datos.leerTodo(); })
+        .then(nuevo => { if (nuevo) { S = nuevo; render(); } return cargarPortal(); })
+        .catch(e => alert(e.message))
+        .then(() => { b.disabled = false; });
+      return;
+    }
+    else if (act === 'bandeja-ir') {
+      abrirBandeja(false);
+      verVista(b.dataset.vista || 'hoy');
+      if (b.dataset.id) { abrirSheet('reserva', b.dataset.id); renderReserva(b.dataset.id); }
       return;
     }
     else if (act === 'resumen-copiar') {
@@ -4576,6 +4800,14 @@
     $(btn).addEventListener('click', () => { $(panel).hidden = !$(panel).hidden; if (!$(panel).hidden) $(foco).focus(); });
     $(cancel).addEventListener('click', () => { $(panel).hidden = true; });
   };
+  (function () {
+    const btn = $('#campana'), cerrar = $('#bandeja-cerrar'), fondo = $('#bandeja-fondo');
+    if (btn) btn.addEventListener('click', () => abrirBandeja($('#bandeja-caja').hidden));
+    if (cerrar) cerrar.addEventListener('click', () => abrirBandeja(false));
+    if (fondo) fondo.addEventListener('click', () => abrirBandeja(false));
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') abrirBandeja(false); });
+  })();
+
   $('#franja-pausa').addEventListener('click', () => {
     const f = $('#franja'), quieta = f.classList.toggle('quieta');
     $('#franja-pausa').textContent = quieta ? '\u25b6' : '\u23f8';
