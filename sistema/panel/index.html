@@ -1200,7 +1200,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 7 · 11 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 8 · 11 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -2404,7 +2404,9 @@
       hechas: hechas,
       pct: antes.length ? Math.round(100 * hechas / antes.length) : 100,
       criticas: criticas,
-      lista: criticas.length === 0 && hechas === antes.length
+      // Sin tareas no hay nada que presumir: una reservación a la que nadie
+      // le puso pendientes no está "lista para recibir", simplemente no se sabe.
+      lista: antes.length > 0 && criticas.length === 0 && hechas === antes.length
     };
   }
 
@@ -4361,7 +4363,15 @@
           copiar(u).then(ok => toast(ok ? 'Enlace listo y copiado.' : 'Enlace listo.'));
         })
         .catch(e => { cot.enlaceError = e.message; })
-        .then(() => { render(); });
+        .then(() => {
+          // Antes aquí se volvía a dibujar TODO el panel. En el celular eso
+          // brinca hasta arriba y parece que el panel se abrió de nuevo: el
+          // enlace estaba ahí, pero abajo y fuera de la pantalla.
+          renderCotResultado();
+          const caja = $('#cot-enlace-salida');
+          if (caja) caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          renderReservas();   // la cotización nueva ya aparece en Reservas
+        });
       return;
     }
     else if (act === 'cot-liga-copiar') {
