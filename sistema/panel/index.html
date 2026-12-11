@@ -502,6 +502,19 @@
   @keyframes correr { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) { .franja-cinta { animation: none; } }
 
+  /* ---------- resumen del día para el grupo ---------- */
+  .resumen-dia { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px;
+                 background: var(--panel); margin: 0 0 18px; }
+  .resumen-dia header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .resumen-dia h3 { margin: 0; font-family: var(--titulo); font-size: 17px; }
+  .resumen-dia .sello { font-size: 12px; color: var(--ink-2); }
+  .resumen-dia pre { margin: 10px 0 0; padding: 12px 14px; font: inherit; font-size: 13.5px;
+                     line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+                     background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+                     max-height: 260px; overflow: auto; }
+  .resumen-dia .pies { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .resumen-dia .nota { font-size: 12px; color: var(--ink-2); margin: 8px 0 0; line-height: 1.5; }
+
   /* ---------- anuncios: lo urgente, arriba y a la vista ---------- */
   .anuncios { display: grid; gap: 8px; margin: 0 0 22px; }
   .anuncio { display: flex; gap: 12px; align-items: center; padding: 12px 16px;
@@ -785,6 +798,7 @@
       <div><h2 id="hoy-titulo">Hoy</h2><div class="sub" id="hoy-sub"></div></div>
       <button class="btn primary" id="btn-nuevo" type="button">+ Registrar lead</button>
     </div>
+    <div class="resumen-dia" id="resumen-dia" hidden></div>
     <div class="anuncios" id="anuncios" hidden></div>
     <div class="panel" id="registro" hidden>
       <form id="form-lead" class="grid" autocomplete="off">
@@ -1156,7 +1170,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 5 · 11 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 6 · 11 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -2414,6 +2428,34 @@
     const uno = t.map(x => '<span>' + x + '</span>').join('');
     cinta.innerHTML = uno + uno;                          // dos vueltas iguales
     cinta.style.animationDuration = Math.max(24, t.length * 9) + 's';
+  }
+
+  // ---------- resumen del día que arma sola la base a las 7:30 ----------
+  let avisoHoy = null;
+  async function cargarResumenDia() {
+    try { avisoHoy = await Datos.avisoDelDia(); }
+    catch (e) { avisoHoy = null; }
+    renderResumenDia();
+  }
+  function renderResumenDia() {
+    const caja = $('#resumen-dia'); if (!caja) return;
+    if (!avisoHoy || !avisoHoy.texto) { caja.hidden = true; return; }
+    caja.hidden = false;
+    const hora = String(avisoHoy.generado_en || '').slice(11, 16);
+    caja.innerHTML =
+      '<header><h3>Resumen de hoy para el grupo</h3>' +
+      '<span class="sello">' + (avisoHoy.enviado
+        ? '\u2713 ya se mand\u00f3' + (avisoHoy.enviado_por ? ' \u00b7 ' + h(avisoHoy.enviado_por.split('@')[0]) : '')
+        : 'lo arm\u00f3 el sistema' + (hora ? ' a las ' + h(hora) : '')) + '</span></header>' +
+      '<pre>' + h(avisoHoy.texto) + '</pre>' +
+      '<div class="pies">' +
+      '<button class="btn primary" data-act="resumen-copiar">Copiar para el grupo</button>' +
+      (avisoHoy.enviado
+        ? ''
+        : '<button class="btn ghost" data-act="resumen-enviado">Ya lo mand\u00e9</button>') +
+      '<button class="btn ghost" data-act="resumen-refrescar">Volver a armarlo</button></div>' +
+      '<p class="nota">Esto lo arma sola la base de datos todos los d\u00edas a las 7:30 de la ma\u00f1ana, ' +
+      'abra alguien el panel o no. C\u00f3pialo y p\u00e9galo en el grupo de WhatsApp del equipo.</p>';
   }
 
   function renderAnuncios() {
@@ -4055,6 +4097,19 @@
       window.open(waLink(cot.enlace.tel.lada, cot.enlace.tel.cel, cot.enlace.msg), '_blank', 'noopener');
       return;
     }
+    else if (act === 'resumen-copiar') {
+      if (!avisoHoy) return;
+      copiar(avisoHoy.texto).then(ok => toast(ok ? 'Resumen copiado. P\u00e9galo en el grupo.' : 'No se pudo copiar; sel\u00e9ccionalo a mano.'));
+      return;
+    }
+    else if (act === 'resumen-enviado') {
+      if (!avisoHoy) return;
+      Datos.marcarAvisoEnviado(avisoHoy.fecha, Datos.correo())
+        .then(() => { avisoHoy.enviado = true; avisoHoy.enviado_por = Datos.correo(); renderResumenDia(); toast('Anotado.'); })
+        .catch(e => toast(e.message));
+      return;
+    }
+    else if (act === 'resumen-refrescar') { cargarResumenDia(); toast('Actualizando\u2026'); return; }
     else if (act === 'faq-tab') { verPestanaFaq(b.dataset.t); return; }
     else if (act === 'ayuda-abrir') {
       ayudaAbierta = ayudaAbierta === b.dataset.p ? null : b.dataset.p;
@@ -4442,6 +4497,7 @@
       cargarComprobantes();     // las bandejas se piden aparte: no las escribe el panel
       cargarPedidos();
       cargarPortal();
+      cargarResumenDia();       // el resumen del día lo arma sola la base a las 7:30
       let v = 'hoy';
       try { v = localStorage.getItem(CLAVE + '-vista') || 'hoy'; } catch (e) { /* nada */ }
       verVista(v);

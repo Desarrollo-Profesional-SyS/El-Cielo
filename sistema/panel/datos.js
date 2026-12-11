@@ -1108,6 +1108,34 @@ window.Datos = (function () {
     return data;
   }
 
+  /* =========================================================================
+     Resumen diario del equipo
+     -------------------------------------------------------------------------
+     Lo escribe sola la base todos los días a las 7:30 de la mañana. Aquí sólo
+     se lee. Si todavía no existe el de hoy (por ejemplo si abres el panel a
+     las 6 a.m.), se pide que lo arme en ese momento.
+     ========================================================================= */
+  async function avisoDelDia() {
+    const c = cliente();
+    const hoy = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+                  .toISOString().slice(0, 10);
+    let { data, error } = await c.from('avisos_equipo').select('*').eq('fecha', hoy).maybeSingle();
+    if (error && !sinPermiso(error)) throw new Error(mensajeClaro(error));
+    if (!data) {
+      const r = await c.rpc('generar_avisos_equipo');
+      if (r.error) { if (sinPermiso(r.error)) return null; throw new Error(mensajeClaro(r.error)); }
+      data = r.data;
+    }
+    return data || null;
+  }
+
+  async function marcarAvisoEnviado(fecha, quien) {
+    const { error } = await cliente().from('avisos_equipo')
+      .update({ enviado: true, enviado_en: new Date().toISOString(), enviado_por: quien || null })
+      .eq('fecha', fecha);
+    if (error) throw new Error(mensajeClaro(error));
+  }
+
   // Un enlace nuevo para el huésped. Se guarda en la base con vencimiento.
   const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   async function enlaceDePago(reservaId, dias) {
@@ -1222,6 +1250,8 @@ window.Datos = (function () {
     rechazarPago: rechazarPago,
     registrarPago: registrarPago,
     enlaceDePago: enlaceDePago,
+    avisoDelDia: avisoDelDia,
+    marcarAvisoEnviado: marcarAvisoEnviado,
     verComprobante: verComprobante,
     // Fotos y PDFs: se suben y se borran al momento, no por diferencias.
     subirArchivo: subirArchivo,
