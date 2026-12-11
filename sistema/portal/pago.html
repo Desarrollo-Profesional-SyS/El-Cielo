@@ -275,6 +275,27 @@
     body { padding-bottom: 56px; }
     h1 { font-size: 28px; }
   }
+
+  /* ---------- carrusel de fotos ---------- */
+  .carrusel { position: relative; margin: 0 -18px; }
+  .tira { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
+          scroll-behavior: smooth; padding: 0 18px 2px; -webkit-overflow-scrolling: touch;
+          scrollbar-width: none; }
+  .tira::-webkit-scrollbar { display: none; }
+  .tira figure { flex: 0 0 calc(100% - 36px); margin: 0; scroll-snap-align: center; }
+  .tira img { width: 100%; height: 215px; object-fit: cover; display: block;
+              border-radius: 14px; background: var(--verde-claro); }
+  .tira figcaption { margin-top: 8px; font-size: 13px; color: var(--tinta-2); min-height: 34px; }
+  .flecha { position: absolute; top: 88px; width: 36px; height: 36px; border-radius: 50%;
+            border: 1px solid var(--linea); background: rgba(255,255,255,.93);
+            color: var(--tinta); font-size: 20px; line-height: 1; cursor: pointer;
+            box-shadow: var(--sombra); display: flex; align-items: center;
+            justify-content: center; padding: 0 0 3px; }
+  .flecha.izq { left: 4px; } .flecha.der { right: 4px; }
+  .flecha:disabled { opacity: .32; cursor: default; }
+  .puntos { display: flex; justify-content: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .puntos i { width: 6px; height: 6px; border-radius: 50%; background: var(--linea); display: block; }
+  .puntos i.hoy { background: var(--verde); width: 18px; border-radius: 99px; }
 </style>
 </head>
 <body>
@@ -533,6 +554,25 @@
       '</div></div>';
     }
 
+    /* ---- así es El Cielo ---- */
+    if (E && (E.fotos || []).length) {
+      var base = String(E.fotos_base || '').replace(/\/*$/, '/');
+      html += '<div class="tarjeta"><div class="cuerpo">' +
+        '<h2>Así es El Cielo</h2>' +
+        '<p style="margin:-4px 0 14px;font-size:13.5px;color:var(--tinta-2)">' +
+          'Fotos de verdad del lugar al que vas a llegar. Desliza para verlas.</p>' +
+        '<div class="carrusel"><div class="tira" id="tira">' +
+        E.fotos.map(function (ft, i) {
+          return '<figure><img src="' + h(/^https?:/i.test(ft.archivo) ? ft.archivo : base + ft.archivo) +
+            '" alt="' + h(ft.pie || 'El Cielo') + '" loading="' + (i < 2 ? 'eager' : 'lazy') +
+            '" onerror="sinFoto(this)">' +
+            '<figcaption>' + h(ft.pie || '') + '</figcaption></figure>';
+        }).join('') + '</div>' +
+        '<button class="flecha izq" id="car-izq" aria-label="Foto anterior">\u2039</button>' +
+        '<button class="flecha der" id="car-der" aria-label="Foto siguiente">\u203a</button>' +
+        '</div><div class="puntos" id="car-puntos"></div></div></div>';
+    }
+
     /* ---- experiencias ---- */
     if (E && (E.experiencias || []).length && !D.cancelada) {
       var pedidas = {};
@@ -604,6 +644,46 @@
     document.querySelectorAll('.copiar').forEach(function (b) {
       b.addEventListener('click', function () { copiar(b); });
     });
+    moverCarrusel();
+  }
+
+  // Si una foto no carga (todavía no se sube, o la borraron de la carpeta)
+  // se quita esa sola. Si no queda ninguna, se quita toda la tarjeta: más
+  // vale no enseñar nada que un título con un hueco debajo.
+  window.sinFoto = function (img) {
+    var fig = img.parentNode, tira = fig.parentNode;
+    fig.remove();
+    if (!tira.children.length) {
+      var tarjeta = tira.closest('.tarjeta');
+      if (tarjeta) tarjeta.remove();
+    }
+  };
+
+  // El carrusel se mueve con el dedo solo (scroll-snap). Esto nada más
+  // enciende las flechas y los puntitos de abajo.
+  function moverCarrusel() {
+    var tira = $('#tira'), pts = $('#car-puntos');
+    if (!tira || !pts) return;
+    var n = tira.children.length;
+    if (!n) { tira.parentNode.parentNode.remove(); return; }
+    pts.innerHTML = new Array(n + 1).join('<i></i>');
+    var izq = $('#car-izq'), der = $('#car-der');
+    var paso = function () { return tira.children[0].getBoundingClientRect().width + 10; };
+    var cual = function () { return Math.round(tira.scrollLeft / paso()); };
+    function marcar() {
+      var i = Math.min(n - 1, Math.max(0, cual()));
+      for (var k = 0; k < pts.children.length; k++)
+        pts.children[k].className = k === i ? 'hoy' : '';
+      izq.disabled = tira.scrollLeft < 8;
+      der.disabled = tira.scrollLeft + tira.clientWidth >= tira.scrollWidth - 8;
+    }
+    izq.addEventListener('click', function () { tira.scrollLeft -= paso(); });
+    der.addEventListener('click', function () { tira.scrollLeft += paso(); });
+    var reloj = null;
+    tira.addEventListener('scroll', function () {
+      clearTimeout(reloj); reloj = setTimeout(marcar, 60);
+    });
+    marcar();
   }
 
   function aviso(clase, icono, texto) {

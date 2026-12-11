@@ -422,6 +422,20 @@ window.Datos = (function () {
                 resuelta_por: txt(x.resueltaPor), creada_por: txt(x.creadaPor) }),
         extra: { resuelta: !!x.resuelta } })) },
 
+    // El blog. El cuerpo se guarda tal cual se escribió; la liga es lo que
+    // va en la dirección y no se repite. 'vistas' NO se manda: lo lleva la
+    // página pública sola, y si el panel lo pisara se perdería la cuenta.
+    { tabla: 'blog_entradas', conflicto: 'clave',
+      filas: S => (S.blog || []).map(x => ({
+        clave: String(x.id),
+        fila: { clave: String(x.id), liga: String(x.liga || x.id),
+                titulo: String(x.titulo || 'Sin t\u00edtulo'),
+                resumen: txt(x.resumen), cuerpo: String(x.cuerpo || ''),
+                foto: txt(x.foto),
+                etiquetas: Array.isArray(x.etiquetas) ? x.etiquetas : [],
+                estado: dentro(x.estado, ['borrador', 'publicada'], 'borrador'),
+                autor: txt(x.autor) } })) },
+
     { tabla: 'ajustes', conflicto: 'clave', devuelve: 'clave', indexar: false,
       filas: S => {
         const c = S.catalogo || {};
@@ -432,6 +446,11 @@ window.Datos = (function () {
               valor: { sig: S.sig || 1, sigE: S.sigE || 1, sigM: S.sigM || 1, sigX: S.sigX || 100 } } },
           { clave: 'preguntas_frecuentes', fila: { clave: 'preguntas_frecuentes',
               valor: (S.faq || []) } },
+          { clave: 'fotos_carrusel', fila: { clave: 'fotos_carrusel',
+              valor: (S.fotos || []).filter(x => String(x.archivo || '').trim())
+                       .map(x => ({ archivo: String(x.archivo).trim(), pie: String(x.pie || '') })) } },
+          { clave: 'fotos_base', fila: { clave: 'fotos_base',
+              valor: String(S.fotosBase || 'https://elcielotamaulipas.org/fotos/') } },
           { clave: 'avisos_franja', fila: { clave: 'avisos_franja',
               valor: (S.avisos || []).filter(a => String(a.texto || '').trim())
                        .map(a => ({ texto: String(a.texto).trim(), hasta: a.hasta || null })) } }
@@ -592,7 +611,7 @@ window.Datos = (function () {
                      'gastos_evento', 'reservaciones', 'cotizaciones', 'pagos', 'bloqueos',
                      'agenda_actividades', 'publicaciones', 'plan_dia', 'ajustes', 'equipo',
                      'proveedores', 'checklist_catalogo', 'checklist_reserva', 'gastos_reserva',
-                     'incidencias', 'archivos'];
+                     'incidencias', 'archivos', 'blog_entradas'];
     // En paralelo: tarda lo que la consulta más lenta, no la suma de todas.
     const res = await Promise.all(nombres.map(n => todas(n)));
     nombres.forEach((n, i) => { t[n] = res[i]; });
@@ -864,7 +883,25 @@ window.Datos = (function () {
     const avisos = (ajuste('avisos_franja', []) || []).map(x =>
       typeof x === 'string' ? { texto: x, hasta: null } : { texto: String(x.texto || ''), hasta: x.hasta || null })
       .filter(x => x.texto);
-    const S = { avisos: avisos,
+    // Las entradas del blog, de la m\u00e1s nueva a la m\u00e1s vieja.
+    const blog = (t.blog_entradas || []).map(x => ({
+      id: idDe(x), liga: x.liga || '', titulo: x.titulo || '', resumen: x.resumen || '',
+      cuerpo: x.cuerpo || '', foto: x.foto || '',
+      etiquetas: Array.isArray(x.etiquetas) ? x.etiquetas : [],
+      estado: x.estado || 'borrador', publicadaEn: x.publicada_en || null,
+      autor: x.autor || '', vistas: Number(x.vistas || 0),
+      creada: String(x.creada || '').slice(0, 10)
+    })).sort((a, b) => String(b.publicadaEn || b.creada || '')
+                        .localeCompare(String(a.publicadaEn || a.creada || '')));
+
+    // Las fotos de El Cielo que ve el hu\u00e9sped en su portal.
+    const fotos = (ajuste('fotos_carrusel', []) || []).map(x =>
+      typeof x === 'string' ? { archivo: x, pie: '' }
+                            : { archivo: String(x.archivo || ''), pie: String(x.pie || '') })
+      .filter(x => x.archivo);
+
+    const S = { avisos: avisos, blog: blog, fotos: fotos,
+                fotosBase: ajuste('fotos_base', 'https://elcielotamaulipas.org/fotos/'),
                 equipo: equipo, proveedores: proveedores, checklistCatalogo: checklistCatalogo,
                 leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
                 bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,

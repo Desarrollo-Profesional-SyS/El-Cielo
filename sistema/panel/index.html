@@ -775,6 +775,69 @@
                   border-radius: 12px; margin-bottom: 12px; }
   .ayuda-nada { font-size: 13px; color: var(--ink-2); line-height: 1.6; padding: 4px 0 0; }
   .ayuda-nada a { display: inline-block; margin-top: 8px; }
+
+  /* ---------- asistente: pregúntale al sistema ---------- */
+  .asi-chat { min-height: 90px; max-height: 44vh; overflow: auto; padding: 2px 1px 4px;
+              display: flex; flex-direction: column; gap: 10px; }
+  .asi-q { align-self: flex-end; max-width: 86%; background: var(--accent-soft); color: var(--accent-ink);
+           font-size: 13.5px; font-weight: 600; padding: 9px 13px;
+           border-radius: 14px 14px 4px 14px; }
+  .asi-r { align-self: flex-start; max-width: 97%; background: var(--panel);
+           border: 1px solid var(--line); font-size: 13.5px; line-height: 1.55; color: var(--ink);
+           padding: 11px 14px; border-radius: 14px 14px 14px 4px; white-space: normal; }
+  .asi-r .cifra { display: block; margin: 1px 0 6px; font-family: var(--titulo); font-size: 23px;
+                  color: var(--accent-ink); line-height: 1.1; }
+  .asi-r ul { margin: 8px 0 0; padding-left: 18px; }
+  .asi-r li { margin-bottom: 4px; }
+  .asi-r .nota { display: block; margin-top: 9px; font-size: 12px; color: var(--ink-2); }
+  .asi-r .ir { margin-top: 10px; }
+  .asi-r .linea { display: block; margin-top: 6px; }
+  .asi-pensando { align-self: flex-start; font-size: 13px; color: var(--ink-2); padding: 4px 2px; }
+  .asi-ideas { display: flex; flex-wrap: wrap; gap: 6px; margin: 11px 0 0; }
+  .asi-ideas button { font: inherit; font-size: 12px; padding: 5px 11px; border-radius: 99px;
+                      border: 1px solid var(--line-2); background: var(--panel);
+                      color: var(--ink-2); cursor: pointer; text-align: left; }
+  .asi-ideas button:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
+  .asi-forma { display: flex; gap: 7px; margin-top: 12px; position: sticky; bottom: -22px;
+               background: var(--bg); padding: 8px 0 2px; }
+  .asi-forma input { flex: 1; min-width: 0; padding: 11px 13px; font: inherit; font-size: 14px;
+                     color: var(--ink); background: var(--panel); border: 1px solid var(--line-2);
+                     border-radius: 12px; }
+  .asi-forma button { flex: none; width: 44px; border: 0; border-radius: 12px; cursor: pointer;
+                      background: var(--bar); color: #fff; font-size: 16px; }
+  .asi-forma button:hover { filter: brightness(1.12); }
+  /* ---------- fotos del carrusel ---------- */
+  .foto-ed { display: grid; grid-template-columns: 62px 1fr 1fr auto auto auto;
+             gap: 8px; align-items: center; padding: 8px 0;
+             border-bottom: 1px solid var(--line); }
+  .foto-ed img { width: 62px; height: 46px; object-fit: cover; border-radius: 8px;
+                 background: var(--panel-2); display: block; }
+  .foto-ed input { width: 100%; }
+  .foto-ed button { flex: none; }
+  @media (max-width: 720px) {
+    .foto-ed { grid-template-columns: 52px 1fr auto; grid-auto-rows: auto; }
+    .foto-ed input:nth-of-type(2) { grid-column: 2 / -1; }
+  }
+
+  /* ---------- blog ---------- */
+  .blog-top { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .blog-editor .blog-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .blog-acc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+  .blog-arreglos { margin-top: 14px; padding: 12px 15px; border-radius: 12px;
+                   background: var(--accent-soft); font-size: 13px; color: var(--accent-ink); }
+  .blog-arreglos ul { margin: 7px 0 7px; padding-left: 18px; }
+  .blog-arreglos small { color: var(--ink-2); }
+  .blog-previa { margin-top: 18px; padding: 20px 22px; border: 1px solid var(--line);
+                 border-radius: 14px; background: var(--panel); }
+  .blog-previa h4 { margin: 0 0 12px; font-size: 11.5px; text-transform: uppercase;
+                    letter-spacing: .08em; color: var(--ink-2); }
+  .blog-previa h2 { font-family: var(--titulo); font-size: 26px; margin: 10px 0 6px; line-height: 1.2; }
+  .blog-previa h3 { font-family: var(--titulo); font-size: 18px; margin: 20px 0 6px; }
+  .blog-previa p { font-size: 15px; line-height: 1.68; margin: 0 0 13px; }
+  .blog-previa p.res { color: var(--ink-2); font-size: 15.5px; font-style: italic; }
+  .blog-previa ul { margin: 0 0 13px; padding-left: 20px; font-size: 15px; line-height: 1.68; }
+  .blog-previa img { width: 100%; border-radius: 12px; margin: 6px 0 14px; display: block; }
+
   /* ---------- historial ---------- */
   .hist { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 12px;
           padding: 11px 0; border-bottom: 1px solid var(--line); align-items: start; }
@@ -846,6 +909,7 @@
       <button role="tab" aria-selected="false" data-vista="cotizador" id="tab-cotizador">Cotizador</button>
       <button role="tab" aria-selected="false" data-vista="calendario" id="tab-calendario">Calendario</button>
       <button role="tab" aria-selected="false" data-vista="plan" id="tab-plan">Plan del día <span class="cnt ok" id="cnt-plan">0</span></button>
+      <button role="tab" aria-selected="false" data-vista="blog" id="tab-blog">Blog</button>
       <button role="tab" aria-selected="false" data-vista="ajustes" id="tab-ajustes">Ajustes</button>
     </nav>
     <div class="right">
@@ -1112,6 +1176,19 @@
     <div id="res-lista"></div>
   </section>
 
+  <!-- ================= BLOG ================= -->
+  <section class="vista" id="vista-blog" role="tabpanel" aria-labelledby="tab-blog" hidden>
+    <h2>Blog</h2>
+    <p class="sub">Lo que escribas aquí y publiques sale solo en tu página, sin volver a subir
+      nada a Hostinger. Si no quieres que se vea todavía, déjalo en borrador.</p>
+    <div class="blog-top">
+      <button class="btn primary" data-act="blog-nueva">+ Escribir una entrada</button>
+      <a class="btn ghost" id="blog-ver" href="#" target="_blank" rel="noopener">Ver el blog publicado</a>
+    </div>
+    <div id="blog-editor" hidden></div>
+    <div id="blog-lista"></div>
+  </section>
+
   <!-- ================= AJUSTES ================= -->
   <section class="vista" id="vista-ajustes" role="tabpanel" aria-labelledby="tab-ajustes" hidden>
     <h2>Ajustes</h2>
@@ -1212,6 +1289,17 @@
       </div>
       <p class="sub" style="margin-top:8px;font-size:12.5px">Lo que agregues aquí también aparece
         en <b>Ajustes › Precios</b>, que es donde le pones precio y cómo se cobra.</p>
+
+      <h3 style="font-family:var(--titulo);font-size:17px;margin:26px 0 4px">Fotos de El Cielo</h3>
+      <p class="sub" style="margin-top:0">Las que ve el huésped en su portal, en el carrusel
+        “Así es El Cielo”. Van en el orden de esta lista. El nombre es el del archivo que está
+        en la carpeta de fotos de tu página.</p>
+      <div id="fotos-carrusel"></div>
+      <div class="botones" style="margin-top:10px">
+        <button class="btn primary" type="button" data-act="foto-nueva">+ Agregar foto</button>
+      </div>
+      <label class="f" style="margin-top:14px;max-width:520px">Carpeta donde están las fotos
+        <input id="fotos-base" placeholder="https://elcielotamaulipas.org/fotos/"></label>
     </div>
 
     <div class="aj-panel" id="aj-historial" hidden>
@@ -1257,7 +1345,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 9 · 11 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 10 · 11 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -1278,20 +1366,22 @@
 </div>
 <div class="cargando" id="cargando"><div class="cargando-caja">Cargando la información…</div></div>
 
-<button type="button" id="faq-boton" class="faq-boton" title="Ayuda: cómo se usa el panel y respuestas para clientes" aria-label="Ayuda">?</button>
+<button type="button" id="faq-boton" class="faq-boton" title="Pregúntale al sistema" aria-label="Pregúntale al sistema">?</button>
 <div class="faq-fondo" id="faq-fondo" hidden></div>
 <div class="faq-caja" id="faq-caja" hidden role="dialog" aria-label="Ayuda">
   <header><h3 id="faq-titulo">Ayuda</h3><button type="button" class="x" id="faq-cerrar" aria-label="Cerrar">✕</button></header>
   <div class="faq-tabs">
-    <button type="button" data-act="faq-tab" data-t="panel" aria-pressed="true">Cómo se usa el panel</button>
+    <button type="button" data-act="faq-tab" data-t="panel" aria-pressed="true">Pregúntame</button>
     <button type="button" data-act="faq-tab" data-t="clientes" aria-pressed="false">Respuestas para clientes</button>
   </div>
 
   <div id="faq-panel">
-    <p class="faq-ayuda">Escribe tu duda con tus palabras y te muestro la respuesta.
-      Son respuestas escritas sobre este panel; si no sale la tuya, pregúntale a quien lo administra.</p>
-    <input id="ayuda-buscar" placeholder="Ej.: cómo mando el enlace de pago" aria-label="Buscar en la ayuda" autocomplete="off">
-    <div id="ayuda-lista"></div>
+    <div class="asi-chat" id="asi-chat"></div>
+    <div class="asi-ideas" id="asi-ideas"></div>
+    <form class="asi-forma" id="asi-forma" autocomplete="off">
+      <input id="asi-q" placeholder="Escribe aquí tu pregunta…" aria-label="Escribe tu pregunta">
+      <button type="submit" aria-label="Preguntar" title="Preguntar">➤</button>
+    </form>
   </div>
 
   <div id="faq-clientes" hidden>
@@ -2877,6 +2967,7 @@
   function renderPortalEd() {
     const pl = $('#pol-lista'), el = $('#exp-lista');
     const puede = Datos.puedo('catalogos');
+    renderFotosCarrusel(puede);
     if (pl) pl.innerHTML = politicas.map(function (p) {
       return '<div class="pol-ed"><div class="enc">' +
         '<span class="et">Condición</span>' +
@@ -3312,13 +3403,390 @@
   // se buscan por palabras. Si no encuentra nada, ofrece preguntarle a quien
   // administra el sistema por WhatsApp.
   const AYUDA = [{"p": "¿Cómo le mando a un cliente su enlace de pago?","k": "pago enlace link liga portal cobrar transferencia comprobante mandar enviar whatsapp","r": "Hay dos caminos:\n\n1) Si ya es reservación: entra a Reservas, toca la reservación y arriba, junto a \"Escribirle por WhatsApp\", está el botón Enlace de pago. Al tocarlo se copia solo; pégalo en WhatsApp.\n\n2) Si apenas le cotizaste: ve al Cotizador, arma la cotización y hasta abajo toca \"Generar el enlace para compartir\".\n\nEn ese enlace el cliente ve su saldo, a dónde transferir, las políticas y puede subirte su comprobante."},{"p": "¿Para qué sirve el Cotizador?","k": "cotizador cotizar precio presupuesto cotizacion para que sirve","r": "Para sacar el precio bien hecho sin cuentas a mano: toma el precio de la cabaña, las personas de más, las noches, la temporada, el transporte y las actividades.\n\nY de ahí salen tres cosas:\n• El mensaje listo para pegar en WhatsApp.\n• El enlace con la página del cliente (botón \"Generar el enlace para compartir\").\n• Si eliges un lead arriba, puedes guardarle la cotización en su ficha."},{"p": "Generé un enlace de cotización. ¿Ya aparté la cabaña?","k": "cotizacion borrador aparta bloquea ocupa cabana disponibilidad","r": "No. Una cotización NO aparta la cabaña: aparece en Reservas con la etiqueta \"cotización\" y puedes seguir cotizando esas mismas fechas a otra persona.\n\nLa cabaña se aparta cuando abres esa cotización y tocas \"Convertir en reservación\"."},{"p": "¿Qué quiere decir \"Con saldo\"?","k": "con saldo deben dinero debe cuanto falta numero casilla filtro reservas","r": "Son las reservaciones a las que todavía les falta dinero por cobrar: el total no está cubierto, hayan pagado algo o nada.\n\nEl número de arriba es cuántas son. Tócalo y abajo salen cuáles, con cuánto debe cada una.\n\nDebajo de las casillas siempre hay un renglón que explica la que tienes elegida."},{"p": "¿Cómo borro una reservación?","k": "borrar eliminar quitar reservacion reserva cancelar","r": "Abre la reservación en Reservas y baja hasta el final: ahí está \"Borrar esta reservación\". Te pregunta si estás seguro.\n\nOjo: borrarla la quita para siempre, con sus pagos y su checklist. Si el cliente sólo se echó para atrás, es mejor ponerle Estado = Cancelada: así queda el registro de lo que pasó.\n\nSi no te aparece el botón, es que tu usuario no tiene el permiso de borrar."},{"p": "¿Cómo subo las reseñas de Google?","k": "resenas reviews google metas calificaciones estrellas subir capturar","r": "Google todavía no nos las manda solas, se anotan a mano.\n\nVe a Metas. Arriba, debajo del trimestre, está la tarjeta \"Reseñas de Google\" con un campo por mes. Abre tu ficha de Google (busca \"Glamping El Cielo Adventures\" en Google Maps), cuenta cuántas reseñas nuevas te dejaron ese mes, escríbelo y toca \"Guardar las reseñas\".\n\nLa barra del trimestre se actualiza sola con lo que anotes."},{"p": "Cambié una meta y no se guardó","k": "metas no se guarda guardar editar cambiar meta valor","r": "Las metas se editan en Metas, en la tabla \"Todas las metas\" (ya viene abierta), con el botón Editar de cada renglón. Cambia lo que quieras y toca Guardar.\n\nAbajo a la izquierda del panel siempre dice cómo va el guardado: \"Guardando…\" y luego \"Todo guardado\". Si dice otra cosa, avísale a quien administra el sistema."},{"p": "¿Cómo agrego un lead?","k": "lead nuevo agregar registrar cliente prospecto contacto","r": "Desde dos lados, es el mismo formulario:\n• En Hoy, botón \"+ Registrar lead\".\n• En Leads, botón \"+ Agregar lead\".\n\nCon el celular basta. Todo lo demás (nombre, personas, noches, mes) se puede llenar después desde su ficha."},{"p": "¿Para qué es la franja verde de arriba?","k": "franja anuncios avisos barra arriba movimiento letrero recordatorio","r": "Es para que no se olvide lo importante. Va pasando sola en todas las pantallas.\n\nTrae dos cosas: los avisos que tú escribes (Ajustes › Franja de avisos › + Agregar aviso) y lo que el sistema detecta solo ese día: quién llega hoy, qué falta limpiar, el 4x4 sin confirmar y los saldos.\n\nSi le pones fecha a un aviso tuyo, se quita solo al día siguiente. El botón de la derecha la pausa."},{"p": "¿Dónde veo quién cambió algo?","k": "historial cambios quien modifico auditoria registro movimientos","r": "En dos lugares:\n• Ajustes › Historial: todo, con quién lo hizo, a qué hora y qué cambió exactamente.\n• Calendario: toca cualquier día y abajo sale \"Lo que se modificó este día\".\n\nEso lo escribe la base de datos sola, nadie lo puede editar ni borrar desde el panel."},{"p": "¿Dónde veo los pendientes del día?","k": "pendientes tareas plan del dia rutina checklist calendario que hacer","r": "En Plan del día está la lista completa: la rutina diaria, lo que toca ese día de la semana, las tareas de eventos, las publicaciones y el checklist de las estancias.\n\nEn el Calendario, cada día de la semana que viene trae una marca roja con cuántos pendientes quedan; al tocar el día los ves todos y puedes saltar al Plan del día."},{"p": "Llegó un comprobante, ¿dónde lo valido?","k": "comprobante pago validar rechazar bandeja deposito transferencia foto","r": "En Reservas, arriba, aparece la bandeja de comprobantes cuando hay alguno esperando. Ahí ves la foto que subió el cliente, el monto y de qué reservación es.\n\nAl validarlo, el saldo se actualiza solo. Si está mal, lo rechazas y tienes que escribir el motivo: el cliente lo ve en su página."},{"p": "¿Cómo cambio los precios?","k": "precios tarifas cambiar cabaña costo temporada transporte actividades anticipo","r": "En Ajustes › Precios. Ahí están las cabañas, las temporadas, el transporte, las actividades, el porcentaje de anticipo y la plantilla del mensaje de cotización.\n\nLo que cambies se aplica de inmediato al Cotizador. No hay que tocar nada más."},{"p": "¿Cómo subo fotos o un PDF de una cabaña?","k": "fotos pdf archivos subir imagenes cabaña tarifario documento","r": "En Ajustes › Fotos y PDFs. Eliges la cabaña, subes el archivo y te queda un enlace para pegar en WhatsApp.\n\nSe aceptan fotos (JPG, PNG, WEBP, HEIC) y PDF, hasta 25 MB cada uno. La primera foto de cada cabaña es la que ve el cliente en su página de pago.\n\nAhí sólo van cosas que puede ver cualquiera: nunca identificaciones ni comprobantes."},{"p": "¿Qué ve el cliente en su página?","k": "portal cliente huesped pagina pago que ve politicas tours","r": "Su folio, la cabaña, las fechas, cuánto va pagado y cuánto falta, a dónde transferir con botón de copiar, las políticas para aceptar, los tours que tengas encendidos y un botón para subirte su comprobante.\n\nNunca ve tus costos, tu ganancia ni tus notas internas. Y sólo ve SU reservación, ninguna otra."},{"p": "¿Cómo cambio las políticas o enciendo un tour?","k": "politicas tours experiencias portal encender apagar reglas","r": "En Ajustes › Portal del huésped. Arriba están las políticas (la de no devoluciones, la luz solar, el agua del manantial, las mascotas y la de pagar lo que se rompa) y abajo las experiencias.\n\nUna experiencia sólo aparece en la página del cliente si la enciendes ahí."},{"p": "¿Qué hago si alguien del equipo no debe ver el dinero?","k": "permisos equipo usuarios accesos dinero borrar quien puede","r": "En Ajustes › Equipo (sólo lo ve el dueño). Cada persona tiene sus palomitas: leads, reservas, dinero, eventos, metas, embudos, catálogos y borrar.\n\nQuitarle una palomita le esconde esa parte del panel, y además la base de datos se lo impide aunque intente entrar por otro lado."},{"p": "Trabajé desde el celular, ¿se guardó?","k": "celular telefono movil guardar no se guarda internet","r": "Sí. El panel guarda solo unos segundos después de cada cambio y lo avisa abajo a la izquierda: \"Guardando…\" y luego \"Todo guardado\".\n\nSi te cambias de aplicación, igual guarda antes de irse. Lo único importante: espera a ver \"Todo guardado\" antes de cerrar, sobre todo si tienes mala señal."},{"p": "¿Cómo cambio mi contraseña?","k": "contrasena password clave cambiar entrar acceso","r": "Hasta abajo del panel, junto a tu correo, está \"Cambiar mi contraseña\".\n\nSi se te olvidó y no puedes entrar, pídele a quien administra el sistema que te la reponga."},{"p": "¿Cómo anoto a un proveedor y lo que hace?","k": "proveedor proveedores camioneta 4x4 guia limpieza que hace anotar","r": "En Ajustes › Proveedores. En el primer renglón escribes su nombre y debajo, en letra chica, \"qué hace\" (por ejemplo: lleva gente en 4x4 a San José). Los dos se editan ahí mismo.\n\nEn esa misma tabla ves cuántos trabajos lleva, cuánto le has pagado y cuánto se le debe."}];
-  let ayudaAbierta = null, ayudaBusca = '';
-  const sinAcentos = t => String(t || '').toLowerCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  /* =========================================================================
+     Pregúntale al sistema
+     -------------------------------------------------------------------------
+     Escribes tu pregunta como se te ocurra y el panel contesta. No manda nada
+     a internet ni cuesta por pregunta: lee los datos que ya tiene cargados y
+     entiende lo que escribes buscando palabras clave. Contesta tres clases de
+     cosas, en este orden:
 
-  function buscarAyuda(q) {
-    const palabras = sinAcentos(q).split(/\s+/).filter(w => w.length > 2);
-    if (!palabras.length) return AYUDA.slice();
+       1. Tus números de hoy (quién debe, cuánto se vendió, quién llega…).
+       2. Cómo se usa el panel (lo escrito en AYUDA).
+       3. Lo que le contestas a un cliente (Ajustes › Respuestas rápidas).
+     ========================================================================= */
+  let ayudaAbierta = null, ayudaBusca = '';
+  const CONV = [];                       // lo que se ha preguntado en esta sesión
+  const IDEAS = [
+    '¿Quién me debe dinero?',
+    '¿Cuánto llevo vendido este mes?',
+    '¿Quién llega esta semana?',
+    '¿Qué cabañas están libres?',
+    '¿Qué me falta hacer hoy?',
+    '¿Cómo mando el enlace de pago?'
+  ];
+
+  const vivas = () => (S.reservas || []).filter(r => !r.borrador && r.estado !== 'cancelada');
+  const nomR = r => r.nombre || 'Sin nombre';
+  const mesAtras = (ym, n) => {
+    const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 - n;
+    const d = new Date(y, m, 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  };
+  function todosLosPagos() {
+    const out = [];
+    (S.reservas || []).forEach(r => (r.pagos || []).forEach(p => {
+      if (p.fecha) out.push({ monto: Number(p.monto || 0), fecha: p.fecha, quien: nomR(r) });
+    }));
+    (S.eventos || []).forEach(e => (e.inscritos || []).forEach(i => (i.pagos || []).forEach(p => {
+      if (p.fecha) out.push({ monto: Number(p.monto || 0), fecha: p.fecha, quien: i.nombre || 'Inscrito' });
+    })));
+    return out;
+  }
+  const sumaMes = (pagos, ym) =>
+    pagos.filter(p => String(p.fecha).slice(0, 7) === ym).reduce((a, p) => a + p.monto, 0);
+
+  // ---------- las respuestas que salen de tus datos ----------
+  const SABERES = [
+    { n: 'deben',
+      k: 'debe deben deuda deudas saldo saldos cobrar cobro adeudo adeudos pendiente pago pagos liquidar liquidado falta plata dinero deuden',
+      f: function () {
+        const l = vivas().map(r => ({ r: r, s: Math.max(0, (r.total || 0) - (r.pagado || 0)) }))
+          .filter(x => x.s > 0.5)
+          .sort((a, b) => cmp(a.r.llegada || '9999-99-99', b.r.llegada || '9999-99-99'));
+        if (!l.length) return { html: '<b>Nadie te debe nada ahorita.</b> Todas las reservaciones están liquidadas.' };
+        const total = l.reduce((a, x) => a + x.s, 0);
+        return { html: 'Te deben <span class="cifra">' + fmtMonto(Math.round(total)) + '</span>' +
+          'Son ' + l.length + (l.length === 1 ? ' reservación' : ' reservaciones') + ':' +
+          '<ul>' + l.slice(0, 10).map(x => '<li><b>' + h(nomR(x.r)) + '</b> debe ' +
+            fmtMonto(Math.round(x.s)) + ' · ' +
+            (x.r.llegada ? 'llega ' + fmtFecha(x.r.llegada) : 'sin fecha') + '</li>').join('') + '</ul>' +
+          (l.length > 10 ? '<span class="nota">Y ' + (l.length - 10) + ' más.</span>' : ''),
+          ir: ['reservas', 'Verlas todas en Reservas'] };
+      } },
+
+    { n: 'vendido',
+      k: 'vendi vendido vendimos venta ventas ingreso ingresos cobrado entro entrado factura facturado gane ganado ingresa recaudado mes ano este',
+      f: function () {
+        const p = todosLosPagos(), ym = HOY.slice(0, 7);
+        const est = sumaMes(p, ym), ant = sumaMes(p, mesAtras(ym, 1));
+        const ano = p.filter(x => String(x.fecha).slice(0, 4) === HOY.slice(0, 4))
+          .reduce((a, x) => a + x.monto, 0);
+        const dif = ant ? Math.round(100 * (est - ant) / ant) : null;
+        return { html: 'Este mes han entrado <span class="cifra">' + fmtMonto(Math.round(est)) + '</span>' +
+          '<span class="linea">El mes pasado llevabas ' + fmtMonto(Math.round(ant)) +
+          (dif === null ? '' : ' · ' + (dif >= 0 ? '▲ ' + dif + ' % más' : '▼ ' + Math.abs(dif) + ' % menos')) + '</span>' +
+          '<span class="linea">En todo ' + HOY.slice(0, 4) + ': <b>' + fmtMonto(Math.round(ano)) + '</b></span>' +
+          '<span class="nota">Esto es dinero que ya entró y quedó anotado. Lo que falta por cobrar ' +
+          'pregúntamelo con “¿quién me debe?”.</span>',
+          ir: ['tablero', 'Ver el tablero'] };
+      } },
+
+    { n: 'hoy',
+      k: 'hoy pendiente pendientes falta urgente urgentes ahorita atender importante dia atorado pasa ocupa',
+      f: function () {
+        const g = bandeja();
+        const total = g.esperan.length + g.hoy.length + g.atora.length + g.abierto.length;
+        if (!total) return { html: '<b>No tienes nada atorado.</b> Ni gente esperando respuesta, ' +
+          'ni llegadas sin preparar, ni comprobantes por revisar.' };
+        const trozo = (lista, titulo) => lista.length
+          ? '<span class="linea"><b>' + titulo + '</b></span><ul>' +
+            lista.slice(0, 5).map(x => '<li>' + h(x.t) + ' <span style="color:var(--ink-2)">· ' + h(x.s) + '</span></li>').join('') +
+            (lista.length > 5 ? '<li>y ' + (lista.length - 5) + ' más</li>' : '') + '</ul>'
+          : '';
+        return { html: 'Tienes <span class="cifra">' + total + (total === 1 ? ' cosa' : ' cosas') + ' por atender</span>' +
+          trozo(g.esperan, 'Te están esperando') + trozo(g.hoy, 'Es de hoy') +
+          trozo(g.atora, 'Se va a atorar') + trozo(g.abierto, 'Sin cerrar'),
+          ir: ['hoy', 'Ir a Hoy'] };
+      } },
+
+    { n: 'llegan',
+      k: 'llega llegan llegada llegadas viene vienen entra entran huesped huespedes semana manana recibo recibimos quien',
+      f: function () {
+        const l = vivas().filter(r => r.llegada && r.llegada >= HOY)
+          .sort((a, b) => cmp(a.llegada, b.llegada));
+        if (!l.length) return { html: '<b>No hay llegadas registradas de hoy en adelante.</b>',
+          ir: ['reservas', 'Ver Reservas'] };
+        const sem = l.filter(r => dias(r.llegada, HOY) <= 7);
+        const fila = r => {
+          const d = dias(r.llegada, HOY);
+          const q = pendientesDe(r);
+          return '<li><b>' + h(nomR(r)) + '</b> · ' + h(nombreCabana(r.cabana)) +
+            ' · ' + (d === 0 ? '<b>HOY</b>' : d === 1 ? 'mañana' : fmtFecha(r.llegada)) +
+            (r.personas ? ' · ' + r.personas + ' personas' : '') +
+            (q.prep.criticas.length ? ' <span style="color:var(--rojo)">· falta ' +
+              h(primeraPalabras(q.prep.criticas[0], 4)) + '</span>' : '') +
+            (q.saldo > 0 ? ' <span style="color:var(--ink-2)">· debe ' + fmtMonto(Math.round(q.saldo)) + '</span>' : '') +
+            '</li>';
+        };
+        return { html: (sem.length
+            ? 'Esta semana llegan <span class="cifra">' + sem.length +
+              (sem.length === 1 ? ' huésped' : ' huéspedes') + '</span>'
+            : 'Esta semana no llega nadie. Las siguientes llegadas:') +
+          '<ul>' + (sem.length ? sem : l.slice(0, 6)).map(fila).join('') + '</ul>',
+          ir: ['reservas', 'Ver Reservas'] };
+      } },
+
+    { n: 'libres',
+      k: 'libre libres disponible disponibles disponibilidad desocupada desocupadas vacia vacias ocupada ocupadas lugar lugares cabana cabanas hay queda quedan',
+      f: function () {
+        const cabs = (S.catalogo.cabanas || []);
+        if (!cabs.length) return { html: 'Todavía no hay cabañas dadas de alta en Ajustes › Precios.' };
+        const manana = iso(addDays(hoy(), 1));
+        const v = hoy(); v.setDate(v.getDate() + ((5 - v.getDay() + 7) % 7));
+        const vie = iso(v), dom = iso(addDays(v, 2));
+        const hoyLibres = cabs.filter(c => cabanaLibre(c.id, HOY, manana));
+        const finLibres = cabs.filter(c => cabanaLibre(c.id, vie, dom));
+        return { html: 'Hoy están libres <span class="cifra">' + hoyLibres.length + ' de ' + cabs.length + '</span>' +
+          (hoyLibres.length ? '<ul>' + hoyLibres.map(c => '<li>' + h(c.nombre) + ' · ' +
+            fmtMonto(c.precioNoche) + ' la noche</li>').join('') + '</ul>'
+            : '<span class="linea">Todas ocupadas.</span>') +
+          '<span class="linea"><b>El fin de semana del ' + fmtFecha(vie) + ':</b> ' +
+            (finLibres.length ? finLibres.map(c => h(c.nombre)).join(', ') : 'ninguna libre') + '</span>' +
+          '<span class="nota">Las cotizaciones no apartan: solo cuentan las reservaciones de verdad ' +
+          'y lo que hayas bloqueado.</span>',
+          ir: ['calendario', 'Ver el calendario'] };
+      } },
+
+    { n: 'leads',
+      k: 'lead leads prospecto prospectos interesado interesados contacto contactos embudo seguimiento nuevos cuantos',
+      f: function () {
+        const L = S.leads || [], ym = HOY.slice(0, 7);
+        const mes = L.filter(l => String(l.creado).slice(0, 7) === ym).length;
+        const ant = L.filter(l => String(l.creado).slice(0, 7) === mesAtras(ym, 1)).length;
+        const act = L.filter(l => l.estado === 'activo').length;
+        const venc = L.filter(l => l.estado === 'activo' && l.proxima && l.proxima < HOY).length;
+        const gano = L.filter(l => l.estado === 'reservo').length;
+        return { html: 'Este mes entraron <span class="cifra">' + mes + (mes === 1 ? ' lead' : ' leads') + '</span>' +
+          '<span class="linea">El mes pasado fueron ' + ant + '.</span>' +
+          '<ul><li><b>' + act + '</b> siguen activos' +
+            (venc ? ' · <span style="color:var(--rojo)"><b>' + venc + '</b> con el seguimiento vencido</span>' : '') + '</li>' +
+          '<li><b>' + gano + '</b> terminaron en reservación, de ' + L.length + ' en total</li></ul>' +
+          (venc ? '<span class="nota">Los vencidos son los que les tocaba mensaje y no se ha mandado.</span>' : ''),
+          ir: ['leads', 'Ver los leads'] };
+      } },
+
+    { n: 'metas',
+      k: 'meta metas objetivo objetivos trimestre avance voy cumpliendo cumplo ritmo',
+      f: function () {
+        const m = (S.metas || []).filter(x => x.periodo === 'trimestre' && trimestreDe(x.desde) === T_ACTUAL);
+        const lista = m.length ? m : (S.metas || []).filter(x => String(x.desde).slice(0, 7) === HOY.slice(0, 7));
+        if (!lista.length) return { html: 'No hay metas puestas para este periodo.',
+          ir: ['metas', 'Ir a Metas'] };
+        return { html: '<b>Así vas este trimestre:</b><ul>' + lista.map(x => {
+            const av = avanceMeta(x), pct = x.meta ? Math.round(100 * av / x.meta) : 0;
+            const e = estadoMeta(x);
+            return '<li>' + h(x.objetivo) + ': <b>' + fmtValor(x.indicador, av) + '</b> de ' +
+              fmtValor(x.indicador, x.meta) + ' · ' + pct + ' % · ' + h(e.texto) + '</li>';
+          }).join('') + '</ul>',
+          ir: ['metas', 'Ver Metas'] };
+      } },
+
+    { n: 'proveedores',
+      k: 'proveedor proveedores debo pagarle pagarles camioneta camionetas guia guias limpieza chofer',
+      f: function () {
+        const deuda = {}, hecho = {};
+        (S.reservas || []).forEach(r => (r.gastos || []).forEach(g => {
+          if (!g.proveedorId) return;
+          if (g.pagado) hecho[g.proveedorId] = (hecho[g.proveedorId] || 0) + (g.monto || 0);
+          else deuda[g.proveedorId] = (deuda[g.proveedorId] || 0) + (g.monto || 0);
+        }));
+        const ids = Object.keys(deuda).filter(k => deuda[k] > 0);
+        const total = ids.reduce((a, k) => a + deuda[k], 0);
+        const nom = id => { const p = (S.proveedores || []).find(x => String(x.id) === String(id)); return p ? p.nombre : 'Proveedor'; };
+        if (!ids.length) return { html: '<b>No le debes nada a ningún proveedor.</b> Todo lo anotado está pagado.',
+          ir: ['ajustes', 'Ver Proveedores'] };
+        return { html: 'Les debes <span class="cifra">' + fmtMonto(Math.round(total)) + '</span><ul>' +
+          ids.sort((a, b) => deuda[b] - deuda[a]).map(k =>
+            '<li><b>' + h(nom(k)) + '</b> · ' + fmtMonto(Math.round(deuda[k])) + '</li>').join('') + '</ul>',
+          ir: ['ajustes', 'Ir a Proveedores'] };
+      } },
+
+    { n: 'precios',
+      k: 'precio precios cuesta cuestan tarifa tarifas cobro cobramos noche cuanto vale',
+      f: function () {
+        const cabs = (S.catalogo.cabanas || []);
+        if (!cabs.length) return { html: 'Todavía no hay cabañas con precio en Ajustes › Precios.' };
+        return { html: '<b>Lo que cobras por noche:</b><ul>' + cabs.map(c =>
+            '<li>' + h(c.nombre) + ': <b>' + fmtMonto(c.precioNoche) + '</b> hasta ' + c.incluidas +
+            (c.incluidas === 1 ? ' persona' : ' personas') +
+            (c.extraPersona ? ' · ' + fmtMonto(c.extraPersona) + ' por persona extra' : '') + '</li>').join('') + '</ul>' +
+          '<span class="nota">Se cambian en Ajustes › Precios y el Cotizador los toma de inmediato.</span>',
+          ir: ['cotizador', 'Abrir el Cotizador'] };
+      } },
+
+    { n: 'masvendida',
+      k: 'vendida vendidas popular populares mejor peor top ranking cual favorita rinde deja',
+      f: function () {
+        const por = {};
+        vivas().forEach(r => {
+          const k = String(r.cabana || 'sin');
+          por[k] = por[k] || { n: 0, dinero: 0 };
+          por[k].n++; por[k].dinero += (r.total || 0);
+        });
+        const ks = Object.keys(por).sort((a, b) => por[b].dinero - por[a].dinero);
+        if (!ks.length) return { html: 'Todavía no hay reservaciones para comparar.' };
+        return { html: '<b>Tus cabañas, de la que más deja a la que menos:</b><ul>' + ks.map(k =>
+            '<li>' + h(k === 'sin' ? 'Sin cabaña asignada' : nombreCabana(k)) + ': <b>' +
+            fmtMonto(Math.round(por[k].dinero)) + '</b> en ' + por[k].n +
+            (por[k].n === 1 ? ' reservación' : ' reservaciones') + '</li>').join('') + '</ul>' +
+          '<span class="nota">Es el total de las reservaciones, no la ganancia: no le resta gastos.</span>',
+          ir: ['reservas', 'Ver Reservas'] };
+      } },
+
+    { n: 'reservas',
+      k: 'reservacion reservaciones reserva reservas estancia estancias historia llevamos',
+      f: function () {
+        const t = (S.reservas || []).filter(r => !r.borrador);
+        const can = t.filter(r => r.estado === 'cancelada').length;
+        const bor = (S.reservas || []).filter(r => r.borrador).length;
+        const fut = vivas().filter(r => r.llegada && r.llegada >= HOY).length;
+        const dinero = vivas().reduce((a, r) => a + (r.total || 0), 0);
+        return { html: 'Tienes <span class="cifra">' + t.length + ' reservaciones</span>' +
+          '<ul><li><b>' + fut + '</b> todavía por venir</li>' +
+          '<li><b>' + can + '</b> canceladas</li>' +
+          (bor ? '<li><b>' + bor + '</b> son cotizaciones sin convertir</li>' : '') +
+          '<li>Valen <b>' + fmtMonto(Math.round(dinero)) + '</b> en total</li></ul>',
+          ir: ['reservas', 'Ver Reservas'] };
+      } },
+
+    { n: 'tours',
+      k: 'tour tours experiencia experiencias actividad actividades caballo caballos cabalgata pidio pidieron solicito solicitud solicitudes quieren',
+      f: function () {
+        if (!pedidos.length) return { html: '<b>Nadie ha pedido una experiencia sin contestar.</b> ' +
+          'Cuando alguien le dé a “Me interesa” en su portal, te sale aquí y en la campanita.',
+          ir: ['reservas', 'Ver Reservas'] };
+        return { html: 'Hay <span class="cifra">' + pedidos.length +
+          (pedidos.length === 1 ? ' persona esperando' : ' personas esperando') + '</span><ul>' +
+          pedidos.map(x => '<li><b>' + h(x.cliente || 'Un huésped') + '</b> pidió ' +
+            h(x.servicio || 'una experiencia') +
+            (x.personas ? ' para ' + x.personas : '') +
+            (x.llegada ? ' · llega ' + fmtFecha(x.llegada) : '') +
+            (x.horas != null ? ' · lleva ' + (x.horas < 1 ? 'menos de una hora' : x.horas + ' h') + ' esperando' : '') +
+            '</li>').join('') + '</ul>' +
+          '<span class="nota">Se contestan en Reservas, en la bandeja de arriba.</span>',
+          ir: ['reservas', 'Ir a contestarles'] };
+      } },
+
+    { n: 'condiciones',
+      k: 'condicion condiciones acepto aceptaron aceptado politica politicas firmo firmaron reglamento',
+      f: function () {
+        return { html: 'Quién aceptó las condiciones lo ves reservación por reservación: ábrela en ' +
+          'Reservas y en su portal aparece “Condiciones aceptadas” con el nombre y la fecha.' +
+          '<span class="nota">Las condiciones se escriben en Ajustes › Portal del huésped. El huésped ' +
+          'solo puede aceptarlas desde su enlace de pago, y queda sellado con fecha y hora.</span>',
+          ir: ['ajustes', 'Ver las condiciones'] };
+      } },
+
+    { n: 'resenas',
+      k: 'resena resenas review reviews google estrella estrellas calificacion opiniones',
+      f: function () {
+        const m = (S.metas || []).filter(x => x.indicador === 'resenas');
+        const total = m.reduce((a, x) => a + (x.avance || 0), 0);
+        if (!m.length) return { html: 'Todavía no hay una meta de reseñas puesta. Se agrega en Metas.',
+          ir: ['metas', 'Ir a Metas'] };
+        return { html: 'Llevas anotadas <span class="cifra">' + total +
+          (total === 1 ? ' reseña' : ' reseñas') + '</span>' +
+          '<span class="linea">La meta del periodo es ' + m.reduce((a, x) => a + (x.meta || 0), 0) + '.</span>' +
+          '<span class="nota">Google no nos las manda solas: se cuentan a mano en Metas, en la ' +
+          'tarjeta “Reseñas de Google”.</span>',
+          ir: ['metas', 'Anotar reseñas'] };
+      } },
+
+    { n: 'duenos',
+      k: 'dueno duenos propietario propietarios tercero terceros ajena ajenas contesto contestaron presto',
+      f: function () {
+        if (!disponibilidades.length) return { html: 'No has pedido disponibilidad a ningún propietario. ' +
+          'Se pide desde la reservación, en el botón “Preguntarle al propietario”.',
+          ir: ['reservas', 'Ver Reservas'] };
+        const esp = disponibilidades.filter(d => d.estado === 'enviada');
+        return { html: (esp.length
+            ? '<span class="cifra">' + esp.length + (esp.length === 1 ? ' propietario' : ' propietarios') + ' sin contestar</span>'
+            : '<b>Todos los propietarios ya contestaron.</b>') +
+          '<ul>' + disponibilidades.slice(0, 8).map(d => '<li><b>' + h(d.propietario || 'El dueño') + '</b> · ' +
+            h(d.cabana) + ' · ' + h((EST_DISP[d.estado] || ['', d.estado])[1]) + '</li>').join('') + '</ul>',
+          ir: ['reservas', 'Ver Reservas'] };
+      } },
+
+    { n: 'cotizaciones',
+      k: 'cotizacion cotizaciones cotice cotizado borrador borradores presupuesto presupuestos enlace mande',
+      f: function () {
+        const b = (S.reservas || []).filter(r => r.borrador);
+        if (!b.length) return { html: 'No tienes cotizaciones pendientes de convertir.',
+          ir: ['cotizador', 'Abrir el Cotizador'] };
+        return { html: 'Tienes <span class="cifra">' + b.length +
+          (b.length === 1 ? ' cotización' : ' cotizaciones') + ' sin cerrar</span><ul>' +
+          b.sort((a, c) => cmp(a.llegada || '', c.llegada || '')).slice(0, 8).map(r =>
+            '<li><b>' + h(nomR(r)) + '</b> · ' + fmtMonto(Math.round(r.total || 0)) +
+            (r.llegada ? ' · ' + fmtFecha(r.llegada) : '') + '</li>').join('') + '</ul>' +
+          '<span class="nota">Una cotización NO aparta la cabaña. Se aparta cuando la abres en ' +
+          'Reservas y le das a “Convertir en reservación”.</span>',
+          ir: ['reservas', 'Ver Reservas'] };
+      } },
+
+    { n: 'blog',
+      k: 'blog entrada entradas articulo articulos publicar publicacion publique publicadas escribir nota pagina web visita visitas lectores leen leyeron',
+      f: function () {
+        const b = S.blog || [];
+        const pubs = b.filter(x => x.estado === 'publicada');
+        const pub = pubs.length;
+        const vistas = pubs.reduce((a, x) => a + (x.vistas || 0), 0);
+        const top = pubs.slice().sort((x, y) => (y.vistas || 0) - (x.vistas || 0))[0];
+        return { html: 'Tienes <span class="cifra">' + pub + (pub === 1 ? ' entrada publicada' : ' entradas publicadas') + '</span>' +
+          (b.length - pub ? '<span class="linea">Y ' + (b.length - pub) + ' en borrador, que todavía no ve nadie.</span>' : '') +
+          (pub ? '<span class="linea">Las han abierto <b>' + vistas +
+            (vistas === 1 ? ' vez' : ' veces') + '</b>' +
+            (top && top.vistas ? '. La más leída es “' + h(top.titulo) + '” con ' + top.vistas + '.' : '.') +
+            '</span>' : '') +
+          '<span class="nota">Se escriben en la pestaña Blog. Lo que publiques sale solo en ' +
+          h(BLOG_BASE()) + ', sin volver a subir nada.</span>',
+          ir: ['blog', 'Ir al Blog'] };
+      } }
+  ];
+
+  const sinAcentos = t => String(t || '').toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+  // Una palabra larga pesa más que una corta: en "tengo cotizaciones
+  // pendientes" lo que manda es "cotizaciones", no "pendientes".
+  const peso = w => 3 + Math.max(0, Math.min(4, Math.floor((w.length - 4) / 2)));
+  const enPalabras = q => sinAcentos(q).replace(/[^a-z0-9 ]/g, ' ')
+    .split(/\s+/).filter(w => w.length > 2);
+
+  // ¿Está preguntando CÓMO SE HACE algo, o está pidiendo un dato suyo?
+  // "¿cómo borro una reservación?" y "¿cuántas reservaciones tengo?" llevan
+  // las mismas palabras y no se contestan igual.
+  const esComoSeHace = q => {
+    const s = sinAcentos(q);
+    // "¿cómo voy con las metas?" no es "cómo se hace": es un dato suyo.
+    if (/(^|\s)(como|que tal)\s+(voy|va|vas|van|vamos|estoy|estamos|quedo|quedamos)(\s|$)/.test(s)) return false;
+    return /(^|\s)(como|donde|para que|que hago|se hace|se puede|puedo|puede|pueden|sirve|sirven)(\s|$)/.test(s);
+  };
+
+  function elegirSaber(q, exigente) {
+    const pal = enPalabras(q);
+    if (!pal.length) return null;
+    let mejor = null;
+    SABERES.forEach(s => {
+      const claves = s.k.split(' ');
+      let p = 0;
+      pal.forEach(w => {
+        let suma = 0;
+        claves.forEach(c => {
+          if (c === w) suma = Math.max(suma, peso(w));
+          else if (c.length > 4 && (c.indexOf(w) === 0 || w.indexOf(c) === 0))
+            suma = Math.max(suma, Math.round(peso(w) * 0.6));
+        });
+        p += suma;
+      });
+      if (p && (!mejor || p > mejor.p)) mejor = { s: s, p: p };
+    });
+    return mejor && mejor.p >= (exigente ? 6 : 4) ? mejor.s : null;
+  }
+
+  function puntosAyuda(q) {
+    const palabras = enPalabras(q);
+    if (!palabras.length) return [];
     return AYUDA.map(a => {
       const texto = sinAcentos(a.p + ' ' + a.k + ' ' + a.r);
       let puntos = 0;
@@ -3328,43 +3796,467 @@
         else if (texto.indexOf(w) >= 0) puntos += 1;
       });
       return { a: a, puntos: puntos };
-    }).filter(x => x.puntos > 0).sort((x, y) => y.puntos - x.puntos).map(x => x.a);
+    }).filter(x => x.puntos > 1).sort((x, y) => y.puntos - x.puntos);
+  }
+  const buscarAyuda = q => puntosAyuda(q).map(x => x.a);
+
+  function buscarRespuestaCliente(q) {
+    const pal = enPalabras(q).filter(w => w.length > 3);
+    if (!pal.length) return null;
+    let mejor = null;
+    (S.faq || []).forEach(x => {
+      const texto = sinAcentos(x.p + ' ' + x.r);
+      let p = 0;
+      pal.forEach(w => { if (texto.indexOf(w) >= 0) p++; });
+      if (p >= 2 && (!mejor || p > mejor.p)) mejor = { x: x, p: p };
+    });
+    return mejor ? mejor.x : null;
   }
 
-  function renderAyuda() {
-    const caja = $('#ayuda-lista'); if (!caja) return;
-    const res = buscarAyuda(ayudaBusca);
-    if (!res.length) {
-      caja.innerHTML = '<div class="ayuda-nada">No encontr\u00e9 nada con esas palabras.<br>' +
-        'Prueba con una sola palabra: <b>pago</b>, <b>enlace</b>, <b>rese\u00f1as</b>, <b>borrar</b>, ' +
-        '<b>lead</b>, <b>precios</b>, <b>permisos</b>, <b>fotos</b>, <b>comprobante</b>, <b>pendientes</b>.<br><br>' +
-        'Si aun as\u00ed no sale, preg\u00fantale a quien administra el sistema: esta ayuda s\u00f3lo sabe ' +
-        'lo que est\u00e1 escrito aqu\u00ed, no es una persona.</div>';
-      return;
+  function contestarPregunta(q) {
+    const comoSeHace = esComoSeHace(q);
+    const ayuda = puntosAyuda(q);
+
+    // Si pregunta cómo se hace algo y hay instrucciones claras, van primero.
+    if (comoSeHace && ayuda.length && ayuda[0].puntos >= 5) {
+      const a = ayuda[0].a;
+      return { html: '<b>' + h(a.p) + '</b><span class="linea">' + h(a.r).replace(/\n/g, '<br>') + '</span>' +
+        (ayuda.length > 1 ? '<span class="nota">También tengo escrito: “' + h(ayuda[1].a.p) + '”.</span>' : '') };
     }
-    caja.innerHTML = res.map(a => {
-      const abierta = ayudaAbierta === a.p;
-      return '<div class="faq-item">' +
-        '<button type="button" data-act="ayuda-abrir" data-p="' + h(a.p) + '">' + h(a.p) + '</button>' +
-        (abierta ? '<div class="r">' + h(a.r) + '</div>' : '') + '</div>';
-    }).join('');
+    if (comoSeHace) {
+      const cli0 = buscarRespuestaCliente(q);
+      if (cli0) return { html: '<b>Eso se lo contestas así:</b><span class="linea">' +
+        h(cli0.r).replace(/\n/g, '<br>') + '</span>' +
+        '<span class="nota">Está guardada en Respuestas para clientes. Ahí la tocas y se copia.</span>' };
+    }
+
+    const saber = elegirSaber(q, comoSeHace);
+    if (saber) {
+      try { return saber.f(); }
+      catch (e) { return { html: 'Quise sacar ese número y algo falló: ' + h(e.message) }; }
+    }
+    const ay = ayuda.map(x => x.a);
+    if (ay.length) {
+      const a = ay[0];
+      return { html: '<b>' + h(a.p) + '</b><span class="linea">' + h(a.r).replace(/\n/g, '<br>') + '</span>' +
+        (ay.length > 1 ? '<span class="nota">También tengo escrito: “' + h(ay[1].p) + '”.</span>' : '') };
+    }
+    const cli = buscarRespuestaCliente(q);
+    if (cli) {
+      return { html: '<b>Eso se lo contestas así:</b><span class="linea">' +
+        h(cli.r).replace(/\n/g, '<br>') + '</span>' +
+        '<span class="nota">Está guardada en Respuestas para clientes. Ahí la tocas y se copia.</span>' };
+    }
+    return { html: 'No sé contestar eso todavía.<span class="linea">Pruébame con algo así:</span><ul>' +
+      '<li>¿quién me debe dinero?</li><li>¿cuánto llevo vendido este mes?</li>' +
+      '<li>¿quién llega esta semana?</li><li>¿qué cabañas están libres?</li>' +
+      '<li>¿qué me falta hacer hoy?</li><li>¿cuántos leads entraron?</li>' +
+      '<li>¿cuánto le debo a los proveedores?</li><li>¿cómo borro una reservación?</li></ul>' +
+      '<span class="nota">Entiendo lo que escribes por palabras sueltas. Si escribes una sola ' +
+      '(<b>deben</b>, <b>ventas</b>, <b>libres</b>, <b>hoy</b>, <b>leads</b>) casi siempre le atino.</span>' };
   }
+
+  function renderAsistente() {
+    const chat = $('#asi-chat'); if (!chat) return;
+    if (!CONV.length) {
+      chat.innerHTML = '<div class="asi-r">Soy tu asistente del panel. Pregúntame lo que quieras ' +
+        'sobre tu negocio con tus propias palabras: <b>cuánto te deben</b>, <b>cuánto vendiste</b>, ' +
+        '<b>quién llega</b>, <b>qué cabañas están libres</b> o <b>cómo se hace algo aquí dentro</b>.' +
+        '<span class="nota">Contesto con tus datos de este momento. No se manda nada a internet ' +
+        'y no cuesta nada preguntar.</span></div>';
+    } else {
+      chat.innerHTML = CONV.map(c =>
+        '<div class="asi-q">' + h(c.q) + '</div>' +
+        '<div class="asi-r">' + c.r.html +
+        (c.r.ir ? '<div class="ir"><button class="btn tiny" data-act="asi-ir" data-v="' +
+          h(c.r.ir[0]) + '">' + h(c.r.ir[1]) + '</button></div>' : '') + '</div>').join('');
+    }
+    chat.scrollTop = chat.scrollHeight;
+    const ideas = $('#asi-ideas');
+    if (ideas) ideas.innerHTML = (CONV.length ? IDEAS.slice(0, 3) : IDEAS)
+      .map(i => '<button type="button" data-act="asi-idea" data-q="' + h(i) + '">' + h(i) + '</button>').join('');
+  }
+
+  function preguntar(q) {
+    q = String(q || '').trim();
+    if (!q) return;
+    CONV.push({ q: q, r: contestarPregunta(q) });
+    if (CONV.length > 20) CONV.shift();
+    renderAsistente();
+    const c = $('#asi-q'); if (c) { c.value = ''; c.focus(); }
+  }
+
+  function renderAyuda() { renderAsistente(); }
 
   let faqPestana = 'panel';
   function abrirFaq(si) {
     const caja = $('#faq-caja'), fondo = $('#faq-fondo');
     if (!caja) return;
     caja.hidden = !si; fondo.hidden = !si;
-    if (si) { verPestanaFaq(faqPestana); if (faqPestana === 'panel') $('#ayuda-buscar').focus(); }
+    if (si) { verPestanaFaq(faqPestana); if (faqPestana === 'panel') { const c = $('#asi-q'); if (c) c.focus(); } }
   }
   function verPestanaFaq(cual) {
     faqPestana = cual;
     $('#faq-panel').hidden = cual !== 'panel';
     $('#faq-clientes').hidden = cual !== 'clientes';
-    $('#faq-titulo').textContent = cual === 'panel' ? 'Ayuda del panel' : 'Respuestas rápidas';
+    $('#faq-titulo').textContent = cual === 'panel' ? 'Pregúntale al sistema' : 'Respuestas rápidas';
     document.querySelectorAll('.faq-tabs button').forEach(b =>
       b.setAttribute('aria-pressed', b.dataset.t === cual ? 'true' : 'false'));
-    if (cual === 'panel') renderAyuda(); else renderFaq();
+    if (cual === 'panel') renderAsistente(); else renderFaq();
+  }
+  /* =========================================================================
+     Blog
+     -------------------------------------------------------------------------
+     Se escribe aquí y se publica solo en elcielotamaulipas.org/blog. No hay
+     que subir archivos: la página del blog lee las entradas de la base cada
+     vez que alguien entra.
+
+     El ayudante de redacción NO inventa texto ni lo manda a internet: acomoda
+     lo que tú escribiste (acentos, mayúsculas, signos, viñetas, espacios) y te
+     dice exactamente qué le movió, para que lo revises.
+     ========================================================================= */
+  let blogEdit = null, blogArreglos = [], blogPrevia = false;
+
+  const BLOG_BASE = () => String((window.CONFIG && CONFIG.blog) ||
+    String((window.CONFIG && CONFIG.portal) || '').replace(/\/portal\/?$/, '') + '/blog/')
+    .replace(/\/*$/, '/');
+  const FOTOS_BASE = () => String(S.fotosBase || 'https://elcielotamaulipas.org/fotos/')
+    .replace(/\/*$/, '/');
+  const urlFoto = n => !n ? '' : /^https?:/i.test(n) ? n : FOTOS_BASE() + n;
+
+  function ligaDe(titulo, exceptoId) {
+    let base = sinAcentos(titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+    if (!base) base = 'entrada';
+    let liga = base, n = 2;
+    while ((S.blog || []).some(x => x.liga === liga && x.id !== exceptoId)) liga = base + '-' + (n++);
+    return liga;
+  }
+
+  // --- el ayudante de redacción ---
+  const ACENTOS = {
+    tambien: 'también', aqui: 'aquí', alli: 'allí', alla: 'allá', ademas: 'además',
+    despues: 'después', atras: 'atrás', quiza: 'quizá', jamas: 'jamás',
+    estan: 'están', estara: 'estará', estaran: 'estarán', habia: 'había',
+    habria: 'habría', tenia: 'tenía', tenian: 'tenían', podria: 'podría',
+    podrias: 'podrías', vendra: 'vendrá', dia: 'día', dias: 'días',
+    rio: 'río', arbol: 'árbol', arboles: 'árboles', pajaro: 'pájaro', pajaros: 'pájaros',
+    cafe: 'café', musica: 'música', facil: 'fácil', dificil: 'difícil',
+    rapido: 'rápido', ultimo: 'último', ultima: 'última', proximo: 'próximo',
+    proxima: 'próxima', numero: 'número', telefono: 'teléfono', unico: 'único',
+    unica: 'única', tipico: 'típico', magico: 'mágico', magica: 'mágica',
+    fotografia: 'fotografía', area: 'área', areas: 'áreas', asi: 'así',
+    ultimos: 'últimos', ultimas: 'últimas', proximos: 'próximos', proximas: 'próximas',
+    sabias: 'sabías', avisale: 'avísale', dejame: 'déjame', aviseme: 'avíseme',
+    tipicos: 'típicos', magicos: 'mágicos', faciles: 'fáciles', dificiles: 'difíciles',
+    rapidos: 'rápidos', unicos: 'únicos', vendran: 'vendrán', saldra: 'saldrá',
+    hara: 'hará', haran: 'harán', seran: 'serán', estuvo: 'estuvo', paisaje: 'paisaje',
+    aun: 'aún', mas: 'más', tu: 'tú', si: 'sí', el: 'el'
+  };
+  // De estas tres no estamos seguros nunca (mas/más, tu/tú, si/sí, el/él
+  // cambian de significado), así que mejor no tocarlas.
+  delete ACENTOS.mas; delete ACENTOS.tu; delete ACENTOS.si; delete ACENTOS.el; delete ACENTOS.aun;
+
+  const EÑES = {
+    cabana: 'cabaña', cabanas: 'cabañas', montana: 'montaña', montanas: 'montañas',
+    manana: 'mañana', nino: 'niño', ninos: 'niños', nina: 'niña', ninas: 'niñas',
+    ano: 'año', anos: 'años', bano: 'baño', banos: 'baños', sueno: 'sueño',
+    dueno: 'dueño', duenos: 'dueños', senor: 'señor', senora: 'señora',
+    pequeno: 'pequeño', pequena: 'pequeña', companero: 'compañero',
+    compania: 'compañía', otono: 'otoño', manana_: 'mañana', senal: 'señal',
+    canon: 'cañón', lena: 'leña', bano_: 'baño', panales: 'pañales'
+  };
+  // Los nombres de por aquí se escriben siempre igual, venga como venga.
+  const NOMBRES = [
+    ['el cielo', 'El Cielo'], ['gomez farias', 'Gómez Farías'], ['gómez farias', 'Gómez Farías'],
+    ['gomez farías', 'Gómez Farías'], ['san jose', 'San José'], ['alta cima', 'Alta Cima'],
+    ['tamaulipas', 'Tamaulipas'], ['mexico', 'México'], ['méxico', 'México'],
+    ['ciudad victoria', 'Ciudad Victoria'], ['ciudad mante', 'Ciudad Mante'],
+    ['el mante', 'El Mante'], ['biosfera', 'Biosfera'], ['monterrey', 'Monterrey'],
+    ['tampico', 'Tampico'], ['valle del ovni', 'Valle del Ovni'],
+    ['bosque de niebla', 'bosque de niebla'], ['la perra', 'La Perra'],
+    ['el elefante', 'El Elefante'], ['joya de salas', 'Joya de Salas']
+  ];
+  const ABREVIAS = { q: 'que', k: 'que', xq: 'porque', pq: 'porque', x: 'por',
+                     tb: 'también', tmb: 'también', pa: 'para', d: 'de', xfa: 'por favor' };
+
+  function acomodar(txt) {
+    const cambios = [];
+    const avisa = m => { if (cambios.indexOf(m) < 0) cambios.push(m); };
+    let s = String(txt || '').replace(/\r\n?/g, '\n');
+
+    // espacios
+    const antes = s;
+    s = s.split('\n').map(l => l.replace(/[ \t]+$/, '').replace(/[ \t]{2,}/g, ' ')).join('\n');
+    s = s.replace(/\n{3,}/g, '\n\n');
+    if (s !== antes) avisa('Quité espacios y renglones de más.');
+
+    // puntuación pegada
+    const p1 = s;
+    s = s.replace(/\s+([,;:.!?])/g, '$1').replace(/([,;:])(?=[^\s\d])/g, '$1 ')
+         .replace(/([.!?])(?=[A-Za-zÁÉÍÓÚÑáéíóúñ])/g, '$1 ');
+    if (s !== p1) avisa('Acomodé los espacios alrededor de las comas y los puntos.');
+
+    // abreviaturas de WhatsApp
+    const p2 = s;
+    Object.keys(ABREVIAS).forEach(k => {
+      s = s.replace(new RegExp('(^|[^\\wÁÉÍÓÚÑáéíóúñ])' + k + '(?![\\wÁÉÍÓÚÑáéíóúñ])', 'gi'),
+        (m, pre) => pre + ABREVIAS[k]);
+    });
+    if (s !== p2) avisa('Escribí completas las abreviaturas de WhatsApp (q, xq, tb…).');
+
+    // acentos y eñes que casi siempre faltan
+    const p3 = s;
+    const dic = {};
+    Object.keys(ACENTOS).forEach(k => { dic[k] = ACENTOS[k]; });
+    Object.keys(EÑES).forEach(k => { if (k.indexOf('_') < 0) dic[k] = EÑES[k]; });
+    Object.keys(dic).forEach(k => {
+      s = s.replace(new RegExp('(^|[^\\wÁÉÍÓÚÑáéíóúñ])' + k + '(?![\\wÁÉÍÓÚÑáéíóúñ])', 'g'),
+        (m, pre) => pre + dic[k]);
+      const Mayus = k.charAt(0).toUpperCase() + k.slice(1);
+      const Val = dic[k].charAt(0).toUpperCase() + dic[k].slice(1);
+      s = s.replace(new RegExp('(^|[^\\wÁÉÍÓÚÑáéíóúñ])' + Mayus + '(?![\\wÁÉÍÓÚÑáéíóúñ])', 'g'),
+        (m, pre) => pre + Val);
+    });
+    // regla general: terminaciones -cion / -sion siempre llevan acento
+    s = s.replace(/([a-záéíóúñ]{2,})(cion|ciones|sion|siones)\b/g,
+      (m, raiz, fin) => raiz + ({ cion: 'ción', ciones: 'ciones', sion: 'sión', siones: 'siones' })[fin]);
+    if (s !== p3) avisa('Puse los acentos y las eñes que faltaban.');
+
+    // viñetas
+    const p4 = s;
+    s = s.split('\n').map(l => l.replace(/^\s*[-*‣·]\s+/, '• ')).join('\n');
+    if (s !== p4) avisa('Dejé las listas con viñetas parejas.');
+
+    // títulos: un renglón en PURAS MAYÚSCULAS es un título
+    const p5 = s;
+    s = s.split('\n').map(l => {
+      const t = l.trim();
+      if (t.length > 3 && t.length < 70 && /^[^a-záéíóúñ]+$/.test(t) && /[A-ZÁÉÍÓÚÑ]/.test(t) && t.indexOf('•') < 0) {
+        let x = t.charAt(0) + t.slice(1).toLowerCase();
+        NOMBRES.forEach(par => {
+          x = x.replace(new RegExp('(^|[^\\wÁÉÍÓÚÑáéíóúñ])' + par[0].replace(/ /g, '\\s+') +
+            '(?![\\wÁÉÍÓÚÑáéíóúñ])', 'gi'), (m, pre) => pre + par[1]);
+        });
+        return '## ' + x;
+      }
+      return l;
+    }).join('\n');
+    if (s !== p5) avisa('Los renglones en MAYÚSCULAS los volví títulos.');
+
+    // nombres propios de la zona
+    const p35 = s;
+    NOMBRES.forEach(par => {
+      s = s.replace(new RegExp('(^|[^\\wÁÉÍÓÚÑáéíóúñ])' + par[0].replace(/ /g, '\\s+') +
+        '(?![\\wÁÉÍÓÚÑáéíóúñ])', 'gi'), (m, pre) => pre + par[1]);
+    });
+    if (s !== p35) avisa('Escribí bien los nombres de la zona (El Cielo, Gómez Farías, San José…).');
+
+    // mayúscula al empezar y signos de abrir
+    const p6 = s;
+    s = s.split('\n\n').map(par => {
+      let p = par.trim();
+      if (!p) return p;
+      if (p.indexOf('## ') === 0) return p;
+      p = p.replace(/(^|[.!?]\s+)([a-záéíóúñ])/g, (m, pre, c) => pre + c.toUpperCase());
+      return p;
+    }).join('\n\n');
+    s = s.replace(/(^|[\n.!?]\s*)([^\n¿?]{3,120}\?)/g, (m, pre, fr) =>
+      fr.trim().charAt(0) === '¿' ? m : pre + '¿' + fr.trim());
+    s = s.replace(/(^|[\n.!?]\s*)([^\n¡!]{3,120}!)/g, (m, pre, fr) =>
+      fr.trim().charAt(0) === '¡' ? m : pre + '¡' + fr.trim());
+    if (s !== p6) avisa('Puse mayúscula al empezar y los signos ¿ ¡ que faltaban.');
+
+    s = s.trim() + '\n';
+    if (!cambios.length) cambios.push('Lo revisé y no le hizo falta nada. Está bien escrito.');
+    return { texto: s, cambios: cambios };
+  }
+
+  const PALABRAS_TEMA = {
+    'caballos': ['caballo', 'cabalgata', 'equino', 'jinete'],
+    'senderismo': ['sendero', 'caminata', 'caminar', 'senderismo', 'ruta'],
+    'aves': ['ave', 'aves', 'pájaro', 'tucán', 'loro', 'avistamiento'],
+    'bosque de niebla': ['niebla', 'bosque', 'nublado', 'musgo'],
+    'cuevas': ['cueva', 'gruta', 'caverna'],
+    'río': ['río', 'poza', 'agua', 'cascada', 'manantial'],
+    'cabañas': ['cabaña', 'cabañas', 'hospedaje', 'dormir'],
+    'familia': ['familia', 'niños', 'hijos'],
+    'mascotas': ['perro', 'mascota', 'pet friendly'],
+    'temporada': ['temporada', 'invierno', 'verano', 'lluvias', 'puente'],
+    'cómo llegar': ['carretera', 'camioneta', 'llegar', 'traslado', '4x4', 'gómez farías'],
+    'gastronomía': ['comida', 'café', 'desayuno', 'fogata', 'asador']
+  };
+  function etiquetasSugeridas(texto) {
+    const t = sinAcentos(texto);
+    return Object.keys(PALABRAS_TEMA)
+      .filter(k => PALABRAS_TEMA[k].some(w => t.indexOf(sinAcentos(w)) >= 0))
+      .slice(0, 5);
+  }
+  function resumenSugerido(cuerpo) {
+    const limpio = String(cuerpo || '').replace(/^##.*$/gm, '').replace(/[•*]/g, '')
+      .replace(/\s+/g, ' ').trim();
+    if (!limpio) return '';
+    const fr = limpio.split(/(?<=[.!?])\s+/);
+    let out = '';
+    for (let i = 0; i < fr.length && out.length < 150; i++) out += (out ? ' ' : '') + fr[i];
+    out = out.trim();
+    if (out.length > 210) {   // cortar en la última palabra entera, nunca a media
+      out = out.slice(0, 210);
+      out = out.slice(0, out.lastIndexOf(' ')).replace(/[,;:.]$/, '') + '…';
+    }
+    return out;
+  }
+
+  // --- de lo que se escribe a lo que se ve ---
+  function blogCuerpoHtml(cuerpo) {
+    const bloques = String(cuerpo || '').replace(/\r\n?/g, '\n').split(/\n{2,}/);
+    const negritas = s => h(s)
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+      .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    return bloques.map(b => {
+      const t = b.trim(); if (!t) return '';
+      if (t.indexOf('## ') === 0) return '<h3>' + negritas(t.slice(3)) + '</h3>';
+      const fotoM = t.match(/^\[foto:\s*([^\]]+)\]$/i);
+      if (fotoM) return '<img src="' + h(urlFoto(fotoM[1].trim())) +
+        '" alt="" loading="lazy" onerror="this.remove()">';
+      if (/^•\s/m.test(t)) return '<ul>' + t.split('\n').map(l =>
+        '<li>' + negritas(l.replace(/^•\s*/, '')) + '</li>').join('') + '</ul>';
+      return '<p>' + negritas(t).replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+  }
+
+  function entradaBlog(id) { return (S.blog || []).find(x => String(x.id) === String(id)); }
+
+  function renderBlog() {
+    const lista = $('#blog-lista'), ed = $('#blog-editor');
+    if (!lista || !ed) return;
+    const liga = $('#blog-ver'); if (liga) liga.href = BLOG_BASE();
+
+    const e = blogEdit ? entradaBlog(blogEdit) : null;
+    ed.innerHTML = e ? editorBlog(e) : '';
+    ed.hidden = !e;
+    lista.hidden = !!e;
+    if (e) return;
+
+    const B = S.blog || [];
+    if (!B.length) {
+      lista.innerHTML = '<div class="vacio"><b>Todavía no hay nada escrito.</b><br>' +
+        'Toca “Escribir una entrada” y cuéntale a la gente cómo es El Cielo. ' +
+        'Lo que publiques aparece al instante en ' + h(BLOG_BASE()) + '</div>';
+      return;
+    }
+    lista.innerHTML = '<table class="tabla"><thead><tr><th>Entrada</th><th>Estado</th>' +
+      '<th class="r">Visitas</th><th></th></tr></thead><tbody>' +
+      B.map(x => '<tr><td><b>' + h(x.titulo || 'Sin título') + '</b>' +
+        (x.resumen ? '<br><small style="color:var(--ink-2)">' + h(x.resumen.slice(0, 90)) +
+          (x.resumen.length > 90 ? '…' : '') + '</small>' : '') + '</td>' +
+        '<td>' + (x.estado === 'publicada'
+          ? '<span class="badge ok">Publicada' + (x.publicadaEn ? ' ' + fmtFecha(String(x.publicadaEn).slice(0, 10)) : '') + '</span>'
+          : '<span class="badge">Borrador</span>') + '</td>' +
+        '<td class="r num">' + (x.vistas || 0) + '</td>' +
+        '<td class="acc"><button class="btn tiny" data-act="blog-abrir" data-id="' + h(x.id) + '">Abrir</button>' +
+        (x.estado === 'publicada'
+          ? '<a class="btn tiny ghost" href="' + h(BLOG_BASE() + '?e=' + encodeURIComponent(x.liga)) +
+            '" target="_blank" rel="noopener">Ver</a>' : '') + '</td></tr>').join('') +
+      '</tbody></table>';
+  }
+
+  function editorBlog(e) {
+    const campos =
+      '<label class="f">Título<input id="bl-titulo" value="' + h(e.titulo) +
+        '" placeholder="Cinco cosas que nadie te cuenta de El Cielo"></label>' +
+      '<label class="f">Resumen <small style="color:var(--ink-2)">(el adelanto que se ve en la lista)</small>' +
+        '<textarea id="bl-resumen" rows="2" placeholder="Dos renglones que den ganas de entrar">' + h(e.resumen) + '</textarea></label>' +
+      '<div class="grid dos">' +
+      '<label class="f">Foto de portada<select id="bl-foto"><option value="">Sin foto</option>' +
+        (S.fotos || []).map(ft => '<option value="' + h(ft.archivo) + '"' +
+          (ft.archivo === e.foto ? ' selected' : '') + '>' + h(ft.pie || ft.archivo) + '</option>').join('') +
+        (e.foto && !(S.fotos || []).some(ft => ft.archivo === e.foto)
+          ? '<option value="' + h(e.foto) + '" selected>' + h(e.foto) + '</option>' : '') +
+        '</select></label>' +
+      '<label class="f">Dirección <small style="color:var(--ink-2)">(lo que va después de /blog/)</small>' +
+        '<input id="bl-liga" value="' + h(e.liga) + '" placeholder="' + h(ligaDe(e.titulo, e.id)) + '"' +
+        (e.estado === 'publicada' ? ' readonly title="Ya está publicada: cambiarla rompería los enlaces que ya mandaste"' : '') +
+        '></label></div>' +
+      '<label class="f">Etiquetas <small style="color:var(--ink-2)">(separadas por comas)</small>' +
+        '<input id="bl-etiquetas" value="' + h((e.etiquetas || []).join(', ')) + '"></label>' +
+      '<label class="f">El texto' +
+        '<textarea id="bl-cuerpo" rows="16" placeholder="Escribe como hablas. Luego toca «Acomódame el texto» y yo lo dejo bonito.">' +
+        h(e.cuerpo) + '</textarea></label>' +
+      '<p class="faq-ayuda" style="margin:-4px 0 10px">Trucos: un renglón que empiece con <b>## </b> es un ' +
+        'título · un renglón que empiece con <b>• </b> es una viñeta · <b>**así**</b> sale en negritas · ' +
+        '<b>[foto: la-poza.jpg]</b> mete una de tus fotos.</p>';
+
+    const arreglos = blogArreglos.length
+      ? '<div class="blog-arreglos"><b>Esto le acomodé:</b><ul>' +
+        blogArreglos.map(c => '<li>' + h(c) + '</li>').join('') + '</ul>' +
+        '<small>Revísalo: si algo no te gustó, bórralo y escríbelo a tu modo.</small></div>'
+      : '';
+
+    const previa = blogPrevia
+      ? '<div class="blog-previa"><h4>Así se va a ver</h4>' +
+        (e.foto ? '<img src="' + h(urlFoto(e.foto)) + '" alt="" onerror="this.remove()">' : '') +
+        '<h2>' + h(e.titulo || 'Sin título') + '</h2>' +
+        (e.resumen ? '<p class="res">' + h(e.resumen) + '</p>' : '') +
+        blogCuerpoHtml(e.cuerpo) + '</div>'
+      : '';
+
+    return '<div class="card blog-editor"><div class="blog-cab">' +
+      '<button class="btn small ghost" data-act="blog-cerrar">← Todas las entradas</button>' +
+      '<span class="badge' + (e.estado === 'publicada' ? ' ok' : '') + '">' +
+        (e.estado === 'publicada' ? 'Publicada' : 'Borrador') + '</span></div>' +
+      '<form id="form-blog" class="form-grid">' + campos + '</form>' + arreglos +
+      '<div class="blog-acc">' +
+        '<button class="btn" data-act="blog-acomodar">✨ Acomódame el texto</button>' +
+        '<button class="btn ghost" data-act="blog-previa">' + (blogPrevia ? 'Ocultar' : 'Ver') + ' cómo queda</button>' +
+        (e.estado === 'publicada'
+          ? '<button class="btn ghost" data-act="blog-despublicar">Regresar a borrador</button>'
+          : '<button class="btn primary" data-act="blog-publicar">Publicar en el blog</button>') +
+        btnConfirm('blog:' + e.id, 'Borrar', '¿Borrar esta entrada?') +
+      '</div>' + previa + '</div>';
+  }
+
+  function leerBlog() {
+    const e = entradaBlog(blogEdit); if (!e) return;
+    const v = id => { const x = $(id); return x ? x.value : ''; };
+    e.titulo = v('#bl-titulo');
+    e.resumen = v('#bl-resumen');
+    e.foto = v('#bl-foto');
+    e.cuerpo = v('#bl-cuerpo');
+    e.etiquetas = v('#bl-etiquetas').split(',').map(x => x.trim()).filter(Boolean);
+    // La dirección se limpia al publicar, no mientras escriben: si la
+    // arreglara en cada tecla no dejaría escribirla.
+    if (e.estado !== 'publicada') e.liga = v('#bl-liga').trim();
+    guardar();
+  }
+
+  // Las fotos de El Cielo que ve el huésped. Se guardan en ajustes, así que
+  // cambiar el orden o un pie de foto no necesita subir nada a la página.
+  function renderFotosCarrusel(puede) {
+    const caja = $('#fotos-carrusel'); if (!caja) return;
+    const base = $('#fotos-base');
+    if (base && document.activeElement !== base) base.value = S.fotosBase || '';
+    const F = S.fotos || [];
+    if (!F.length) {
+      caja.innerHTML = '<p class="sub">No hay fotos puestas. Al huésped no se le muestra ' +
+        'el carrusel hasta que agregues la primera.</p>';
+      return;
+    }
+    caja.innerHTML = F.map((x, i) =>
+      '<div class="foto-ed">' +
+      '<img src="' + h(urlFoto(x.archivo)) + '" alt="" loading="lazy" ' +
+        'onerror="this.style.visibility=\'hidden\'">' +
+      '<input data-act="foto-campo" data-i="' + i + '" data-campo="archivo" ' +
+        'placeholder="nombre-del-archivo.jpg" value="' + h(x.archivo) + '"' +
+        (puede ? '' : ' disabled') + ' aria-label="Archivo">' +
+      '<input data-act="foto-campo" data-i="' + i + '" data-campo="pie" ' +
+        'placeholder="Qué se ve en la foto" value="' + h(x.pie || '') + '"' +
+        (puede ? '' : ' disabled') + ' aria-label="Pie de foto">' +
+      '<button class="btn tiny ghost" data-act="foto-mover" data-i="' + i + '" data-n="-1"' +
+        (i === 0 || !puede ? ' disabled' : '') + ' aria-label="Subir">\u25b2</button>' +
+      '<button class="btn tiny ghost" data-act="foto-mover" data-i="' + i + '" data-n="1"' +
+        (i === F.length - 1 || !puede ? ' disabled' : '') + ' aria-label="Bajar">\u25bc</button>' +
+      (puede ? '<button class="btn tiny ghost danger" data-act="foto-quitar" data-i="' + i + '">Quitar</button>' : '<span></span>') +
+      '</div>').join('');
   }
 
   async function copiar(texto) {
@@ -3688,6 +4580,7 @@
     ver('#tab-cotizador', Datos.puedo('reservas'));
     ver('#tab-calendario', Datos.puedo('reservas'));
     ver('#tab-eventos', Datos.puedo('eventos'));
+    ver('#tab-blog', Datos.puedo('catalogos'));
     ver('#tab-leads', Datos.puedo('leads'));
     ver('#tab-hoy', Datos.puedo('leads'));
     // Si la pestaña abierta ya no se puede ver, mandar a una que sí.
@@ -3703,7 +4596,7 @@
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
     renderReservas(); renderDisponibilidad(); renderBandeja(); renderAnuncios(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
     renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
-    renderPedidos(); renderPortalEd(); acomodarPorPermisos();
+    renderPedidos(); renderPortalEd(); renderBlog(); acomodarPorPermisos();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
       if (f.dataset.tipo === 'reserva') renderReserva(f.dataset.id);
@@ -4436,6 +5329,11 @@
         S.leads.forEach(l => { if (l.reserva && l.reserva.id === id) l.reserva = null; });
         cerrarFicha(); guardar(); render(); toast(era + ' borrada.');
       }
+      else if (tipo === 'blog') {
+        S.blog = (S.blog || []).filter(x => String(x.id) !== String(id));
+        blogEdit = null; blogArreglos = []; blogPrevia = false;
+        guardar(); renderBlog(); toast('Entrada borrada.');
+      }
       else if (tipo === 'bloq') { S.bloqueos = S.bloqueos.filter(x => x.id !== id); guardar(); render(); }
       else if (tipo === 'act') { S.agenda = S.agenda.filter(x => x.id !== id); guardar(); render(); }
       else if (tipo === 'pub') { S.publicaciones = S.publicaciones.filter(x => x.id !== id); guardar(); render(); }
@@ -4621,10 +5519,77 @@
     }
     else if (act === 'resumen-refrescar') { cargarResumenDia(); toast('Actualizando\u2026'); return; }
     else if (act === 'faq-tab') { verPestanaFaq(b.dataset.t); return; }
-    else if (act === 'ayuda-abrir') {
-      ayudaAbierta = ayudaAbierta === b.dataset.p ? null : b.dataset.p;
-      renderAyuda(); return;
+    else if (act === 'asi-idea') { preguntar(b.dataset.q); return; }
+    else if (act === 'foto-nueva') {
+      S.fotos = S.fotos || [];
+      S.fotos.push({ archivo: '', pie: '' });
+      guardar(); renderFotosCarrusel(true);
+      const campos = document.querySelectorAll('#fotos-carrusel input[data-campo="archivo"]');
+      if (campos.length) campos[campos.length - 1].focus();
+      return;
     }
+    else if (act === 'foto-quitar') {
+      S.fotos.splice(Number(b.dataset.i), 1);
+      guardar(); renderFotosCarrusel(true); toast('Foto quitada.');
+      return;
+    }
+    else if (act === 'foto-mover') {
+      const i = Number(b.dataset.i), j = i + Number(b.dataset.n);
+      if (j < 0 || j >= S.fotos.length) return;
+      const x = S.fotos[i]; S.fotos[i] = S.fotos[j]; S.fotos[j] = x;
+      guardar(); renderFotosCarrusel(true);
+      return;
+    }
+    else if (act === 'blog-nueva') {
+      S.blog = S.blog || [];
+      const id = nuevoId('bl');
+      S.blog.unshift({ id: id, liga: '', titulo: '', resumen: '', cuerpo: '', foto: '',
+                       etiquetas: [], estado: 'borrador', autor: Datos.correo() || '',
+                       vistas: 0, creada: HOY, publicadaEn: null });
+      blogEdit = id; blogArreglos = []; blogPrevia = false;
+      guardar(); renderBlog();
+      const c = $('#bl-titulo'); if (c) c.focus();
+      return;
+    }
+    else if (act === 'blog-abrir') { blogEdit = b.dataset.id; blogArreglos = []; blogPrevia = false; renderBlog(); return; }
+    else if (act === 'blog-cerrar') { leerBlog(); blogEdit = null; blogArreglos = []; blogPrevia = false; renderBlog(); return; }
+    else if (act === 'blog-previa') { leerBlog(); blogPrevia = !blogPrevia; renderBlog(); return; }
+    else if (act === 'blog-acomodar') {
+      leerBlog();
+      const e = entradaBlog(blogEdit); if (!e) return;
+      const r = acomodar(e.cuerpo);
+      e.cuerpo = r.texto;
+      blogArreglos = r.cambios.slice();
+      if (!e.resumen) {
+        const s = resumenSugerido(e.cuerpo);
+        if (s) { e.resumen = s; blogArreglos.push('Te escribí un resumen con lo primero que cuentas. Cámbialo si quieres.'); }
+      }
+      if (!(e.etiquetas || []).length) {
+        const et = etiquetasSugeridas(e.titulo + ' ' + e.cuerpo);
+        if (et.length) { e.etiquetas = et; blogArreglos.push('Le puse etiquetas: ' + et.join(', ') + '.'); }
+      }
+      guardar(); renderBlog(); toast('Texto acomodado.');
+      return;
+    }
+    else if (act === 'blog-publicar') {
+      leerBlog();
+      const e = entradaBlog(blogEdit); if (!e) return;
+      if (!String(e.titulo || '').trim()) { toast('Ponle un título antes de publicar.'); return; }
+      if (!String(e.cuerpo || '').trim()) { toast('Está vacía: escribe algo antes de publicar.'); return; }
+      e.liga = ligaDe(e.liga || e.titulo, e.id);
+      e.estado = 'publicada';
+      guardar(); renderBlog();
+      toast('Publicada. Ya se ve en ' + BLOG_BASE() + '?e=' + e.liga);
+      return;
+    }
+    else if (act === 'blog-despublicar') {
+      leerBlog();
+      const e = entradaBlog(blogEdit); if (!e) return;
+      e.estado = 'borrador';
+      guardar(); renderBlog(); toast('Regresó a borrador: ya no se ve en la página.');
+      return;
+    }
+    else if (act === 'asi-ir') { abrirFaq(false); verVista(b.dataset.v); return; }
     else if (act === 'aviso-nuevo') {
       S.avisos = S.avisos || [];
       S.avisos.push({ texto: '', hasta: null });
@@ -4987,9 +5952,33 @@
   $('#form-cot').addEventListener('input', leerCot);
   $('#form-cot').addEventListener('change', leerCot);
   document.addEventListener('input', e => { if (e.target.id === 'c-mensaje') cot.mensajeEditado = e.target.value; });
+  // Los campos de las fotos del carrusel
   document.addEventListener('input', e => {
-    if (e.target.id !== 'ayuda-buscar') return;
-    ayudaBusca = e.target.value; ayudaAbierta = null; renderAyuda();
+    const c = e.target.closest ? e.target.closest('[data-act="foto-campo"]') : null;
+    if (c) {
+      const i = Number(c.dataset.i);
+      if (S.fotos && S.fotos[i]) { S.fotos[i][c.dataset.campo] = e.target.value; guardar(); }
+      return;
+    }
+    if (e.target.id === 'fotos-base') { S.fotosBase = e.target.value.trim(); guardar(); }
+    if (e.target.id === 'bl-titulo') {
+      const l = $('#bl-liga');
+      const en = entradaBlog(blogEdit);
+      if (l && en) l.placeholder = ligaDe(e.target.value, en.id);
+    }
+  });
+
+  // Lo que se escribe en el blog se guarda solo, sin botón de guardar.
+  document.addEventListener('input', e => {
+    if (!blogEdit || !e.target.id || e.target.id.indexOf('bl-') !== 0) return;
+    leerBlog();
+  });
+
+  // La caja de preguntas del asistente
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'asi-forma') return;
+    e.preventDefault();
+    preguntar((document.getElementById('asi-q') || {}).value);
   });
 
   // ======================= arranque =======================

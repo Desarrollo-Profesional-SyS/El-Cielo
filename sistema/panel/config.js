@@ -12,3 +12,6 @@ window.CONFIG = {
 // Dónde vive el portal del huésped. Se usa para armar el enlace que se le
 // manda por WhatsApp. Sin barra al final.
 window.CONFIG.portal = 'https://elcielotamaulipas.org/portal';
+// Dónde vive el blog público. Se usa para el botón "Ver el blog publicado"
+// y para el enlace que se copia al publicar una entrada. Sin barra al final.
+window.CONFIG.blog = 'https://elcielotamaulipas.org/blog';

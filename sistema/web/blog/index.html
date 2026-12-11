@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blog · Glamping El Cielo Adventures</title>
+<meta name="description" content="Historias, consejos y lo que hay que saber antes de subir a la Reserva de la Biosfera El Cielo, en Tamaulipas.">
+<meta property="og:site_name" content="Glamping El Cielo Adventures">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blog · Glamping El Cielo Adventures">
+<meta property="og:description" content="Historias, consejos y lo que hay que saber antes de subir a la Reserva de la Biosfera El Cielo.">
+<link rel="canonical" href="https://elcielotamaulipas.org/blog/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------------------------------------------------------------------
+     Blog de El Cielo Adventures
+     Lee las entradas publicadas directo de la base. Para agregar una no se
+     sube nada aquí: se escribe en el panel y se publica.
+     --------------------------------------------------------------------- */
+  :root {
+    --crema: #FAF8EF; --verde: #537919; --verde-2: #779E32; --verde-claro: #EDF3DF;
+    --tinta: #1E2616; --tinta-2: #5F6B50; --linea: #E6E1CE; --blanco: #FFFFFF;
+    --sombra: 0 1px 2px rgba(30,38,22,.05), 0 10px 30px -14px rgba(30,38,22,.22);
+    --titulo: 'Outfit', system-ui, sans-serif;
+    --texto: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--crema); color: var(--tinta); font-family: var(--texto);
+         font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+         padding-bottom: 56px; }
+  img { max-width: 100%; }
+  .hoja { max-width: 720px; margin: 0 auto; padding: 0 18px; }
+
+  header.marca { position: sticky; top: 0; z-index: 10;
+                 background: rgba(250,248,239,.93); backdrop-filter: blur(8px);
+                 border-bottom: 1px solid var(--linea); }
+  header.marca .hoja { display: flex; align-items: center; gap: 10px;
+                       padding-top: 13px; padding-bottom: 13px; }
+  .jaguar { width: 30px; height: 30px; flex: none; color: var(--verde); }
+  .marca small { display: block; font-size: 11px; color: var(--tinta-2);
+                 letter-spacing: .09em; text-transform: uppercase; }
+  .marca b { font-family: var(--titulo); font-size: 15px; font-weight: 700;
+             line-height: 1.1; display: block; }
+  .marca .der { margin-left: auto; display: flex; gap: 8px; }
+  .marca .der a { font-size: 13px; font-weight: 600; color: var(--verde);
+                  text-decoration: none; padding: 7px 13px; border-radius: 99px;
+                  border: 1px solid var(--linea); background: var(--blanco); }
+  .marca .der a:hover { border-color: var(--verde-2); }
+
+  .intro { padding: 34px 0 10px; }
+  .intro h1 { font-family: var(--titulo); font-size: clamp(27px, 6vw, 38px);
+              margin: 0 0 8px; line-height: 1.12; }
+  .intro p { margin: 0; color: var(--tinta-2); font-size: 16px; max-width: 54ch; }
+
+  .lista { display: grid; gap: 18px; padding: 24px 0 0; }
+  .entrada { display: block; text-decoration: none; color: inherit;
+             background: var(--blanco); border: 1px solid var(--linea);
+             border-radius: 18px; overflow: hidden; box-shadow: var(--sombra);
+             transition: transform .14s ease, box-shadow .14s ease; }
+  .entrada:hover { transform: translateY(-2px);
+                   box-shadow: 0 2px 4px rgba(30,38,22,.06), 0 16px 36px -14px rgba(30,38,22,.3); }
+  .entrada img { width: 100%; height: 200px; object-fit: cover; display: block; }
+  .entrada .q { padding: 18px 20px 20px; }
+  .entrada h2 { font-family: var(--titulo); font-size: 21px; margin: 0 0 7px; line-height: 1.22; }
+  .entrada p { margin: 0; color: var(--tinta-2); font-size: 14.5px; }
+  .entrada .cuando { display: block; margin-top: 11px; font-size: 12px;
+                     color: var(--tinta-2); letter-spacing: .04em; text-transform: uppercase; }
+  .etis { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .eti { font-size: 11.5px; font-weight: 600; color: var(--verde);
+         background: var(--verde-claro); padding: 4px 10px; border-radius: 99px; }
+
+  article.post { padding: 26px 0 0; }
+  article.post .volver { display: inline-block; margin-bottom: 20px; font-size: 13.5px;
+                         font-weight: 600; color: var(--verde); text-decoration: none; }
+  article.post > img.portada { width: 100%; border-radius: 18px; margin: 0 0 22px;
+                               box-shadow: var(--sombra); }
+  article.post h1 { font-family: var(--titulo); font-size: clamp(26px, 6.2vw, 40px);
+                    margin: 0 0 10px; line-height: 1.14; }
+  article.post .meta { font-size: 13px; color: var(--tinta-2); margin: 0 0 22px; }
+  article.post .res { font-size: 17.5px; color: var(--tinta-2); line-height: 1.6;
+                      border-left: 3px solid var(--verde-2); padding-left: 16px; margin: 0 0 26px; }
+  article.post .cuerpo h3 { font-family: var(--titulo); font-size: 22px; margin: 32px 0 10px; }
+  article.post .cuerpo p { margin: 0 0 17px; }
+  article.post .cuerpo ul { margin: 0 0 17px; padding-left: 22px; }
+  article.post .cuerpo li { margin-bottom: 7px; }
+  article.post .cuerpo img { width: 100%; border-radius: 14px; margin: 8px 0 20px; display: block; }
+  article.post .cuerpo a { color: var(--verde); }
+
+  .cierre { margin-top: 42px; padding: 26px 24px; border-radius: 18px;
+            background: var(--verde-claro); border: 1px solid #DCE7C4; }
+  .cierre h3 { font-family: var(--titulo); font-size: 20px; margin: 0 0 7px; }
+  .cierre p { margin: 0 0 15px; color: var(--tinta-2); font-size: 15px; }
+  .cierre a { display: inline-block; background: var(--verde); color: #fff;
+              font-weight: 600; font-size: 15px; text-decoration: none;
+              padding: 12px 22px; border-radius: 99px; }
+  .cierre a:hover { background: var(--verde-2); }
+
+  .aviso { padding: 44px 0; text-align: center; color: var(--tinta-2); }
+  .giro { width: 22px; height: 22px; margin: 0 auto 12px; border-radius: 50%;
+          border: 2.5px solid var(--linea); border-top-color: var(--verde);
+          animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  footer.pie { margin-top: 50px; padding-top: 22px; border-top: 1px solid var(--linea);
+               font-size: 12.5px; color: var(--tinta-2); text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="marca">
+  <div class="hoja">
+    <svg class="jaguar" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M8 16c0-5 3-9 7-9l3 4h12l3-4c4 0 7 4 7 9 0 3-1 5-1 7 2 3 3 6 3 9 0 7-7 12-18 12S6 39 6 32c0-3 1-6 3-9 0-2-1-4-1-7z" fill="currentColor"/>
+      <ellipse cx="18" cy="27" rx="2.6" ry="3.1" fill="#FAF8EF"/>
+      <ellipse cx="30" cy="27" rx="2.6" ry="3.1" fill="#FAF8EF"/>
+      <circle cx="18" cy="27.6" r="1.3" fill="#1E2616"/>
+      <circle cx="30" cy="27.6" r="1.3" fill="#1E2616"/>
+      <path d="M24 33.5l-2.2 1.8h4.4L24 33.5z" fill="#FAF8EF"/>
+      <path d="M24 36v2M21 38.5c1 .8 2 1.2 3 1.2s2-.4 3-1.2" stroke="#FAF8EF" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div><small>El Cielo</small><b>Adventures</b></div>
+    <div class="der"><a href="/">Ir al sitio</a></div>
+  </div>
+</header>
+
+<main class="hoja" id="todo">
+  <div class="aviso"><div class="giro"></div>Cargando el blog…</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Estos dos datos son públicos a propósito: viajan en el navegador de quien
+// entra. Las reglas de la base solo dejan LEER las entradas publicadas.
+// NUNCA poner aquí la llave service_role ni la contraseña de la base.
+window.CONFIG = {
+  url: 'https://nbnfqnrwwzjdgqocbzub.supabase.co',
+  key: 'sb_publishable_VntWh3FLSftZwFEXakQQfw_IDeMYSZV',
+  fotos: 'https://elcielotamaulipas.org/fotos/',
+  whatsapp: '',
+  sitio: 'https://elcielotamaulipas.org/'
+};
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var sb = null;
+  function cliente() {
+    if (!sb) sb = window.supabase.createClient(CONFIG.url, CONFIG.key,
+      { auth: { persistSession: false, autoRefreshToken: false } });
+    return sb;
+  }
+  function h(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function urlFoto(n) {
+    if (!n) return '';
+    if (/^https?:/i.test(n)) return n;
+    return String(CONFIG.fotos || '').replace(/\/*$/, '/') + n;
+  }
+  function fechaLarga(f) {
+    if (!f) return '';
+    var p = String(f).slice(0, 10).split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  // Lo que se escribió en el panel, convertido a página.
+  function cuerpoHtml(cuerpo) {
+    var bloques = String(cuerpo || '').replace(/\r\n?/g, '\n').split(/\n{2,}/);
+    function neg(s) {
+      return h(s)
+        .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+        .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    }
+    return bloques.map(function (b) {
+      var t = b.trim(); if (!t) return '';
+      if (t.indexOf('## ') === 0) return '<h3>' + neg(t.slice(3)) + '</h3>';
+      var m = t.match(/^\[foto:\s*([^\]]+)\]$/i);
+      if (m) return '<img src="' + h(urlFoto(m[1].trim())) + '" alt="" loading="lazy" onerror="this.remove()">';
+      if (/^•\s/m.test(t)) return '<ul>' + t.split('\n').map(function (l) {
+        return '<li>' + neg(l.replace(/^•\s*/, '')) + '</li>';
+      }).join('') + '</ul>';
+      return '<p>' + neg(t).replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+  }
+
+  function meta(nombre, valor, prop) {
+    var sel = prop ? 'meta[property="' + nombre + '"]' : 'meta[name="' + nombre + '"]';
+    var e = document.querySelector(sel);
+    if (!e) { e = document.createElement('meta'); e.setAttribute(prop ? 'property' : 'name', nombre); document.head.appendChild(e); }
+    e.setAttribute('content', valor);
+  }
+
+  var cierre =
+    '<div class="cierre"><h3>¿Te dieron ganas de subir?</h3>' +
+    '<p>Tenemos cabañas en Gómez Farías y en el Ejido San José, en pleno corazón ' +
+    'de la Reserva de la Biosfera El Cielo. Escríbenos y te armamos el viaje.</p>' +
+    '<a href="' + h(CONFIG.sitio || '/') + '">Ver las cabañas</a></div>';
+
+  var pie = '<footer class="pie">Glamping El Cielo Adventures · Reserva de la Biosfera El Cielo, Tamaulipas</footer>';
+
+  function pintarLista(filas) {
+    document.title = 'Blog · Glamping El Cielo Adventures';
+    if (!filas.length) {
+      $('#todo').innerHTML =
+        '<div class="intro"><h1>El blog de El Cielo</h1>' +
+        '<p>Todavía no hemos publicado nada por aquí. Vuelve pronto.</p></div>' + cierre + pie;
+      return;
+    }
+    $('#todo').innerHTML =
+      '<div class="intro"><h1>El blog de El Cielo</h1>' +
+      '<p>Historias, consejos y lo que conviene saber antes de subir a la sierra.</p></div>' +
+      '<div class="lista">' + filas.map(function (x) {
+        return '<a class="entrada" href="?e=' + encodeURIComponent(x.liga) + '">' +
+          (x.foto ? '<img src="' + h(urlFoto(x.foto)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+          '<div class="q"><h2>' + h(x.titulo) + '</h2>' +
+          (x.resumen ? '<p>' + h(x.resumen) + '</p>' : '') +
+          ((x.etiquetas || []).length ? '<div class="etis">' + x.etiquetas.map(function (e) {
+            return '<span class="eti">' + h(e) + '</span>'; }).join('') + '</div>' : '') +
+          '<span class="cuando">' + h(fechaLarga(x.publicada_en)) + '</span>' +
+          '</div></a>';
+      }).join('') + '</div>' + cierre + pie;
+  }
+
+  function pintarUna(x) {
+    document.title = x.titulo + ' · El Cielo Adventures';
+    if (x.resumen) { meta('description', x.resumen); meta('og:description', x.resumen, true); }
+    meta('og:title', x.titulo, true);
+    meta('og:type', 'article', true);
+    if (x.foto) meta('og:image', urlFoto(x.foto), true);
+    var can = document.querySelector('link[rel="canonical"]');
+    if (can) can.href = 'https://elcielotamaulipas.org/blog/?e=' + encodeURIComponent(x.liga);
+
+    $('#todo').innerHTML = '<article class="post">' +
+      '<a class="volver" href="./">← Todas las entradas</a>' +
+      (x.foto ? '<img class="portada" src="' + h(urlFoto(x.foto)) + '" alt="" onerror="this.remove()">' : '') +
+      '<h1>' + h(x.titulo) + '</h1>' +
+      '<p class="meta">' + h(fechaLarga(x.publicada_en)) + ' · El Cielo Adventures</p>' +
+      (x.resumen ? '<p class="res">' + h(x.resumen) + '</p>' : '') +
+      '<div class="cuerpo">' + cuerpoHtml(x.cuerpo) + '</div>' +
+      ((x.etiquetas || []).length ? '<div class="etis">' + x.etiquetas.map(function (e) {
+        return '<span class="eti">' + h(e) + '</span>'; }).join('') + '</div>' : '') +
+      cierre + '</article>' + pie;
+
+    // Se cuenta la visita. Si falla, da igual: no se le dice nada al lector.
+    // El .then() no sobra: sin él la consulta nunca sale del navegador.
+    try {
+      cliente().rpc('blog_vista', { p_liga: x.liga })
+        .then(function () { /* nada */ }, function () { /* nada */ });
+    } catch (e) { /* nada */ }
+  }
+
+  function error(texto) {
+    $('#todo').innerHTML = '<div class="aviso"><b>' + h(texto) + '</b><br>' +
+      '<a href="./" style="color:var(--verde)">Ver todas las entradas</a></div>' + pie;
+  }
+
+  var liga = new URLSearchParams(location.search).get('e');
+  var q = cliente().from('blog_entradas')
+    .select('liga,titulo,resumen,cuerpo,foto,etiquetas,publicada_en')
+    .eq('estado', 'publicada')
+    .order('publicada_en', { ascending: false });
+
+  if (liga) q = q.eq('liga', liga);
+
+  q.then(function (r) {
+    if (r.error) { error('No se pudo abrir el blog. Intenta de nuevo en un momento.'); return; }
+    var filas = r.data || [];
+    if (liga) {
+      if (!filas.length) { error('Esa entrada ya no está publicada.'); return; }
+      pintarUna(filas[0]);
+    } else pintarLista(filas);
+  }, function () {
+    error('No se pudo abrir el blog. Revisa tu conexión.');
+  });
+})();
+</script>
+</body>
+</html>
