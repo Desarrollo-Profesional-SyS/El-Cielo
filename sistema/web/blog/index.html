@@ -150,6 +150,16 @@ window.CONFIG = {
   // Esta misma página, sin el ?e=... Sirve para el enlace de "volver" y para
   // que funcione igual si el archivo no se llama index.html.
   var AQUI = location.pathname;
+
+  // Una entrada puede mandar a una página que ya existe en el sitio, en vez
+  // de tener su texto aquí dentro. Se reconoce porque su dirección empieza
+  // con "/" o con "http".
+  function esExterna(liga) {
+    return /^(https?:)?\/\//i.test(liga) || String(liga).charAt(0) === '/';
+  }
+  function dondeVa(liga) {
+    return esExterna(liga) ? liga : AQUI + '?e=' + encodeURIComponent(liga);
+  }
   var sb = null;
   function cliente() {
     if (!sb) sb = window.supabase.createClient(CONFIG.url, CONFIG.key,
@@ -220,7 +230,7 @@ window.CONFIG = {
       '<div class="intro"><h1>El blog de El Cielo</h1>' +
       '<p>Historias, consejos y lo que conviene saber antes de subir a la sierra.</p></div>' +
       '<div class="lista">' + filas.map(function (x) {
-        return '<a class="entrada" href="' + h(AQUI) + '?e=' + encodeURIComponent(x.liga) + '">' +
+        return '<a class="entrada" href="' + h(dondeVa(x.liga)) + '">' +
           (x.foto ? '<img src="' + h(urlFoto(x.foto)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
           '<div class="q"><h2>' + h(x.titulo) + '</h2>' +
           (x.resumen ? '<p>' + h(x.resumen) + '</p>' : '') +
@@ -277,6 +287,8 @@ window.CONFIG = {
     var filas = r.data || [];
     if (liga) {
       if (!filas.length) { error('Esa entrada ya no está publicada.'); return; }
+      // Si la entrada es un enlace a otra página, se va directo para allá.
+      if (esExterna(filas[0].liga)) { location.replace(filas[0].liga); return; }
       pintarUna(filas[0]);
     } else pintarLista(filas);
   }, function () {

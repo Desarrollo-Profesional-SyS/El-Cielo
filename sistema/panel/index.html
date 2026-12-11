@@ -3924,7 +3924,19 @@
     .replace(/\/*$/, '/');
   const urlFoto = n => !n ? '' : /^https?:/i.test(n) ? n : FOTOS_BASE() + n;
 
+  // Una entrada puede mandar a una página que ya existe en el sitio (por
+  // ejemplo un artículo viejo hecho a mano), en vez de tener su texto aquí.
+  // Se reconoce porque la dirección empieza con "/" o con "http".
+  const esLigaExterna = l => /^(https?:)?\/\//i.test(l) || String(l || '').charAt(0) === '/';
+  // El sitio sale de la dirección del blog, no de dónde esté abierto el panel:
+  // así el botón "Ver" apunta bien aunque el panel se abra de otro lado.
+  const SITIO = () => { try { return new URL(BLOG_BASE()).origin; } catch (e) { return location.origin; } };
+  const dondeVaEntrada = x => esLigaExterna(x.liga)
+    ? (/^https?:/i.test(x.liga) ? x.liga : SITIO() + x.liga)
+    : BLOG_BASE() + '?e=' + encodeURIComponent(x.liga);
+
   function ligaDe(titulo, exceptoId) {
+    if (esLigaExterna(titulo)) return String(titulo).trim();
     let base = sinAcentos(titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
     if (!base) base = 'entrada';
     let liga = base, n = 2;
@@ -4155,7 +4167,7 @@
         '<td class="r num">' + (x.vistas || 0) + '</td>' +
         '<td class="acc"><button class="btn tiny" data-act="blog-abrir" data-id="' + h(x.id) + '">Abrir</button>' +
         (x.estado === 'publicada'
-          ? '<a class="btn tiny ghost" href="' + h(BLOG_BASE() + '?e=' + encodeURIComponent(x.liga)) +
+          ? '<a class="btn tiny ghost" href="' + h(dondeVaEntrada(x)) +
             '" target="_blank" rel="noopener">Ver</a>' : '') + '</td></tr>').join('') +
       '</tbody></table>';
   }
@@ -4175,10 +4187,17 @@
         '</select></label>' +
       '<label class="f">Dirección <small style="color:var(--ink-2)">(lo que va después de /blog/)</small>' +
         '<input id="bl-liga" value="' + h(e.liga) + '" placeholder="' + h(ligaDe(e.titulo, e.id)) + '"' +
+        ' title="Si escribes una dirección que empieza con / la entrada manda a esa página en vez de tener texto aquí"' +
         (e.estado === 'publicada' ? ' readonly title="Ya está publicada: cambiarla rompería los enlaces que ya mandaste"' : '') +
         '></label></div>' +
       '<label class="f">Etiquetas <small style="color:var(--ink-2)">(separadas por comas)</small>' +
         '<input id="bl-etiquetas" value="' + h((e.etiquetas || []).join(', ')) + '"></label>' +
+      (esLigaExterna(e.liga)
+        ? '<div class="blog-arreglos" style="margin:0 0 14px">Esta entrada <b>manda a otra ' +
+          'página</b> que ya existe en tu sitio (' + h(e.liga) + '). En la lista del blog se ve ' +
+          'con su título, su resumen y su foto, pero al tocarla se abre esa página. ' +
+          'El texto de aquí abajo no se usa.</div>'
+        : '') +
       '<label class="f">El texto' +
         '<textarea id="bl-cuerpo" rows="16" placeholder="Escribe como hablas. Luego toca «Acomódame el texto» y yo lo dejo bonito.">' +
         h(e.cuerpo) + '</textarea></label>' +
@@ -5575,7 +5594,9 @@
       leerBlog();
       const e = entradaBlog(blogEdit); if (!e) return;
       if (!String(e.titulo || '').trim()) { toast('Ponle un título antes de publicar.'); return; }
-      if (!String(e.cuerpo || '').trim()) { toast('Está vacía: escribe algo antes de publicar.'); return; }
+      if (!esLigaExterna(e.liga) && !String(e.cuerpo || '').trim()) {
+        toast('Está vacía: escribe algo antes de publicar.'); return;
+      }
       e.liga = ligaDe(e.liga || e.titulo, e.id);
       e.estado = 'publicada';
       guardar(); renderBlog();

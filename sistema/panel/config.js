@@ -14,7 +14,4 @@ window.CONFIG = {
 window.CONFIG.portal = 'https://elcielotamaulipas.org/portal';
 // Dónde vive el blog público. Se usa para el botón "Ver el blog publicado"
 // y para el enlace que se copia al publicar una entrada. Sin barra al final.
-// Por ahora el blog vive en blog/sistema.html, porque en blog/index.html
-// ya hay un artículo de fauna y flora que no se toca. Cuando se decida la
-// dirección final, se cambia este renglón y ya.
-window.CONFIG.blog = 'https://elcielotamaulipas.org/blog/sistema.html';
+window.CONFIG.blog = 'https://elcielotamaulipas.org/blog';
