@@ -1179,8 +1179,9 @@
   <!-- ================= BLOG ================= -->
   <section class="vista" id="vista-blog" role="tabpanel" aria-labelledby="tab-blog" hidden>
     <h2>Blog</h2>
-    <p class="sub">Lo que escribas aquí y publiques sale solo en tu página, sin volver a subir
-      nada a Hostinger. Si no quieres que se vea todavía, déjalo en borrador.</p>
+    <p class="sub">Lo que escribas aquí y publiques aparece solo en tu blog,
+      <b>elcielotamaulipas.org/glamping/blog.html</b>, hasta arriba de "Lo último que escribimos".
+      No hay que volver a subir nada. Si no quieres que se vea todavía, déjalo en borrador.</p>
     <div class="blog-top">
       <button class="btn primary" data-act="blog-nueva">+ Escribir una entrada</button>
       <a class="btn ghost" id="blog-ver" href="#" target="_blank" rel="noopener">Ver el blog publicado</a>
@@ -3483,7 +3484,7 @@
       } },
 
     { n: 'hoy',
-      k: 'hoy pendiente pendientes falta urgente urgentes ahorita atender importante dia atorado pasa ocupa',
+      k: 'hoy pendiente pendientes falta urgente urgentes ahorita atender importante dia atorado ocupa',
       f: function () {
         const g = bandeja();
         const total = g.esperan.length + g.hoy.length + g.atora.length + g.abierto.length;
@@ -3738,8 +3739,8 @@
             (vistas === 1 ? ' vez' : ' veces') + '</b>' +
             (top && top.vistas ? '. La más leída es “' + h(top.titulo) + '” con ' + top.vistas + '.' : '.') +
             '</span>' : '') +
-          '<span class="nota">Se escriben en la pestaña Blog. Lo que publiques sale solo en ' +
-          h(BLOG_BASE()) + ', sin volver a subir nada.</span>',
+          '<span class="nota">Se escriben en la pestaña Blog. Lo que publiques aparece solo en ' +
+          h(BLOG_PUBLICO()) + ', sin volver a subir nada.</span>',
           ir: ['blog', 'Ir al Blog'] };
       } }
   ];
@@ -3763,6 +3764,14 @@
     return /(^|\s)(como|donde|para que|que hago|se hace|se puede|puedo|puede|pueden|sirve|sirven)(\s|$)/.test(s);
   };
 
+  // Una palabra que solo aparece en UN tema vale más: "blog" es corta pero no
+  // se confunde con nada. Sin esto, "¿qué pasa con el blog?" no llegaba.
+  const CUANTOS = (() => {
+    const c = {};
+    SABERES.forEach(s => new Set(s.k.split(' ')).forEach(k => { c[k] = (c[k] || 0) + 1; }));
+    return c;
+  })();
+
   function elegirSaber(q, exigente) {
     const pal = enPalabras(q);
     if (!pal.length) return null;
@@ -3773,7 +3782,7 @@
       pal.forEach(w => {
         let suma = 0;
         claves.forEach(c => {
-          if (c === w) suma = Math.max(suma, peso(w));
+          if (c === w) suma = Math.max(suma, peso(w) + (CUANTOS[c] === 1 ? 2 : 0));
           else if (c.length > 4 && (c.indexOf(w) === 0 || w.indexOf(c) === 0))
             suma = Math.max(suma, Math.round(peso(w) * 0.6));
         });
@@ -3920,6 +3929,9 @@
   const BLOG_BASE = () => String((window.CONFIG && CONFIG.blog) ||
     String((window.CONFIG && CONFIG.portal) || '').replace(/\/portal\/?$/, '') + '/blog/')
     .replace(/\/*$/, '/');
+  // La página del sitio donde la gente ve la lista de entradas, con el diseño
+  // de El Cielo. Si no está puesta, se usa la misma que arma las entradas.
+  const BLOG_PUBLICO = () => String((window.CONFIG && CONFIG.blogPublico) || BLOG_BASE());
   const FOTOS_BASE = () => String(S.fotosBase || 'https://elcielotamaulipas.org/fotos/')
     .replace(/\/*$/, '/');
   const urlFoto = n => !n ? '' : /^https?:/i.test(n) ? n : FOTOS_BASE() + n;
@@ -4141,7 +4153,7 @@
   function renderBlog() {
     const lista = $('#blog-lista'), ed = $('#blog-editor');
     if (!lista || !ed) return;
-    const liga = $('#blog-ver'); if (liga) liga.href = BLOG_BASE();
+    const liga = $('#blog-ver'); if (liga) liga.href = BLOG_PUBLICO();
 
     const e = blogEdit ? entradaBlog(blogEdit) : null;
     ed.innerHTML = e ? editorBlog(e) : '';
@@ -5600,7 +5612,7 @@
       e.liga = ligaDe(e.liga || e.titulo, e.id);
       e.estado = 'publicada';
       guardar(); renderBlog();
-      toast('Publicada. Ya se ve en ' + BLOG_BASE() + '?e=' + e.liga);
+      toast('Publicada. Ya aparece en tu blog.');
       return;
     }
     else if (act === 'blog-despublicar') {

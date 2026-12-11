@@ -14,4 +14,8 @@ window.CONFIG = {
 window.CONFIG.portal = 'https://elcielotamaulipas.org/portal';
 // Dónde vive el blog público. Se usa para el botón "Ver el blog publicado"
 // y para el enlace que se copia al publicar una entrada. Sin barra al final.
+// Dónde se LEEN las entradas (la página que arma el texto). Sin barra al final.
 window.CONFIG.blog = 'https://elcielotamaulipas.org/blog';
+// Y dónde las ve la gente dentro del sitio, con el diseño de la página.
+// Es a donde lleva el botón "Ver el blog publicado".
+window.CONFIG.blogPublico = 'https://elcielotamaulipas.org/glamping/blog.html';
