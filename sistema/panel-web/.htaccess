@@ -1,0 +1,27 @@
+# ============================================================================
+#  El panel de El Cielo · reglas de esta carpeta nada más
+#  ---------------------------------------------------------------------------
+#  El problema que arregla: un panel es un archivo que cambia seguido. Sin
+#  estas reglas el navegador se queda con la copia que bajó la primera vez y
+#  te sigue enseñando la versión vieja aunque ya hayas subido la nueva. Por eso
+#  veníamos cambiándole el nombre (panel-v6, v7, v8...): era la única forma de
+#  obligarlo a bajar el archivo otra vez.
+#
+#  Con esto, el navegador tiene que preguntarle al servidor "¿cambió?" cada vez
+#  que abres el panel. Si cambió, lo baja; si no, usa el que ya tiene. Así la
+#  dirección se queda fija para siempre.
+#
+#  Ojo: estas reglas sólo aplican dentro de esta carpeta. El sitio público y
+#  el blog siguen con su caché normal, que es lo que les conviene para cargar
+#  rápido y para Google.
+# ============================================================================
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|json)$">
+    Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# Al entrar a /panel/ se abre el panel, sin tener que escribir el nombre.
+DirectoryIndex index.html

@@ -74,3 +74,6 @@ sistema/SISTEMA-EL-CIELO.zip
 sistema/elcielo-panel.html
 sistema/sistema.html
 sistema/panel-*.html
+
+# El panel armado dentro de la carpeta web: se genera, no se edita a mano.
+sistema/panel-web/index.html
