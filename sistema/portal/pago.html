@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Información de pago · El Cielo Adventures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------------------------------------------------------------------
+     Portal de pagos del huésped · El Cielo Adventures
+     Pensado primero para el celular: la mayoría llega por un enlace de
+     WhatsApp. En pantalla grande la columna se centra, no se estira.
+     --------------------------------------------------------------------- */
+  :root {
+    --crema: #FAF8EF;
+    --verde: #537919;
+    --verde-2: #779E32;
+    --verde-claro: #EDF3DF;
+    --tinta: #1E2616;
+    --tinta-2: #5F6B50;
+    --linea: #E6E1CE;
+    --blanco: #FFFFFF;
+    --ambar: #B5790C;
+    --ambar-suave: #FDF2DC;
+    --rojo: #A82D18;
+    --rojo-suave: #FBE6E1;
+    --sombra: 0 1px 2px rgba(30,38,22,.05), 0 8px 24px -12px rgba(30,38,22,.18);
+    --titulo: 'Outfit', system-ui, sans-serif;
+    --texto: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* `display: flex` de .btn le ganaba al atributo hidden y el botón seguía
+     viéndose aunque el formulario ya estuviera abierto. */
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--crema); color: var(--tinta);
+    font-family: var(--texto); font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    padding: 0 0 40px;
+  }
+  .hoja { max-width: 460px; margin: 0 auto; padding: 0 16px; }
+
+  /* ---------- encabezado ---------- */
+  header.marca {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(250,248,239,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--linea);
+  }
+  header.marca .hoja {
+    display: flex; align-items: center; gap: 10px; padding-top: 12px; padding-bottom: 12px;
+  }
+  .jaguar { width: 30px; height: 30px; flex: none; color: var(--verde); }
+  .marca b { font-family: var(--titulo); font-size: 15px; font-weight: 700;
+             letter-spacing: .01em; line-height: 1.1; display: block; }
+  .marca small { font-size: 11px; color: var(--tinta-2); letter-spacing: .09em;
+                 text-transform: uppercase; }
+  .folio {
+    margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--verde);
+    background: var(--verde-claro); border-radius: 99px; padding: 4px 11px;
+    white-space: nowrap; letter-spacing: .02em;
+  }
+
+  h1 { font-family: var(--titulo); font-size: 25px; font-weight: 700;
+       margin: 22px 0 3px; letter-spacing: -.01em; }
+  .saluda { color: var(--tinta-2); font-size: 14.5px; margin: 0 0 18px; }
+
+  .tarjeta {
+    background: var(--blanco); border: 1px solid var(--linea); border-radius: 16px;
+    box-shadow: var(--sombra); margin-bottom: 14px; overflow: hidden;
+  }
+  .tarjeta > .cuerpo { padding: 16px; }
+  h2 { font-family: var(--titulo); font-size: 13px; font-weight: 600;
+       text-transform: uppercase; letter-spacing: .07em; color: var(--tinta-2);
+       margin: 0 0 12px; }
+
+  /* ---------- la cabaña ---------- */
+  .foto { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover;
+          background: linear-gradient(160deg, #3B571C, #C9DE9B); }
+  .estancia { padding: 15px 16px; }
+  .estancia .nombre { font-family: var(--titulo); font-size: 19px; font-weight: 700;
+                      line-height: 1.2; margin-bottom: 2px; }
+  .estancia .zona { font-size: 12.5px; color: var(--tinta-2); margin-bottom: 13px; }
+  .fechas { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+            gap: 10px; border-top: 1px solid var(--linea); padding-top: 13px; }
+  .fechas .f .et { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em;
+                   color: var(--tinta-2); }
+  .fechas .f .d  { font-family: var(--titulo); font-size: 16px; font-weight: 600; }
+  .fechas .f .h  { font-size: 11.5px; color: var(--tinta-2); }
+  .fechas .noches { font-size: 11px; color: var(--verde); background: var(--verde-claro);
+                    border-radius: 99px; padding: 3px 9px; white-space: nowrap;
+                    font-weight: 600; }
+  .fechas .der { text-align: right; }
+  .personas { font-size: 12.5px; color: var(--tinta-2); margin-top: 11px;
+              border-top: 1px solid var(--linea); padding-top: 11px; }
+
+  /* ---------- el saldo ---------- */
+  .saldo { text-align: center; padding: 22px 16px 18px; }
+  .saldo .et { font-size: 12px; text-transform: uppercase; letter-spacing: .08em;
+               color: var(--tinta-2); }
+  .saldo .n { font-family: var(--titulo); font-size: 40px; font-weight: 700;
+              line-height: 1.05; margin: 5px 0 2px; letter-spacing: -.02em; }
+  .saldo .n.cero { color: var(--verde); }
+  .saldo .pie { font-size: 13px; color: var(--tinta-2); }
+
+  .barra { height: 9px; border-radius: 99px; background: var(--verde-claro);
+           overflow: hidden; margin: 14px 0 8px; }
+  .barra > i { display: block; height: 100%; border-radius: 99px;
+               background: linear-gradient(90deg, var(--verde-2), var(--verde)); }
+  .barra-pie { display: flex; justify-content: space-between; font-size: 12px;
+               color: var(--tinta-2); }
+  .barra-pie b { color: var(--tinta); font-weight: 600; }
+
+  .renglones { border-top: 1px solid var(--linea); margin-top: 15px; padding-top: 4px; }
+  .r { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0;
+       font-size: 14px; }
+  .r .c { color: var(--tinta-2); }
+  .r .v { font-variant-numeric: tabular-nums; font-weight: 500; }
+  .r.total { border-top: 1px solid var(--linea); margin-top: 4px; padding-top: 11px;
+             font-weight: 700; font-size: 15.5px; }
+  .r.total .c { color: var(--tinta); }
+
+  /* ---------- avisos ---------- */
+  .aviso { display: flex; gap: 10px; align-items: flex-start; border-radius: 13px;
+           padding: 12px 14px; font-size: 13.5px; line-height: 1.5; margin-bottom: 14px; }
+  .aviso .ic { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+  .aviso b { font-weight: 700; }
+  .aviso.urge { background: var(--ambar-suave); color: #6B4705;
+                border: 1px solid #F0D49A; }
+  .aviso.mal  { background: var(--rojo-suave); color: #7A2112;
+                border: 1px solid #F0C4BA; }
+  .aviso.bien { background: var(--verde-claro); color: #3C5A11;
+                border: 1px solid #CFE0A8; }
+
+  /* ---------- cuentas ---------- */
+  .cuenta { border: 1px solid var(--linea); border-radius: 13px; padding: 13px 14px;
+            margin-bottom: 10px; background: #FDFDFB; }
+  .cuenta .banco { font-family: var(--titulo); font-weight: 600; font-size: 15px;
+                   margin-bottom: 9px; }
+  .dato { display: flex; align-items: center; gap: 10px; padding: 8px 0;
+          border-top: 1px dashed var(--linea); }
+  .dato:first-of-type { border-top: 0; }
+  .dato .q { flex: 1; min-width: 0; }
+  .dato .et { display: block; font-size: 10.5px; text-transform: uppercase;
+              letter-spacing: .07em; color: var(--tinta-2); line-height: 1.4; }
+  .dato .v { display: block; font-size: 15px; font-weight: 600; letter-spacing: .02em;
+             font-variant-numeric: tabular-nums; line-height: 1.35;
+             overflow-wrap: anywhere; }
+  .copiar { flex: none; border: 1px solid var(--linea); background: var(--blanco);
+            color: var(--verde); font: inherit; font-size: 11.5px; font-weight: 600;
+            border-radius: 8px; padding: 5px 10px; cursor: pointer; min-width: 62px; }
+  .copiar:active { transform: scale(.97); }
+  .copiar.listo { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .nota-cta { font-size: 12.5px; color: var(--tinta-2); margin-top: 9px;
+              padding-top: 9px; border-top: 1px dashed var(--linea); }
+
+  /* ---------- botones ---------- */
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px;
+         width: 100%; padding: 14px 16px; font: inherit; font-weight: 600; font-size: 15px;
+         border-radius: 13px; border: 1px solid transparent; cursor: pointer;
+         text-decoration: none; }
+  .btn.primario { background: var(--verde); color: #fff; }
+  .btn.primario:active { background: #456414; }
+  .btn.suave { background: var(--blanco); color: var(--verde); border-color: var(--linea); }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+
+  /* ---------- historial ---------- */
+  .mov { display: flex; gap: 11px; align-items: flex-start; padding: 12px 0;
+         border-top: 1px solid var(--linea); }
+  .mov:first-of-type { border-top: 0; padding-top: 2px; }
+  .punto { width: 9px; height: 9px; border-radius: 50%; flex: none; margin-top: 6px; }
+  .punto.validado { background: var(--verde); }
+  .punto.pendiente { background: var(--ambar); }
+  .punto.rechazado { background: var(--rojo); }
+  .punto.revertido { background: #9AA18C; }
+  .mov .q { flex: 1; }
+  .mov .t { font-weight: 600; font-size: 14.5px; }
+  .mov .s { font-size: 12.5px; color: var(--tinta-2); }
+  .mov .s.rechazo { color: var(--rojo); }
+  .mov .m { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+  .mov .m.neg { color: var(--tinta-2); }
+  .etq { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .05em;
+         text-transform: uppercase; border-radius: 99px; padding: 2px 8px; margin-left: 6px;
+         vertical-align: 1px; }
+  .etq.validado { background: var(--verde-claro); color: #3C5A11; }
+  .etq.pendiente { background: var(--ambar-suave); color: #6B4705; }
+  .etq.rechazado { background: var(--rojo-suave); color: #7A2112; }
+  .etq.revertido { background: #EFEFE8; color: #5F6B50; }
+
+  /* ---------- formulario ---------- */
+  .campo { margin-bottom: 12px; }
+  .campo label { display: block; font-size: 12.5px; font-weight: 600;
+                 color: var(--tinta-2); margin-bottom: 5px; }
+  .campo input, .campo select, .campo textarea {
+    width: 100%; padding: 12px 13px; font: inherit; font-size: 16px;
+    border: 1px solid var(--linea); border-radius: 11px; background: var(--blanco);
+    color: var(--tinta);
+  }
+  .campo input:focus, .campo select:focus, .campo textarea:focus {
+    outline: 2px solid var(--verde-2); outline-offset: -1px; border-color: var(--verde-2);
+  }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .suelta { background: var(--verde-claro); border: 1.5px dashed #C2D79A;
+            border-radius: 13px; padding: 20px 14px; text-align: center;
+            color: var(--verde); font-weight: 600; font-size: 14px; cursor: pointer;
+            position: relative; }
+  .suelta input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .suelta small { display: block; font-weight: 400; color: var(--tinta-2);
+                  font-size: 12px; margin-top: 4px; }
+  .vista-previa { margin-top: 10px; display: flex; gap: 10px; align-items: center;
+                  border: 1px solid var(--linea); border-radius: 11px; padding: 9px; }
+  .vista-previa img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px;
+                      flex: none; background: var(--verde-claro); }
+  .vista-previa .n { flex: 1; font-size: 13px; word-break: break-all; }
+  .vista-previa button { border: 0; background: none; color: var(--rojo); font: inherit;
+                         font-size: 12.5px; cursor: pointer; font-weight: 600; }
+
+  .contacto { text-align: center; padding: 8px 0 0; color: var(--tinta-2);
+              font-size: 13px; }
+  .contacto a { color: var(--verde); font-weight: 600; text-decoration: none; }
+
+  .cargando { text-align: center; padding: 70px 20px; color: var(--tinta-2); }
+  .giro { width: 26px; height: 26px; border: 3px solid var(--verde-claro);
+          border-top-color: var(--verde); border-radius: 50%; margin: 0 auto 14px;
+          animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+
+  .fin { text-align: center; font-size: 11.5px; color: #9AA18C; margin-top: 22px;
+         line-height: 1.6; }
+
+  @media (min-width: 540px) {
+    body { padding-bottom: 56px; }
+    h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="marca">
+  <div class="hoja">
+    <svg class="jaguar" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M8 16c0-5 3-9 7-9l3 4h12l3-4c4 0 7 4 7 9 0 3-1 5-1 7 2 3 3 6 3 9 0 7-7 12-18 12S6 39 6 32c0-3 1-6 3-9 0-2-1-4-1-7z" fill="currentColor"/>
+      <ellipse cx="18" cy="27" rx="2.6" ry="3.1" fill="#FAF8EF"/>
+      <ellipse cx="30" cy="27" rx="2.6" ry="3.1" fill="#FAF8EF"/>
+      <circle cx="18" cy="27.6" r="1.3" fill="#1E2616"/>
+      <circle cx="30" cy="27.6" r="1.3" fill="#1E2616"/>
+      <path d="M24 33.5l-2.2 1.8h4.4L24 33.5z" fill="#FAF8EF"/>
+      <path d="M24 36v2M21 38.5c1 .8 2 1.2 3 1.2s2-.4 3-1.2" stroke="#FAF8EF" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <small>El Cielo</small>
+      <b>Adventures</b>
+    </div>
+    <span class="folio" id="folio" hidden></span>
+  </div>
+</header>
+
+<main class="hoja" id="todo">
+  <div class="cargando"><div class="giro"></div>Abriendo tu información…</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s) { return document.querySelector(s); };
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var sb = null, D = null, archivo = null, enviando = false;
+
+  function cliente() {
+    if (!sb) sb = window.supabase.createClient(CONFIG.url, CONFIG.key, {
+      auth: { persistSession: false, autoRefreshToken: false } });
+    return sb;
+  }
+
+  /* ---------- formato ---------- */
+  var MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  function dinero(n) {
+    n = Number(n || 0);
+    return '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+  function fecha(f) {
+    if (!f) return '';
+    var p = String(f).slice(0, 10).split('-');
+    return Number(p[2]) + ' ' + MESES[Number(p[1]) - 1];
+  }
+  function fechaLarga(f) {
+    if (!f) return '';
+    var p = String(f).slice(0, 10).split('-');
+    return Number(p[2]) + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio',
+      'agosto','septiembre','octubre','noviembre','diciembre'][Number(p[1]) - 1];
+  }
+  function dias(f) {
+    if (!f) return null;
+    var hoy = new Date(); hoy.setHours(12, 0, 0, 0);
+    var d = new Date(String(f).slice(0, 10) + 'T12:00:00');
+    return Math.round((d - hoy) / 86400000);
+  }
+  function h(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+
+  var IC = {
+    reloj: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>',
+    alerta: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l9 16H3L12 4z" stroke-linejoin="round"/><path d="M12 10v4M12 17.2v.1" stroke-linecap="round"/></svg>',
+    palomita: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12.5l5.2 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    subir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2.5A1.5 1.5 0 005.5 20h13a1.5 1.5 0 001.5-1.5V16" stroke-linecap="round"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1012 2zm5.8 14.2c-.2.7-1.2 1.3-2 1.4-.5.1-1.2.1-3.6-.8-3-1.3-5-4.4-5.1-4.6-.2-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .7.5l.9 2.2c.1.2.1.4 0 .6l-.4.6-.3.3c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1c.2-.2.4-.2.6-.1l2.1 1c.3.1.4.2.5.3.1.2.1.8-.1 1.5z"/></svg>'
+  };
+
+  /* ---------- pintar ---------- */
+  function error(titulo, texto) {
+    $('#todo').innerHTML =
+      '<h1>' + h(titulo) + '</h1>' +
+      '<p class="saluda">' + h(texto) + '</p>' +
+      '<div class="tarjeta"><div class="cuerpo contacto">' +
+        '¿Necesitas ayuda? Escríbenos por WhatsApp y te mandamos tu enlace otra vez.' +
+      '</div></div>';
+  }
+
+  function pintar() {
+    var d = D.dinero;
+    var saldo = Number(d.saldo), aFavor = Number(d.a_favor);
+    // Lo que le toca pagar AHORA. Si todavía no cubre el anticipo, es el
+    // anticipo, no el total: pedirle el total completo para apartar espanta.
+    var ahora = d.anticipo_cubierto
+      ? saldo
+      : Math.max(0, Math.min(Number(d.anticipo) - Number(d.neto), saldo));
+    var vence = d.vence, faltan = vence ? dias(vence) : null;
+    var llegada = dias(D.llegada);
+
+    $('#folio').textContent = D.folio || '';
+    $('#folio').hidden = !D.folio;
+
+    var html = '';
+
+    /* ---- saludo ---- */
+    html += '<h1>Información de pago</h1>';
+    html += '<p class="saluda">Hola, ' + h(String(D.nombre || '').split(' ')[0]) +
+            '. Aquí está todo lo de tu reservación, siempre al día.</p>';
+
+    /* ---- la estancia ---- */
+    html += '<div class="tarjeta">';
+    if (D.foto) {
+      html += '<img class="foto" src="' + h(CONFIG.url + '/storage/v1/object/public/cabanas/' +
+              String(D.foto).split('/').map(encodeURIComponent).join('/')) +
+              '" alt="' + h(D.cabana) + '" onerror="this.remove()">';
+    }
+    html += '<div class="estancia">' +
+      '<div class="nombre">' + h(D.cabana) + '</div>' +
+      '<div class="zona">' + (D.zona === 'alta' ? 'Ejido San José · zona alta'
+                            : D.zona === 'baja' ? 'Gómez Farías · zona baja' : 'El Cielo, Tamaulipas') +
+      (llegada !== null && llegada > 0 && !D.cancelada ? ' · faltan ' + llegada + ' días' : '') + '</div>' +
+      '<div class="fechas">' +
+        '<div class="f"><div class="et">Llegada</div><div class="d">' + fecha(D.llegada) + '</div>' +
+          (D.hora_entrada ? '<div class="h">desde ' + h(D.hora_entrada) + '</div>' : '') + '</div>' +
+        '<span class="noches">' + (D.noches || 1) + (D.noches === 1 ? ' noche' : ' noches') + '</span>' +
+        '<div class="f der"><div class="et">Salida</div><div class="d">' + fecha(D.salida) + '</div>' +
+          (D.hora_salida ? '<div class="h">hasta ' + h(D.hora_salida) + '</div>' : '') + '</div>' +
+      '</div>' +
+      '<div class="personas">' + (D.personas || 1) +
+        (D.personas === 1 ? ' huésped' : ' huéspedes') +
+        (D.folio ? ' · folio ' + h(D.folio) : '') + '</div>' +
+    '</div></div>';
+
+    /* ---- el saldo, grande ---- */
+    var etiqueta = 'Saldo pendiente', pie = '';
+    if (D.cancelada) { etiqueta = 'Reservación cancelada'; }
+    else if (saldo <= 0 && aFavor > 0) { etiqueta = 'Saldo a favor'; pie = 'Tienes ' + dinero(aFavor) + ' de más. Nos pondremos en contacto.'; }
+    else if (saldo <= 0) { etiqueta = 'Todo pagado'; pie = 'No tienes nada pendiente. ¡Te esperamos!'; }
+    else if (d.estado === 'por_validar') { pie = 'Estamos revisando tu comprobante.'; }
+    else if (!d.anticipo_cubierto) { pie = 'Para apartar tu fecha, paga ahora ' + dinero(ahora) + '.'; }
+
+    html += '<div class="tarjeta"><div class="saldo">' +
+      '<div class="et">' + etiqueta + '</div>' +
+      '<div class="n' + (saldo <= 0 ? ' cero' : '') + '">' +
+        (saldo <= 0 && aFavor > 0 ? dinero(aFavor) : dinero(saldo)) + '</div>' +
+      (pie ? '<div class="pie">' + h(pie) + '</div>' : '') +
+      '</div><div class="cuerpo" style="padding-top:0">' +
+      '<div class="barra"><i style="width:' + Math.max(d.avance, saldo <= 0 ? 100 : 2) + '%"></i></div>' +
+      '<div class="barra-pie"><span>Pagado <b>' + dinero(d.neto) + '</b></span>' +
+        '<span>de <b>' + dinero(d.total) + '</b></span></div>' +
+      '<div class="renglones">' +
+        '<div class="r"><span class="c">Hospedaje</span><span class="v">' + dinero(d.hospedaje) + '</span></div>' +
+        (Number(d.servicios) > 0 ? '<div class="r"><span class="c">Servicios adicionales</span><span class="v">' + dinero(d.servicios) + '</span></div>' : '') +
+        (Number(d.descuento) > 0 ? '<div class="r"><span class="c">Descuento</span><span class="v">−' + dinero(d.descuento) + '</span></div>' : '') +
+        '<div class="r"><span class="c">Pagado y confirmado</span><span class="v">−' + dinero(d.neto) + '</span></div>' +
+        (Number(d.reportado) > 0 ? '<div class="r"><span class="c">Reportado, en revisión</span><span class="v">' + dinero(d.reportado) + '</span></div>' : '') +
+        '<div class="r total"><span class="c">' + (saldo <= 0 ? 'Saldo' : 'Te falta') + '</span>' +
+          '<span class="v">' + dinero(Math.max(saldo, 0)) + '</span></div>' +
+      '</div></div></div>';
+
+    /* ---- avisos según el estado ---- */
+    if (D.cancelada) {
+      html += aviso('mal', IC.alerta, '<b>Esta reservación está cancelada.</b> ' +
+        'No necesitas hacer ningún pago. Si tienes dudas sobre una devolución, escríbenos.');
+    } else if (Number(d.reportado) > 0) {
+      html += aviso('urge', IC.reloj, '<b>Recibimos tu comprobante.</b> ' +
+        'Lo estamos revisando con el banco. Tu saldo se actualiza en cuanto lo confirmemos, ' +
+        'normalmente el mismo día.');
+    } else if (d.vencido) {
+      html += aviso('mal', IC.alerta, '<b>Tu pago venció el ' + h(fechaLarga(vence)) + '.</b> ' +
+        'Escríbenos para ponernos de acuerdo y no perder tu fecha.');
+    } else if (saldo > 0 && faltan !== null && faltan <= 3) {
+      html += aviso('urge', IC.reloj, '<b>Tu pago vence ' +
+        (faltan === 0 ? 'hoy' : faltan === 1 ? 'mañana' : 'en ' + faltan + ' días') +
+        ',</b> el ' + h(fechaLarga(vence)) + '.');
+    } else if (saldo <= 0) {
+      html += aviso('bien', IC.palomita, '<b>Tu reservación está pagada por completo.</b> ' +
+        'Nos vemos el ' + h(fechaLarga(D.llegada)) + '.');
+    } else if (vence) {
+      html += aviso('urge', IC.reloj, 'Fecha límite de tu siguiente pago: <b>' +
+        h(fechaLarga(vence)) + '</b>.');
+    }
+
+    var rechazado = (D.movimientos || []).filter(function (m) { return m.estado === 'rechazado'; })[0];
+    if (rechazado && saldo > 0) {
+      html += aviso('mal', IC.alerta, '<b>Un comprobante no se pudo confirmar.</b> ' +
+        h(rechazado.motivo || '') + ' Puedes mandarnos otro aquí abajo.');
+    }
+
+    /* ---- a dónde pagar ---- */
+    if (saldo > 0 && !D.cancelada && (D.cuentas || []).length) {
+      html += '<div class="tarjeta"><div class="cuerpo">' +
+        '<h2>A dónde transferir</h2>' +
+        (!d.anticipo_cubierto
+          ? '<p style="margin:-4px 0 12px;font-size:13.5px;color:var(--tinta-2)">' +
+            'Para apartar la fecha basta el anticipo de <b style="color:var(--tinta)">' +
+            dinero(ahora) + '</b>. El resto lo liquidas antes de llegar.</p>'
+          : '') +
+        D.cuentas.map(function (c, i) {
+          return '<div class="cuenta">' +
+            '<div class="banco">' + h(c.banco) + '</div>' +
+            dato('Beneficiario', c.beneficiario, 'b' + i) +
+            (c.clabe  ? dato('CLABE', c.clabe, 'c' + i) : '') +
+            (c.cuenta ? dato('Cuenta', c.cuenta, 'n' + i) : '') +
+            dato('Concepto', D.referencia_pago, 'r' + i) +
+            dato(d.anticipo_cubierto ? 'Importe' : 'Anticipo',
+                 String(Math.max(ahora, 0)), 'i' + i, dinero(ahora)) +
+            (c.instrucciones ? '<div class="nota-cta">' + h(c.instrucciones) + '</div>' : '') +
+          '</div>';
+        }).join('') +
+        '<div class="nota-cta" style="border:0;padding-top:4px">Aceptamos transferencia ' +
+          'bancaria y efectivo al llegar. Si pagas en efectivo, avísanos por WhatsApp.</div>' +
+      '</div></div>';
+
+      html += '<div class="tarjeta"><div class="cuerpo">' +
+        '<h2>Ya transferí</h2>' +
+        '<p style="margin:-4px 0 13px;font-size:13.5px;color:var(--tinta-2)">' +
+          'Mándanos tu comprobante y lo confirmamos. Tu saldo se actualiza cuando lo revisemos.</p>' +
+        '<button class="btn primario" id="abrir-forma">' + IC.subir + 'Subir mi comprobante</button>' +
+        '<div id="forma" hidden></div>' +
+      '</div></div>';
+    }
+
+    /* ---- historial ---- */
+    if ((D.movimientos || []).length) {
+      html += '<div class="tarjeta"><div class="cuerpo">' +
+        '<h2>Tus movimientos</h2>' +
+        D.movimientos.map(function (m) {
+          var neg = Number(m.monto) < 0;
+          var nom = { anticipo: 'Anticipo', liquidacion: 'Liquidación',
+                      transporte: 'Transporte', evento: 'Evento', otro: 'Pago' }[m.concepto] || 'Pago';
+          var sub = { validado: 'Confirmado', pendiente: 'En revisión',
+                      rechazado: 'No se pudo confirmar', revertido: 'Revertido' }[m.estado] || '';
+          return '<div class="mov">' +
+            '<span class="punto ' + h(m.estado) + '"></span>' +
+            '<div class="q"><div class="t">' + (neg ? 'Devolución' : nom) +
+              '<span class="etq ' + h(m.estado) + '">' + h(sub) + '</span></div>' +
+              '<div class="s">' + h(fechaLarga(m.fecha)) +
+              (m.referencia ? ' · ref. ' + h(m.referencia) : '') + '</div>' +
+              (m.estado === 'rechazado' && m.motivo
+                ? '<div class="s rechazo">' + h(m.motivo) + '</div>' : '') +
+            '</div>' +
+            '<div class="m' + (neg ? ' neg' : '') + '">' +
+              (neg ? '−' : '') + dinero(Math.abs(m.monto)) + '</div>' +
+          '</div>';
+        }).join('') +
+      '</div></div>';
+    }
+
+    /* ---- contacto ---- */
+    if (D.contacto) {
+      html += '<a class="btn suave" href="https://wa.me/52' + h(D.contacto) +
+        '?text=' + encodeURIComponent('Hola, tengo una duda de mi reservación ' + (D.folio || '')) +
+        '" target="_blank" rel="noopener">' + IC.wa + 'Escríbenos por WhatsApp</a>';
+    }
+
+    html += '<p class="fin">Este enlace es solo tuyo. No lo compartas.<br>' +
+      'El Cielo Adventures · Reserva de la Biosfera El Cielo, Tamaulipas</p>';
+
+    $('#todo').innerHTML = html;
+
+    var ab = $('#abrir-forma');
+    if (ab) ab.addEventListener('click', abrirForma);
+    document.querySelectorAll('.copiar').forEach(function (b) {
+      b.addEventListener('click', function () { copiar(b); });
+    });
+  }
+
+  function aviso(clase, icono, texto) {
+    return '<div class="aviso ' + clase + '">' + icono + '<div>' + texto + '</div></div>';
+  }
+  function dato(etiqueta, valor, id, mostrar) {
+    if (!valor) return '';
+    return '<div class="dato"><span class="q">' +
+      '<span class="et">' + h(etiqueta) + '</span>' +
+      '<span class="v">' + h(mostrar || valor) + '</span></span>' +
+      '<button class="copiar" data-v="' + h(valor) + '">Copiar</button></div>';
+  }
+
+  function copiar(b) {
+    var t = b.dataset.v;
+    var hecho = function () {
+      b.textContent = 'Copiado'; b.classList.add('listo');
+      setTimeout(function () { b.textContent = 'Copiar'; b.classList.remove('listo'); }, 1600);
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(hecho, function () { aMano(t, hecho); });
+    else aMano(t, hecho);
+  }
+  function aMano(t, hecho) {
+    var a = document.createElement('textarea');
+    a.value = t; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); hecho(); } catch (e) { /* ni modo */ }
+    document.body.removeChild(a);
+  }
+
+  /* ---------- subir comprobante ---------- */
+  function abrirForma() {
+    var c = $('#forma'); var b = $('#abrir-forma');
+    if (!c.hidden) { c.hidden = true; b.hidden = false; return; }
+    b.hidden = true; c.hidden = false;
+    c.innerHTML =
+      '<div class="dos">' +
+        '<div class="campo"><label for="f-monto">Importe transferido</label>' +
+          '<input id="f-monto" type="number" inputmode="decimal" min="1" step="any" value="' +
+          Math.max(Number(D.dinero.anticipo_cubierto ? D.dinero.saldo
+                          : Math.min(Number(D.dinero.anticipo) - Number(D.dinero.neto),
+                                     Number(D.dinero.saldo))), 0) + '"></div>' +
+        '<div class="campo"><label for="f-fecha">Fecha</label>' +
+          '<input id="f-fecha" type="date" value="' + new Date().toISOString().slice(0, 10) + '"></div>' +
+      '</div>' +
+      '<div class="campo"><label for="f-metodo">Cómo pagaste</label>' +
+        '<select id="f-metodo"><option value="transferencia">Transferencia</option>' +
+        '<option value="deposito">Depósito en ventanilla</option>' +
+        '<option value="efectivo">Efectivo</option>' +
+        '<option value="tarjeta">Tarjeta</option></select></div>' +
+      '<div class="campo"><label for="f-ref">Referencia del banco (opcional)</label>' +
+        '<input id="f-ref" placeholder="Número de operación"></div>' +
+      '<div class="suelta" id="suelta">Toma una foto o escoge el archivo' +
+        '<small>JPG, PNG o PDF · hasta 10 MB</small>' +
+        '<input id="f-archivo" type="file" accept="image/*,application/pdf"></div>' +
+      '<div id="previa"></div>' +
+      '<div class="campo" style="margin-top:12px"><label for="f-nota">Algo que debamos saber (opcional)</label>' +
+        '<textarea id="f-nota" rows="2" placeholder="La transferencia la hizo mi esposo"></textarea></div>' +
+      '<button class="btn primario" id="f-enviar">Enviar comprobante</button>' +
+      '<div id="f-msg"></div>';
+    $('#f-archivo').addEventListener('change', escogio);
+    $('#f-enviar').addEventListener('click', enviar);
+  }
+
+  function escogio(e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.size > 10 * 1024 * 1024) {
+      $('#previa').innerHTML = '<div class="aviso mal" style="margin-top:10px">' + IC.alerta +
+        '<div>Ese archivo pesa ' + (f.size / 1048576).toFixed(1) +
+        ' MB y el máximo son 10 MB. Si es una foto, tómala en calidad normal.</div></div>';
+      e.target.value = ''; archivo = null; return;
+    }
+    archivo = f;
+    var img = f.type.indexOf('image/') === 0 ? URL.createObjectURL(f) : '';
+    $('#previa').innerHTML = '<div class="vista-previa">' +
+      (img ? '<img src="' + img + '" alt="">' : '<img alt="" style="display:grid">') +
+      '<span class="n">' + h(f.name) + '</span>' +
+      '<button type="button" id="quitar">Quitar</button></div>';
+    $('#quitar').addEventListener('click', function () {
+      archivo = null; $('#previa').innerHTML = ''; $('#f-archivo').value = '';
+    });
+  }
+
+  function enviar() {
+    if (enviando) return;
+    var monto = Number($('#f-monto').value);
+    var msg = $('#f-msg');
+    if (!monto || monto <= 0) {
+      msg.innerHTML = '<div class="aviso mal" style="margin-top:12px">' + IC.alerta +
+        '<div>Escribe cuánto transferiste.</div></div>';
+      return;
+    }
+    enviando = true;
+    var b = $('#f-enviar');
+    b.disabled = true; b.textContent = 'Enviando…';
+    msg.innerHTML = '';
+
+    var ruta = null;
+    var paso = Promise.resolve();
+    if (archivo) {
+      var ext = (archivo.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      ruta = 'entrada/' + Date.now() + '-' + Math.random().toString(36).slice(2, 9) + '.' + ext;
+      paso = cliente().storage.from('comprobantes').upload(ruta, archivo, {
+        contentType: archivo.type || undefined, upsert: false });
+    }
+
+    paso.then(function (r) {
+      if (r && r.error) { ruta = null; }   // si el archivo falla, el movimiento igual se registra
+      return cliente().rpc('portal_comprobante', {
+        p_token: token,
+        p_monto: monto,
+        p_fecha: $('#f-fecha').value || null,
+        p_metodo: $('#f-metodo').value,
+        p_referencia: $('#f-ref').value || null,
+        p_ruta: ruta,
+        p_tipo: archivo ? archivo.type : null,
+        p_nota: $('#f-nota').value || null,
+        p_idem: null
+      });
+    }).then(function (r) {
+      enviando = false;
+      if (r.error || (r.data && r.data.error)) {
+        b.disabled = false; b.textContent = 'Enviar comprobante';
+        msg.innerHTML = '<div class="aviso mal" style="margin-top:12px">' + IC.alerta +
+          '<div>No se pudo enviar. Revisa tu conexión e inténtalo otra vez, ' +
+          'o mándanos el comprobante por WhatsApp.</div></div>';
+        return;
+      }
+      cargar();
+    }).catch(function () {
+      enviando = false;
+      b.disabled = false; b.textContent = 'Enviar comprobante';
+      msg.innerHTML = '<div class="aviso mal" style="margin-top:12px">' + IC.alerta +
+        '<div>No se pudo enviar. Revisa tu conexión e inténtalo otra vez.</div></div>';
+    });
+  }
+
+  /* ---------- arranque ---------- */
+  function cargar() {
+    if (!token) {
+      error('Falta tu enlace', 'Abre el enlace completo que te mandamos por WhatsApp.');
+      return;
+    }
+    cliente().rpc('portal_datos', { p_token: token }).then(function (r) {
+      if (r.error) {
+        error('No pudimos abrir tu información', 'Revisa tu conexión e inténtalo de nuevo.');
+        return;
+      }
+      var d = r.data;
+      if (!d || d.error) {
+        var m = {
+          vencido:  ['Este enlace ya venció', 'Escríbenos por WhatsApp y te mandamos uno nuevo.'],
+          revocado: ['Este enlace ya no está activo', 'Escríbenos por WhatsApp y te mandamos uno nuevo.'],
+          no_existe:['No encontramos esa reservación', 'Revisa que hayas abierto el enlace completo.']
+        }[d && d.error] || ['No encontramos esa reservación', 'Revisa que hayas abierto el enlace completo.'];
+        error(m[0], m[1]);
+        return;
+      }
+      D = d; archivo = null;
+      pintar();
+      window.scrollTo(0, 0);
+    });
+  }
+
+  cargar();
+})();
+</script>
+</body>
+</html>

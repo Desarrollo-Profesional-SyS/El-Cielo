@@ -173,6 +173,8 @@ declare
   d    jsonb;
   movs jsonb;
   ctas jsonb;
+  foto text;
+  tel  text;
 begin
   select * into a from reserva_acceso where token = p_token;
   if not found then return jsonb_build_object('error', 'no_existe'); end if;
@@ -191,6 +193,19 @@ begin
   select * into cli from clientes where id = r.cliente_id;
 
   d := dinero_reserva(r.id);
+
+  -- La primera foto de la cabaña, de las que ya subió el equipo. Si no hay,
+  -- el portal muestra un fondo de la marca: nunca una foto genérica de
+  -- internet, que crearía una expectativa falsa de la cabaña contratada.
+  -- Ojo con el alias: `a` ya es la variable reserva_acceso de arriba, así que
+  -- la tabla va con otro nombre o PL/pgSQL lee la variable.
+  select ar.ruta into foto
+    from archivos ar
+   where ar.cabana_id = r.cabana_id and ar.tipo = 'foto'
+   order by ar.orden, ar.subido_en limit 1;
+
+  -- El WhatsApp de atención sale de Ajustes, no está escrito en el código.
+  select j.valor #>> '{}' into tel from ajustes j where j.clave = 'whatsapp_atencion';
 
   -- Historial que ve el cliente: sin notas internas, sin motivos sin autorizar.
   select coalesce(jsonb_agg(x order by x->>'fecha' desc), '[]'::jsonb) into movs from (
@@ -239,6 +254,8 @@ begin
     'dinero',    d,
     'movimientos', movs,
     'cuentas',   ctas,
+    'foto',      foto,
+    'contacto',  tel,
     'referencia_pago', r.folio);
 end $$;
 
@@ -511,7 +528,26 @@ begin
 
   -- La tabla de accesos NO se expone: solo se toca por las funciones de arriba.
   revoke all on reserva_acceso from anon;
+
+  -- El huésped necesita poder dejar su comprobante, pero NADA más: puede
+  -- escribir dentro de 'entrada/', y no puede leer, listar ni borrar nada.
+  -- Así no ve los comprobantes de otros ni los suyos una vez subidos.
+  if exists (select 1 from information_schema.tables
+              where table_schema = 'storage' and table_name = 'objects') then
+    begin
+      execute 'drop policy if exists "comprobantes deja el huesped" on storage.objects';
+      execute 'create policy "comprobantes deja el huesped" on storage.objects
+                 for insert to anon
+                 with check (bucket_id = ''comprobantes'' and name like ''entrada/%'')';
+    exception when others then
+      raise notice 'No se pudo abrir la entrada de comprobantes: %', sqlerrm;
+    end;
+  end if;
 end $permisos$;
+
+-- Que la capa web vuelva a leer el esquema, si no las funciones nuevas no
+-- aparecen hasta que el proyecto se reinicia.
+notify pgrst, 'reload schema';
 
 -- Poner al día el estado de pago de todo lo que ya existe.
 do $aldia$
