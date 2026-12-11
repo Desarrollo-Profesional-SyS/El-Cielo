@@ -845,6 +845,13 @@ window.Datos = (function () {
                 bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
                 publicaciones: publicaciones, cotizaciones: cotizaciones, faq: faq,
                 incidencias: incidencias, historial: historial, archivos: archivos,
+                // Los servicios tal cual vienen de la base. El catálogo de arriba
+                // está pensado para el cotizador; esto es para el editor del
+                // portal, que necesita el id real y los campos nuevos.
+                serviciosCrudos: (t.servicios || []).map(x => ({
+                  id: x.id, clave: idDe(x), nombre: x.nombre, tipo: x.tipo,
+                  descripcion: x.descripcion || '', duracion: x.duracion || '',
+                  zona: x.zona || '', mostrar_portal: !!x.mostrar_portal })),
                 sig: cont.sig || leads.length + 1, sigE: cont.sigE || eventos.length + 1,
                 sigM: cont.sigM || metas.length + 1, sigX: cont.sigX || 100 };
 
@@ -1103,6 +1110,55 @@ window.Datos = (function () {
     return data.signedUrl;
   }
 
+  // Tours que los huéspedes pidieron desde su portal.
+  async function solicitudes() {
+    const { data, error } = await cliente().from('v_solicitudes').select('*');
+    if (error) { if (sinPermiso(error)) return []; throw new Error(error.message); }
+    return (data || []).map(x => ({
+      id: x.id, reservaId: x.reservacion_id, folio: x.folio, cliente: x.cliente,
+      celular: x.celular || x.celular_reserva, cabana: x.cabana, llegada: x.fecha_llegada,
+      servicio: x.nombre_servicio, personas: x.personas, nota: x.nota,
+      precio: Number(x.precio || 0), cobro: x.cobro,
+      creada: x.creada, horas: x.horas_esperando
+    }));
+  }
+
+  async function atenderSolicitud(id, estado, respuesta) {
+    const { data, error } = await cliente().rpc('atender_solicitud', {
+      p_id: id, p_estado: estado, p_respuesta: respuesta || null });
+    if (error) throw new Error(mensajeClaro(error));
+    return data;
+  }
+
+  // Las políticas de la casa, para leerlas y editarlas desde Ajustes.
+  async function politicas() {
+    const { data, error } = await cliente().from('politicas').select('*').order('orden');
+    if (error) { if (sinPermiso(error)) return []; throw new Error(error.message); }
+    return data || [];
+  }
+
+  async function guardarPolitica(id, campos) {
+    const { error } = await cliente().from('politicas')
+      .update(Object.assign({}, campos, { actualizada: new Date().toISOString(),
+                                          actualizada_por: correoUsuario })).eq('id', id);
+    if (error) throw new Error(mensajeClaro(error));
+  }
+
+  // Qué experiencias se le muestran al huésped, y con qué texto.
+  async function guardarExperiencia(id, campos) {
+    const { error } = await cliente().from('servicios').update(campos).eq('id', id);
+    if (error) throw new Error(mensajeClaro(error));
+  }
+
+  // Quién aceptó las condiciones, y cuándo. Solo lectura: no se puede alterar.
+  async function aceptacionesDe(reservaId) {
+    const { data, error } = await cliente().from('aceptaciones')
+      .select('nombre_escrito, cuando, texto').eq('reservacion_id', reservaId)
+      .order('cuando', { ascending: false });
+    if (error) return [];
+    return data || [];
+  }
+
   function mensajeClaro(error) {
     const m = String((error && error.message) || '');
     if (/permiso/i.test(m)) return m;
@@ -1133,6 +1189,12 @@ window.Datos = (function () {
     tablas: () => MAPA.map(m => m.tabla),
     // Pagos del portal: acciones directas, con las reglas de la base.
     comprobantesPendientes: comprobantesPendientes,
+    solicitudes: solicitudes,
+    atenderSolicitud: atenderSolicitud,
+    politicas: politicas,
+    guardarPolitica: guardarPolitica,
+    guardarExperiencia: guardarExperiencia,
+    aceptacionesDe: aceptacionesDe,
     dineroDe: dineroDe,
     validarPago: validarPago,
     rechazarPago: rechazarPago,

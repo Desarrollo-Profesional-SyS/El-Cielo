@@ -554,6 +554,25 @@
                             border: 1px solid var(--line-2); border-radius: 9px;
                             background: var(--bg); color: var(--ink); }
   .buzon .vacio { font-size: 13.5px; color: var(--ink-2); }
+  .buzon.tours { background: var(--accent-soft); border-color: var(--accent); }
+  .buzon.tours .cuantos { background: var(--accent-ink); }
+  /* editor de políticas y experiencias */
+  .pol-ed, .exp-ed { background: var(--panel); border: 1px solid var(--line);
+                     border-radius: 12px; padding: 14px 15px; margin-bottom: 11px; }
+  .pol-ed input[type="text"], .pol-ed textarea, .exp-ed input, .exp-ed textarea {
+    width: 100%; padding: 9px 11px; font: inherit; font-size: 14px;
+    border: 1px solid var(--line-2); border-radius: 9px; background: var(--bg);
+    color: var(--ink); margin-bottom: 8px; }
+  .pol-ed textarea { min-height: 120px; line-height: 1.5; }
+  .pol-ed .enc, .exp-ed .enc { display: flex; align-items: center; gap: 10px;
+                               margin-bottom: 9px; }
+  .pol-ed .enc .et, .exp-ed .enc .et { font-size: 11.5px; color: var(--ink-2);
+                                       text-transform: uppercase; letter-spacing: .06em; }
+  .pol-ed .enc label, .exp-ed .enc label { margin-left: auto; font-size: 13px;
+                                           display: flex; align-items: center; gap: 6px; }
+  .exp-ed .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .obliga { font-size: 11px; font-weight: 700; color: var(--sun-ink);
+            background: var(--sun-soft); border-radius: 99px; padding: 2px 9px; }
   .version { font-size: 12px; color: var(--ink-2); background: var(--panel-2);
              border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; }
 
@@ -932,6 +951,7 @@
     <p class="sub">Todo lo de cada estancia en un solo lugar: quién llega, qué debe,
       el 4x4, la limpieza y los pasos que no se pueden olvidar.</p>
     <div id="comprobantes" hidden></div>
+    <div id="pedidos" hidden></div>
     <div class="op-tiles" id="res-tablero"></div>
     <div id="res-lista"></div>
   </section>
@@ -945,6 +965,7 @@
       <button type="button" data-aj="proveedores" aria-pressed="false">Proveedores</button>
       <button type="button" data-aj="faq" aria-pressed="false">Preguntas frecuentes</button>
       <button type="button" data-aj="fotos" aria-pressed="false">Fotos y PDFs</button>
+      <button type="button" data-aj="portal" aria-pressed="false">Portal del huésped</button>
       <button type="button" data-aj="historial" aria-pressed="false">Historial</button>
       <button type="button" data-aj="equipo" aria-pressed="false" id="aj-btn-equipo" hidden>Equipo</button>
     </nav>
@@ -1001,6 +1022,20 @@
       <div id="fotos-cuerpo"></div>
     </div>
 
+    <div class="aj-panel" id="aj-portal" hidden>
+      <p class="sub">Lo que ve el cliente en su portal: las condiciones de la casa y
+        qué experiencias se le ofrecen. Todo se cambia desde aquí, sin pedirle nada a nadie.</p>
+      <h3 style="font-family:var(--titulo);font-size:17px;margin:22px 0 4px">Condiciones de la casa</h3>
+      <p class="sub" style="margin-top:0">El huésped las lee y acepta escribiendo su nombre.
+        <b>Si cambias un texto, lo que alguien ya aceptó NO cambia:</b> queda guardado lo que
+        esa persona tenía enfrente ese día.</p>
+      <div id="pol-lista"></div>
+      <h3 style="font-family:var(--titulo);font-size:17px;margin:26px 0 4px">Experiencias que se le ofrecen</h3>
+      <p class="sub" style="margin-top:0">Prende las que quieras mostrar. Si el huésped le da
+        a "Me interesa", te llega a la bandeja de Reservas. No se le cobra nada automáticamente.</p>
+      <div id="exp-lista"></div>
+    </div>
+
     <div class="aj-panel" id="aj-historial" hidden>
       <p class="sub">Todo lo que se ha hecho en el sistema, quién lo hizo y a qué hora.
         Esto lo escribe la base de datos sola: nadie puede borrarlo ni cambiarlo,
@@ -1044,7 +1079,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 3 · 11 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 4 · 11 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -2261,6 +2296,87 @@
       }).join('') + '</div>';
   }
 
+  // ---------- tours que los huéspedes pidieron desde su portal ----------
+  let pedidos = [];
+  async function cargarPedidos() {
+    if (!Datos.puedo('reservas')) { pedidos = []; renderPedidos(); return; }
+    try { pedidos = await Datos.solicitudes(); } catch (e) { pedidos = []; }
+    renderPedidos();
+  }
+  function renderPedidos() {
+    const caja = $('#pedidos'); if (!caja) return;
+    caja.hidden = !pedidos.length;
+    if (caja.hidden) { caja.innerHTML = ''; return; }
+    caja.innerHTML = '<div class="buzon tours">' +
+      '<h3>Tours que te pidieron <span class="cuantos">' + pedidos.length + '</span></h3>' +
+      '<p>Le dieron "Me interesa" desde su portal. <b>Nadie les cobró nada:</b> ' +
+      'háblales para ver fechas y confirmar.</p>' +
+      pedidos.map(function (x) {
+        return '<div class="comp">' +
+          '<div class="fila1"><span class="quien">' + h(x.cliente || '') + '</span>' +
+            '<span class="folio">' + h(x.folio || '') + ' · llega ' + h(fmtFecha(x.llegada)) + '</span>' +
+            '<span class="monto">' + fmtMonto(x.precio) + '</span></div>' +
+          '<div class="detalle"><b>' + h(x.servicio) + '</b>' +
+            (x.personas ? ' · ' + x.personas + ' personas' : '') +
+            ' · ' + (x.cobro === 'persona' ? 'por persona' : 'por grupo') +
+            (x.horas != null ? '<span class="espera">' +
+              (x.horas < 1 ? 'recién' : x.horas + ' h') + '</span>' : '') + '</div>' +
+          (x.nota ? '<div class="detalle">Dijo: ' + h(x.nota) + '</div>' : '') +
+          '<div class="acc">' +
+            (x.celular ? '<button class="btn tiny primary" data-act="ped-wa" data-id="' + x.id + '">Hablarle por WhatsApp</button>' : '') +
+            '<button class="btn tiny" data-act="ped-estado" data-id="' + x.id + '" data-e="contactado">Ya le hablé</button>' +
+            '<button class="btn tiny" data-act="ped-estado" data-id="' + x.id + '" data-e="confirmada">Confirmado</button>' +
+            '<button class="btn tiny ghost" data-act="ped-estado" data-id="' + x.id + '" data-e="rechazada">No se pudo</button>' +
+          '</div></div>';
+      }).join('') + '</div>';
+  }
+
+  // ---------- editores del portal (Ajustes) ----------
+  let politicas = [];
+  async function cargarPortal() {
+    if (!Datos.puedo('entrar')) return;
+    try { politicas = await Datos.politicas(); } catch (e) { politicas = []; }
+    renderPortalEd();
+  }
+  function renderPortalEd() {
+    const pl = $('#pol-lista'), el = $('#exp-lista');
+    const puede = Datos.puedo('catalogos');
+    if (pl) pl.innerHTML = politicas.map(function (p) {
+      return '<div class="pol-ed"><div class="enc">' +
+        '<span class="et">Condición</span>' +
+        (p.obligatoria ? '<span class="obliga">clave</span>' : '') +
+        '<label><input type="checkbox" data-act="pol-activa" data-id="' + p.id + '"' +
+          (p.activa ? ' checked' : '') + (puede ? '' : ' disabled') + '> Mostrarla</label></div>' +
+        '<input type="text" data-act="pol-campo" data-id="' + p.id + '" data-campo="titulo" ' +
+          'value="' + h(p.titulo) + '"' + (puede ? '' : ' disabled') + '>' +
+        '<textarea data-act="pol-campo" data-id="' + p.id + '" data-campo="texto"' +
+          (puede ? '' : ' disabled') + '>' + h(p.texto) + '</textarea></div>';
+    }).join('') || '<p class="sub">No hay condiciones cargadas.</p>';
+
+    if (el) {
+      const acts = (S.catalogo.actividades || []).concat(S.catalogo.transporte || []);
+      el.innerHTML = acts.map(function (a) {
+        const sv = (S.serviciosCrudos || []).find(x => String(x.clave) === String(a.id)) || {};
+        return '<div class="exp-ed"><div class="enc">' +
+          '<b>' + h(a.nombre) + '</b><span class="et">' + fmtMonto(a.precio) + '</span>' +
+          '<label><input type="checkbox" data-act="exp-portal" data-id="' + h(String(sv.id || '')) + '"' +
+            (sv.mostrar_portal ? ' checked' : '') + (puede && sv.id ? '' : ' disabled') +
+            '> Mostrar en el portal</label></div>' +
+          '<div class="dos">' +
+            '<input placeholder="Cuánto dura (ej. 3 horas)" data-act="exp-campo" data-campo="duracion" ' +
+              'data-id="' + h(String(sv.id || '')) + '" value="' + h(sv.duracion || '') + '"' +
+              (puede && sv.id ? '' : ' disabled') + '>' +
+            '<input placeholder="Zona (baja / alta, o vacío para las dos)" data-act="exp-campo" ' +
+              'data-campo="zona" data-id="' + h(String(sv.id || '')) + '" value="' + h(sv.zona || '') + '"' +
+              (puede && sv.id ? '' : ' disabled') + '>' +
+          '</div>' +
+          '<textarea rows="2" placeholder="Descripción que ve el cliente" data-act="exp-campo" ' +
+            'data-campo="descripcion" data-id="' + h(String(sv.id || '')) + '"' +
+            (puede && sv.id ? '' : ' disabled') + '>' + h(sv.descripcion || '') + '</textarea></div>';
+      }).join('') || '<p class="sub">Primero da de alta actividades en Precios.</p>';
+    }
+  }
+
   function renderReservas() {
     const tab = $('#res-tablero'), lista = $('#res-lista');
     if (!tab) return;
@@ -2407,7 +2523,7 @@
   let ajActivo = 'precios';
   function verAjuste(cual) {
     ajActivo = cual;
-    ['precios', 'proveedores', 'faq', 'fotos', 'historial', 'equipo'].forEach(k => {
+    ['precios', 'proveedores', 'faq', 'fotos', 'portal', 'historial', 'equipo'].forEach(k => {
       const panel = $('#aj-' + k); if (panel) panel.hidden = k !== cual;
     });
     document.querySelectorAll('#aj-nav button').forEach(b =>
@@ -2827,7 +2943,7 @@
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
     renderReservas(); renderAnuncios(); renderProveedores(); renderFaq();
     renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
-    acomodarPorPermisos();
+    renderPedidos(); renderPortalEd(); acomodarPorPermisos();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
       if (f.dataset.tipo === 'reserva') renderReserva(f.dataset.id);
@@ -3246,6 +3362,21 @@
       guardar(); renderIncidencias(); toast('Registro borrado.');
       return;
     }
+    if (act === 'ped-wa') {
+      const x = pedidos.find(y => String(y.id) === b.dataset.id);
+      if (x && x.celular) window.open('https://wa.me/52' + String(x.celular).replace(/\D/g, '') +
+        '?text=' + encodeURIComponent('Hola ' + String(x.cliente || '').split(' ')[0] +
+          ', vi que te interesa ' + x.servicio + ' para tu estancia. Te cuento: '),
+        '_blank', 'noopener');
+      return;
+    }
+    if (act === 'ped-estado') {
+      b.disabled = true;
+      Datos.atenderSolicitud(Number(b.dataset.id), b.dataset.e).then(() => {
+        toast('Anotado.'); cargarPedidos();
+      }).catch(e => { b.disabled = false; alert(e.message); });
+      return;
+    }
     if (act === 'comp-ver') {
       const c = comprobantes.find(x => String(x.id) === b.dataset.id);
       if (!c || !c.ruta) return;
@@ -3523,6 +3654,29 @@
   });
   document.addEventListener('change', e => {
     const b = e.target.closest('[data-act]');
+    if (e.target.dataset.act === 'pol-activa') {
+      Datos.guardarPolitica(Number(e.target.dataset.id), { activa: e.target.checked })
+        .then(() => toast('Guardado.')).catch(err => alert(err.message));
+      return;
+    }
+    if (e.target.dataset.act === 'pol-campo') {
+      const campo = {}; campo[e.target.dataset.campo] = e.target.value;
+      Datos.guardarPolitica(Number(e.target.dataset.id), campo)
+        .then(() => toast('Guardado.')).catch(err => alert(err.message));
+      return;
+    }
+    if (e.target.dataset.act === 'exp-portal') {
+      Datos.guardarExperiencia(Number(e.target.dataset.id), { mostrar_portal: e.target.checked })
+        .then(() => toast(e.target.checked ? 'Ya se muestra en el portal.' : 'Ya no se muestra.'))
+        .catch(err => alert(err.message));
+      return;
+    }
+    if (e.target.dataset.act === 'exp-campo') {
+      const campo = {}; campo[e.target.dataset.campo] = e.target.value || null;
+      Datos.guardarExperiencia(Number(e.target.dataset.id), campo)
+        .then(() => toast('Guardado.')).catch(err => alert(err.message));
+      return;
+    }
     if (e.target.dataset.act === 'arch-subir') {
       const lista = [...(e.target.files || [])];
       const cab = e.target.dataset.cab;
@@ -3790,7 +3944,9 @@
 
       mostrar('cargando', false);
       render();
-      cargarComprobantes();     // la bandeja se pide aparte: no la escribe el panel
+      cargarComprobantes();     // las bandejas se piden aparte: no las escribe el panel
+      cargarPedidos();
+      cargarPortal();
       let v = 'hoy';
       try { v = localStorage.getItem(CLAVE + '-vista') || 'hoy'; } catch (e) { /* nada */ }
       verVista(v);
