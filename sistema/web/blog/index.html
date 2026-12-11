@@ -147,6 +147,9 @@ window.CONFIG = {
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
+  // Esta misma página, sin el ?e=... Sirve para el enlace de "volver" y para
+  // que funcione igual si el archivo no se llama index.html.
+  var AQUI = location.pathname;
   var sb = null;
   function cliente() {
     if (!sb) sb = window.supabase.createClient(CONFIG.url, CONFIG.key,
@@ -217,7 +220,7 @@ window.CONFIG = {
       '<div class="intro"><h1>El blog de El Cielo</h1>' +
       '<p>Historias, consejos y lo que conviene saber antes de subir a la sierra.</p></div>' +
       '<div class="lista">' + filas.map(function (x) {
-        return '<a class="entrada" href="?e=' + encodeURIComponent(x.liga) + '">' +
+        return '<a class="entrada" href="' + h(AQUI) + '?e=' + encodeURIComponent(x.liga) + '">' +
           (x.foto ? '<img src="' + h(urlFoto(x.foto)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
           '<div class="q"><h2>' + h(x.titulo) + '</h2>' +
           (x.resumen ? '<p>' + h(x.resumen) + '</p>' : '') +
@@ -235,10 +238,10 @@ window.CONFIG = {
     meta('og:type', 'article', true);
     if (x.foto) meta('og:image', urlFoto(x.foto), true);
     var can = document.querySelector('link[rel="canonical"]');
-    if (can) can.href = 'https://elcielotamaulipas.org/blog/?e=' + encodeURIComponent(x.liga);
+    if (can) can.href = location.origin + AQUI + '?e=' + encodeURIComponent(x.liga);
 
     $('#todo').innerHTML = '<article class="post">' +
-      '<a class="volver" href="./">← Todas las entradas</a>' +
+      '<a class="volver" href="' + h(AQUI) + '">← Todas las entradas</a>' +
       (x.foto ? '<img class="portada" src="' + h(urlFoto(x.foto)) + '" alt="" onerror="this.remove()">' : '') +
       '<h1>' + h(x.titulo) + '</h1>' +
       '<p class="meta">' + h(fechaLarga(x.publicada_en)) + ' · El Cielo Adventures</p>' +
@@ -258,7 +261,7 @@ window.CONFIG = {
 
   function error(texto) {
     $('#todo').innerHTML = '<div class="aviso"><b>' + h(texto) + '</b><br>' +
-      '<a href="./" style="color:var(--verde)">Ver todas las entradas</a></div>' + pie;
+      '<a href="' + h(AQUI) + '" style="color:var(--verde)">Ver todas las entradas</a></div>' + pie;
   }
 
   var liga = new URLSearchParams(location.search).get('e');
