@@ -82,6 +82,7 @@
   nav.tabs button { border: 0; background: transparent; padding: 8px 12px; border-radius: 999px; cursor: pointer; font-weight: 500; color: var(--ink-2); }
   nav.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
   nav.tabs button .cnt { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--sun-soft); color: var(--sun-ink); font-size: 12px; font-weight: 700; text-align: center; }
+  nav.tabs button .cnt.urge { background: var(--rojo-soft); color: var(--rojo); }
   nav.tabs button .cnt.ok { background: var(--panel-2); color: var(--ink-2); }
   .top .right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-2); }
   .demo { border: 1px dashed var(--line-2); border-radius: 999px; padding: 3px 10px; }
@@ -524,6 +525,35 @@
   .subtabs button[aria-pressed="true"] { background: var(--accent-soft);
                     border-color: var(--accent-ink); color: var(--accent-ink); font-weight: 600; }
   .aj-panel h2 { margin-top: 0; }
+
+  /* bandeja de comprobantes por validar */
+  .buzon { background: var(--sun-soft); border: 1px solid var(--sun);
+           border-radius: 14px; padding: 15px 16px; margin-bottom: 20px; }
+  .buzon > h3 { margin: 0 0 4px; font-family: var(--titulo); font-size: 17px;
+                display: flex; align-items: center; gap: 9px; }
+  .buzon .cuantos { background: var(--sun); color: #fff; border-radius: 99px;
+                    font-size: 12px; font-weight: 700; padding: 1px 9px; }
+  .buzon > p { margin: 0 0 13px; font-size: 13px; color: var(--ink-2); }
+  .comp { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+          padding: 13px 14px; margin-bottom: 10px; }
+  .comp:last-child { margin-bottom: 0; }
+  .comp .fila1 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .comp .quien { font-weight: 700; font-size: 15px; }
+  .comp .folio { font-size: 12px; color: var(--ink-2); }
+  .comp .monto { margin-left: auto; font-family: var(--titulo); font-size: 19px;
+                 font-weight: 700; }
+  .comp .detalle { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; }
+  .comp .dup { display: inline-block; background: var(--rojo-soft); color: var(--rojo);
+               font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px;
+               margin-left: 6px; }
+  .comp .espera { display: inline-block; background: var(--panel-2); color: var(--ink-2);
+                  font-size: 11px; border-radius: 99px; padding: 1px 8px; margin-left: 6px; }
+  .comp .acc { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 11px; }
+  .comp .rechazo { margin-top: 10px; display: grid; gap: 7px; }
+  .comp .rechazo textarea { width: 100%; padding: 9px 11px; font: inherit; font-size: 13.5px;
+                            border: 1px solid var(--line-2); border-radius: 9px;
+                            background: var(--bg); color: var(--ink); }
+  .buzon .vacio { font-size: 13.5px; color: var(--ink-2); }
   .version { font-size: 12px; color: var(--ink-2); background: var(--panel-2);
              border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; }
 
@@ -654,7 +684,7 @@
       <button role="tab" aria-selected="false" data-vista="metas" id="tab-metas">Metas</button>
       <button role="tab" aria-selected="false" data-vista="leads" id="tab-leads">Leads</button>
       <button role="tab" aria-selected="false" data-vista="embudo" id="tab-embudo">Embudo</button>
-      <button role="tab" aria-selected="false" data-vista="reservas" id="tab-reservas">Reservas <span class="cnt" id="cnt-reservas">0</span></button>
+      <button role="tab" aria-selected="false" data-vista="reservas" id="tab-reservas">Reservas <span class="cnt" id="cnt-reservas">0</span><span class="cnt urge" id="cnt-reservas-dinero" hidden>0</span></button>
       <button role="tab" aria-selected="false" data-vista="eventos" id="tab-eventos">Eventos <span class="cnt ok" id="cnt-eventos">0</span></button>
       <button role="tab" aria-selected="false" data-vista="cotizador" id="tab-cotizador">Cotizador</button>
       <button role="tab" aria-selected="false" data-vista="calendario" id="tab-calendario">Calendario</button>
@@ -901,6 +931,7 @@
     <h2>Reservas</h2>
     <p class="sub">Todo lo de cada estancia en un solo lugar: quién llega, qué debe,
       el 4x4, la limpieza y los pasos que no se pueden olvidar.</p>
+    <div id="comprobantes" hidden></div>
     <div class="op-tiles" id="res-tablero"></div>
     <div id="res-lista"></div>
   </section>
@@ -1013,7 +1044,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 2 · 10 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 3 · 11 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -2176,6 +2207,60 @@
     return x ? x.nombre : '';
   };
 
+  // ---------- comprobantes que el huésped mandó y nadie ha confirmado ----------
+  // Ojo: validar un comprobante NO es "ya pagó". Es "el dinero llegó al banco y
+  // alguien lo comprobó". Por eso el botón dice lo que dice.
+  let comprobantes = [], rechazando = null;
+
+  async function cargarComprobantes() {
+    if (!Datos.puedo('dinero')) { comprobantes = []; renderComprobantes(); return; }
+    try { comprobantes = await Datos.comprobantesPendientes(); }
+    catch (e) { comprobantes = []; }
+    renderComprobantes();
+  }
+
+  function renderComprobantes() {
+    const caja = $('#comprobantes'); if (!caja) return;
+    const puede = Datos.puedo('dinero');
+    caja.hidden = !puede || !comprobantes.length;
+    const cnt = $('#cnt-reservas-dinero');
+    if (cnt) { cnt.textContent = comprobantes.length; cnt.hidden = !comprobantes.length; }
+    if (caja.hidden) { caja.innerHTML = ''; return; }
+
+    caja.innerHTML = '<div class="buzon">' +
+      '<h3>Comprobantes por revisar <span class="cuantos">' + comprobantes.length + '</span></h3>' +
+      '<p>El huésped dice que ya transfirió. <b>Revisa en el banco que el dinero haya llegado</b> ' +
+      'antes de validar: una foto de transferencia no es dinero recibido.</p>' +
+      comprobantes.map(function (c) {
+        return '<div class="comp" data-comp="' + c.id + '">' +
+          '<div class="fila1"><span class="quien">' + h(c.cliente || 'Sin nombre') + '</span>' +
+            '<span class="folio">' + h(c.folio || '') + ' · ' + h(c.cabana || 'sin cabaña') + '</span>' +
+            '<span class="monto">' + fmtMonto(c.monto) + '</span></div>' +
+          '<div class="detalle">Transferencia del ' + h(fmtFecha(c.fecha)) +
+            (c.referencia ? ' · ref. ' + h(c.referencia) : '') +
+            ' · saldo actual ' + fmtMonto(c.saldo) +
+            (c.horas != null ? '<span class="espera">' +
+              (c.horas < 1 ? 'recién llegó' : c.horas + ' h esperando') + '</span>' : '') +
+            (c.duplicado ? '<span class="dup">posible duplicado</span>' : '') +
+            '</div>' +
+          (c.nota ? '<div class="detalle">Nota del huésped: ' + h(c.nota) + '</div>' : '') +
+          '<div class="acc">' +
+            (c.ruta ? '<button class="btn tiny" data-act="comp-ver" data-id="' + c.id + '">Ver comprobante</button>'
+                    : '<span class="detalle" style="align-self:center">Sin archivo adjunto</span>') +
+            '<button class="btn tiny primary" data-act="comp-validar" data-id="' + c.id + '">El dinero sí llegó</button>' +
+            '<button class="btn tiny ghost danger" data-act="comp-rechazar" data-id="' + c.id + '">No llegó</button>' +
+            (c.celular ? '<button class="btn tiny ghost" data-act="comp-wa" data-id="' + c.id + '">WhatsApp</button>' : '') +
+          '</div>' +
+          (rechazando === c.id
+            ? '<div class="rechazo"><textarea id="comp-motivo" rows="2" placeholder="¿Qué pasó? Esto lo va a leer el cliente en su portal."></textarea>' +
+              '<div class="acc" style="margin-top:0">' +
+              '<button class="btn tiny ghost danger" data-act="comp-rechazar-ok" data-id="' + c.id + '">Rechazar y avisarle</button>' +
+              '<button class="btn tiny ghost" data-act="comp-cancelar">Mejor no</button></div></div>'
+            : '') +
+        '</div>';
+      }).join('') + '</div>';
+  }
+
   function renderReservas() {
     const tab = $('#res-tablero'), lista = $('#res-lista');
     if (!tab) return;
@@ -2227,6 +2312,10 @@
   // ---------- ficha de una reservación ----------
   function renderReserva(id) {
     const r = resId(id); if (!r) { cerrarFicha(); return; }
+    // Botón para mandarle al huésped su portal de pagos por WhatsApp.
+    const botonEnlace = Datos.puedo('reservas')
+      ? '<button class="btn small" data-act="res-enlace" data-id="' + h(String(r.id)) +
+        '">Enlace de pago</button>' : '';
     const q = pendientesDe(r);
     const f = $('#ficha');
     const sel = (campo, valor, opciones) => '<select data-act="res-campo" data-id="' + h(String(r.id)) + '" data-campo="' + campo + '">' +
@@ -2266,7 +2355,12 @@
       '<div class="campo"><label>Celular</label>' + inp('celular', r.celular) + '</div>' +
       '<div class="campo"><label>Personas</label>' + inp('personas', r.personas, 'number') + '</div>' +
       '<div class="campo"><label>Hora de llegada</label>' + inp('hora', r.hora) + '</div>' +
-      (r.celular ? '<p style="margin:10px 0 0"><a class="btn small wa" href="' + waLink(r.lada || '52', r.celular, '') + '" target="_blank" rel="noopener">Escribirle por WhatsApp</a></p>' : '') +
+      '<div class="botones" style="margin-top:10px">' +
+        (r.celular ? '<a class="btn small wa" href="' + waLink(r.lada || '52', r.celular, '') + '" target="_blank" rel="noopener">Escribirle por WhatsApp</a>' : '') +
+        botonEnlace +
+      '</div>' +
+      (botonEnlace ? '<p class="sub" style="margin:8px 0 0;font-size:12px">El enlace de pago abre su portal: ' +
+        'ahí ve su saldo, a dónde transferir y puede mandarte su comprobante.</p>' : '') +
       '</div>' +
 
       '<div class="bloque"><h4>Estancia</h4>' +
@@ -2732,7 +2826,8 @@
     renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero();
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
     renderReservas(); renderAnuncios(); renderProveedores(); renderFaq();
-    renderIncidencias(); renderHistorial(); renderArchivos(); acomodarPorPermisos();
+    renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
+    acomodarPorPermisos();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
       if (f.dataset.tipo === 'reserva') renderReserva(f.dataset.id);
@@ -3149,6 +3244,61 @@
     if (act === 'inc-quitar') {
       S.incidencias = (S.incidencias || []).filter(y => String(y.id) !== b.dataset.id);
       guardar(); renderIncidencias(); toast('Registro borrado.');
+      return;
+    }
+    if (act === 'comp-ver') {
+      const c = comprobantes.find(x => String(x.id) === b.dataset.id);
+      if (!c || !c.ruta) return;
+      b.disabled = true; b.textContent = 'Abriendo…';
+      Datos.verComprobante(c.ruta).then(u => { window.open(u, '_blank', 'noopener'); })
+        .catch(e => alert(e.message))
+        .then(() => { b.disabled = false; b.textContent = 'Ver comprobante'; });
+      return;
+    }
+    if (act === 'comp-validar') {
+      const c = comprobantes.find(x => String(x.id) === b.dataset.id);
+      if (!c) return;
+      if (!confirm('¿Ya revisaste en el banco que llegaron ' + fmtMonto(c.monto) + ' de ' +
+                   (c.cliente || 'este huésped') + '?\n\nAl aceptar, el saldo del cliente baja y ' +
+                   'su portal se actualiza.')) return;
+      b.disabled = true;
+      Datos.validarPago(c.id).then(r => {
+        toast('Pago validado. El saldo ya se actualizó.');
+        if (r && Number(r.a_favor) > 0) {
+          alert('Ojo: con este pago quedó ' + fmtMonto(r.a_favor) + ' a favor del cliente. ' +
+                'Hay que decidir si se le devuelve o se le abona a otra cosa.');
+        }
+        cargarComprobantes();
+      }).catch(e => { b.disabled = false; alert(e.message); });
+      return;
+    }
+    if (act === 'comp-rechazar') { rechazando = Number(b.dataset.id); renderComprobantes(); return; }
+    if (act === 'comp-cancelar') { rechazando = null; renderComprobantes(); return; }
+    if (act === 'comp-rechazar-ok') {
+      const motivo = ($('#comp-motivo') || {}).value || '';
+      if (!motivo.trim()) { alert('Escribe qué pasó. El cliente lo va a leer y necesita saber qué corregir.'); return; }
+      b.disabled = true;
+      Datos.rechazarPago(Number(b.dataset.id), motivo.trim()).then(() => {
+        rechazando = null; toast('Rechazado. El cliente ya puede ver el motivo en su portal.');
+        cargarComprobantes();
+      }).catch(e => { b.disabled = false; alert(e.message); });
+      return;
+    }
+    if (act === 'comp-wa') {
+      const c = comprobantes.find(x => String(x.id) === b.dataset.id);
+      if (c && c.celular) window.open('https://wa.me/52' + String(c.celular).replace(/\D/g, '') +
+        '?text=' + encodeURIComponent('Hola ' + (c.cliente || '').split(' ')[0] +
+          ', sobre tu pago de ' + fmtMonto(c.monto) + ' de la reservación ' + (c.folio || '') + ': '),
+        '_blank', 'noopener');
+      return;
+    }
+    if (act === 'res-enlace') {
+      const r = resId(b.dataset.id); if (!r) return;
+      b.disabled = true; b.textContent = 'Generando…';
+      Datos.enlaceDePago(r.id).then(u => {
+        copiar(u).then(ok => toast(ok ? 'Enlace copiado. Pégalo en WhatsApp.' : 'Enlace: ' + u));
+      }).catch(e => alert(e.message))
+        .then(() => { b.disabled = false; b.textContent = 'Enlace de pago'; });
       return;
     }
     if (act === 'arch-link') {
@@ -3640,6 +3790,7 @@
 
       mostrar('cargando', false);
       render();
+      cargarComprobantes();     // la bandeja se pide aparte: no la escribe el panel
       let v = 'hoy';
       try { v = localStorage.getItem(CLAVE + '-vista') || 'hoy'; } catch (e) { /* nada */ }
       verVista(v);

@@ -9,3 +9,6 @@ window.CONFIG = {
   key: 'sb_publishable_VntWh3FLSftZwFEXakQQfw_IDeMYSZV',
   proyecto: 'El Cielo CRM'
 };
+// Dónde vive el portal del huésped. Se usa para armar el enlace que se le
+// manda por WhatsApp. Sin barra al final.
+window.CONFIG.portal = 'https://elcielotamaulipas.org/portal';

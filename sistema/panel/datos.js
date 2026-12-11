@@ -1030,6 +1030,87 @@ window.Datos = (function () {
   }
 
   /* =========================================================================
+     Pagos del portal: bandeja, validación y enlaces
+     -------------------------------------------------------------------------
+     Nada de esto pasa por el guardado por diferencias. Son acciones puntuales
+     que la base ejecuta con sus propias reglas: quién puede validar, qué no se
+     puede borrar, y cómo se evita duplicar un movimiento.
+     ========================================================================= */
+
+  // Lo que el huésped reportó y nadie ha confirmado todavía.
+  async function comprobantesPendientes() {
+    const { data, error } = await cliente()
+      .from('v_comprobantes_pendientes').select('*');
+    if (error) { if (sinPermiso(error)) return []; throw new Error(error.message); }
+    return (data || []).map(x => ({
+      id: x.id, reservaId: x.reservacion_id, folio: x.folio, cliente: x.cliente,
+      celular: x.celular, cabana: x.cabana, llegada: x.fecha_llegada,
+      monto: Number(x.monto || 0), fecha: x.fecha_transferencia,
+      metodo: x.metodo, referencia: x.referencia,
+      ruta: x.comprobante_ruta, tipoArchivo: x.comprobante_tipo,
+      nota: x.nota, subidoPor: x.subido_por, creado: x.creado_en,
+      horas: x.horas_esperando, saldo: Number(x.saldo_actual || 0),
+      duplicado: !!x.posible_duplicado
+    }));
+  }
+
+  // El dinero de una reservación, calculado por el servidor.
+  async function dineroDe(reservaId) {
+    const { data, error } = await cliente().rpc('dinero_reserva', { p_reserva: reservaId });
+    if (error) throw new Error(error.message);
+    return data;
+  }
+
+  async function validarPago(id, nota) {
+    const { data, error } = await cliente().rpc('validar_pago', { p_pago: id, p_nota: nota || null });
+    if (error) throw new Error(mensajeClaro(error));
+    if (data && data.error) throw new Error(data.mensaje || data.error);
+    return data;
+  }
+
+  async function rechazarPago(id, motivo) {
+    const { data, error } = await cliente().rpc('rechazar_pago', { p_pago: id, p_motivo: motivo });
+    if (error) throw new Error(mensajeClaro(error));
+    if (data && data.error) throw new Error(data.mensaje || data.error);
+    return data;
+  }
+
+  async function registrarPago(reservaId, datos) {
+    const { data, error } = await cliente().rpc('registrar_pago_manual', {
+      p_reserva: reservaId, p_monto: datos.monto, p_fecha: datos.fecha || null,
+      p_metodo: datos.metodo || 'efectivo', p_tipo: datos.tipo || 'anticipo',
+      p_referencia: datos.referencia || null, p_nota: datos.nota || null,
+      p_idem: datos.idem || null });
+    if (error) throw new Error(mensajeClaro(error));
+    return data;
+  }
+
+  // Un enlace nuevo para el huésped. Se guarda en la base con vencimiento.
+  async function enlaceDePago(reservaId, dias) {
+    const { data, error } = await cliente().rpc('nuevo_token_acceso', {
+      p_reserva: reservaId, p_tipo: 'huesped',
+      p_dias: dias === undefined ? 180 : dias });
+    if (error) throw new Error(mensajeClaro(error));
+    const base = String((window.CONFIG || {}).portal || '').replace(/\/+$/, '');
+    return (base || (location.origin + '/portal')) + '/pago.html?t=' + encodeURIComponent(data);
+  }
+
+  // Ver el comprobante: el cajón es privado, así que se pide una liga temporal.
+  async function verComprobante(ruta, segundos) {
+    const { data, error } = await cliente().storage
+      .from('comprobantes').createSignedUrl(ruta, segundos || 300);
+    if (error) throw new Error('No se pudo abrir el comprobante: ' + error.message);
+    return data.signedUrl;
+  }
+
+  function mensajeClaro(error) {
+    const m = String((error && error.message) || '');
+    if (/permiso/i.test(m)) return m;
+    if (sinPermiso(error)) return 'No tienes permiso para hacer eso.';
+    return m || 'No se pudo completar la operación.';
+  }
+
+  /* =========================================================================
      Interfaz pública
      ========================================================================= */
   return {
@@ -1050,6 +1131,14 @@ window.Datos = (function () {
     // Para la pantalla de revisión y para depurar.
     cliente: cliente,
     tablas: () => MAPA.map(m => m.tabla),
+    // Pagos del portal: acciones directas, con las reglas de la base.
+    comprobantesPendientes: comprobantesPendientes,
+    dineroDe: dineroDe,
+    validarPago: validarPago,
+    rechazarPago: rechazarPago,
+    registrarPago: registrarPago,
+    enlaceDePago: enlaceDePago,
+    verComprobante: verComprobante,
     // Fotos y PDFs: se suben y se borran al momento, no por diferencias.
     subirArchivo: subirArchivo,
     borrarArchivo: borrarArchivo,
