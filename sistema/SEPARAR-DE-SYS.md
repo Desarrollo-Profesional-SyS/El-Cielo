@@ -21,6 +21,11 @@ separado y está bien.
 Todos los leads, reservaciones, pagos, cabañas y proveedores viven sólo en
 ese proyecto. Nada se comparte con ningún otro sistema.
 
+### El hosting ✅
+Me confirmaste que la cuenta de Hostinger donde vive `elcielotamaulipas.org`
+es **sólo de El Cielo**, no tiene páginas de SyS. Entonces el sitio y el
+dominio ya están aparte y no hay nada que mudar.
+
 ### El código ✅ (lo acabo de limpiar)
 Busqué en todos los archivos cualquier rastro de SyS. Encontré dos, los dos
 invisibles para quien usa el sistema, y ya los quité:
@@ -37,7 +42,8 @@ subir nada por esto**.
 ## Lo que SÍ está mezclado
 
 Lo que une a los dos negocios **no está en el código**: está en *a nombre de
-quién están las cuentas*. Son tres cosas.
+quién están las cuentas*. Son dos cosas, y las dos se arreglan con el mismo
+movimiento: sacar el repositorio de ahí.
 
 ### 1. El repositorio de GitHub 🔴 lo más importante
 
@@ -84,14 +90,16 @@ En el panel hay **dos personas con acceso**:
 | `asistente01sys@gmail.com` | Asistente | 8 de diciembre |
 
 El segundo correo trae "sys" en el nombre y **está activo**: alguien lo usó
-hace tres días. **No le quité el acceso a nadie por mi cuenta**, eso lo
-decides tú. Hay dos caminos:
+hace tres días.
 
-- **Si esa persona sigue trabajando contigo**: lo correcto es crearle un
-  correo de El Cielo (por ejemplo `asistente@elcielotamaulipas.org` o un
-  Gmail nuevo), darle acceso con ése y apagar el viejo. Yo lo hago en cinco
-  minutos cuando me digas cuál.
-- **Si ya no trabaja contigo**: me dices y lo desactivo de inmediato.
+**Decidiste dejarlo tal cual por ahora**, y está bien: el correo sólo es la
+llave con la que esa persona entra, no conecta a El Cielo con nada de SyS.
+Los datos que ve y lo que puede hacer dependen de sus permisos en el panel,
+no de cómo se llame su Gmail.
+
+Si más adelante quieres cambiárselo por uno de El Cielo, es de cinco
+minutos: me pasas el correo nuevo, le doy los mismos permisos y apago el
+viejo. La persona no pierde nada.
 
 ---
 
@@ -149,7 +157,7 @@ Y después, en el repositorio **viejo** (el de SyS): Settings → Secrets →
 borra esos tres. Y de paso, en Hostinger, **cámbiale la contraseña a esa
 cuenta de FTP**, porque estuvo guardada en una cuenta que no es tuya.
 
-### Paso 5 · Apagar el repositorio viejo
+### Paso 5 · Apagar el repositorio viejo (el último)
 
 Cuando ya esté todo arriba en el nuevo y lo hayas visto funcionando, en el
 viejo: Settings → hasta abajo → **Archive this repository** (lo congela,
@@ -158,23 +166,11 @@ nadie le puede escribir) o **Delete this repository** (lo borra de plano).
 Yo te recomiendo **archivarlo** la primera semana, por si algo. Después lo
 borras tranquilo.
 
-### Paso 6 · Hostinger (esto necesito que me lo confirmes tú)
-
-No puedo ver tu cuenta de Hostinger desde aquí, así que dime:
-
-**¿La cuenta de Hostinger donde está `elcielotamaulipas.org` tiene también
-páginas de SyS, o es sólo de El Cielo?**
-
-- Si es **sólo de El Cielo**: ya está separado, nada que hacer.
-- Si está **compartida**: lo correcto es contratarle a El Cielo su propio
-  plan y mudar el dominio. Es un rato de trabajo pero se puede hacer sin que
-  el sitio se caiga, y te acompaño paso a paso.
-
 ---
 
 ## Resumen de una línea
 
-De las cinco cosas que podrían estar mezcladas, **tres ya están limpias**
-(base de datos, datos y código), **una la arreglas con una cuenta de GitHub
-nueva** (y de paso dejas de tener tu contraseña de hosting en una cuenta
-ajena), y **una me la tienes que confirmar** (Hostinger).
+De las cinco cosas que podrían estar mezcladas, **cuatro ya están limpias**
+(base de datos, datos, código y hosting). Queda **una sola**: sacar el
+repositorio de la cuenta de SyS, y de paso dejar de tener la contraseña de
+tu hosting guardada en una cuenta ajena.
