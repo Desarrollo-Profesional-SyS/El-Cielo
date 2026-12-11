@@ -447,7 +447,7 @@
     /* ---- avisos según el estado ---- */
     if (D.cancelada) {
       html += aviso('mal', IC.alerta, '<b>Esta reservación está cancelada.</b> ' +
-        'No necesitas hacer ningún pago. Si tienes dudas sobre una devolución, escríbenos.');
+        'No necesitas hacer ningún pago. Si tienes alguna duda, escríbenos.');
     } else if (Number(d.reportado) > 0) {
       html += aviso('urge', IC.reloj, '<b>Recibimos tu comprobante.</b> ' +
         'Lo estamos revisando con el banco. Tu saldo se actualiza en cuanto lo confirmemos, ' +
@@ -516,10 +516,10 @@
           var nom = { anticipo: 'Anticipo', liquidacion: 'Liquidación',
                       transporte: 'Transporte', evento: 'Evento', otro: 'Pago' }[m.concepto] || 'Pago';
           var sub = { validado: 'Confirmado', pendiente: 'En revisión',
-                      rechazado: 'No se pudo confirmar', revertido: 'Revertido' }[m.estado] || '';
+                      rechazado: 'No se pudo confirmar', revertido: 'Corregido' }[m.estado] || '';
           return '<div class="mov">' +
             '<span class="punto ' + h(m.estado) + '"></span>' +
-            '<div class="q"><div class="t">' + (neg ? 'Devolución' : nom) +
+            '<div class="q"><div class="t">' + (neg ? 'Corrección' : nom) +
               '<span class="etq ' + h(m.estado) + '">' + h(sub) + '</span></div>' +
               '<div class="s">' + h(fechaLarga(m.fecha)) +
               (m.referencia ? ' · ref. ' + h(m.referencia) : '') + '</div>' +

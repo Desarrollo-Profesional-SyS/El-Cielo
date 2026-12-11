@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>¿Está libre tu cabaña? · El Cielo Adventures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------------------------------------------------------------------
+     Página del propietario · El Cielo Adventures
+
+     La abre el dueño de una cabaña que nosotros comercializamos, desde un
+     enlace que le llega por WhatsApp. Casi siempre desde el celular, a
+     veces con mala señal y sin ganas de aprender nada.
+
+     Por eso: una sola pregunta, cuatro botones grandes, y se acabó. Sin
+     cuenta, sin contraseña, sin menús. Y sólo ve lo suyo: nunca el
+     teléfono del huésped ni cuánto le cobramos.
+     --------------------------------------------------------------------- */
+  :root {
+    --crema: #FAF8EF;
+    --verde: #537919;
+    --verde-2: #779E32;
+    --verde-claro: #EDF3DF;
+    --tinta: #1E2616;
+    --tinta-2: #5F6B50;
+    --linea: #E6E1CE;
+    --blanco: #FFFFFF;
+    --ambar: #B5790C;
+    --ambar-suave: #FDF2DC;
+    --rojo: #A82D18;
+    --rojo-suave: #FBE6E1;
+    --sombra: 0 1px 2px rgba(30,38,22,.05), 0 8px 24px -12px rgba(30,38,22,.18);
+    --titulo: 'Outfit', system-ui, sans-serif;
+    --texto: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--texto);
+    color: var(--tinta);
+    background: var(--crema);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .envoltura { max-width: 440px; margin: 0 auto; padding: 24px 16px 48px; }
+
+  header.marca { text-align: center; padding: 8px 0 20px; }
+  .marca .nombre { font-family: var(--titulo); font-weight: 700; font-size: 13px;
+                   letter-spacing: .16em; text-transform: uppercase; color: var(--verde); }
+  .marca .sub { font-family: var(--titulo); font-size: 20px; color: var(--tinta); margin-top: 2px; }
+
+  h1 { font-family: var(--titulo); font-size: 23px; line-height: 1.25; margin: 0 0 6px; }
+  .intro { margin: 0 0 20px; color: var(--tinta-2); font-size: 15px; }
+
+  .tarjeta { background: var(--blanco); border: 1px solid var(--linea); border-radius: 18px;
+             padding: 18px 18px 20px; box-shadow: var(--sombra); margin-bottom: 18px; }
+  .cabana { font-family: var(--titulo); font-size: 20px; font-weight: 700; margin: 0 0 2px; }
+  .zona { color: var(--tinta-2); font-size: 14px; margin: 0 0 16px; }
+
+  .fechas { display: flex; align-items: stretch; gap: 12px; margin-bottom: 14px; }
+  .fecha { flex: 1; background: var(--verde-claro); border-radius: 12px; padding: 12px 10px; text-align: center; }
+  .fecha .et { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); font-weight: 700; }
+  .fecha .d { font-family: var(--titulo); font-size: 19px; font-weight: 700; margin-top: 2px; }
+  .fecha .m { font-size: 12px; color: var(--tinta-2); }
+  .noches { display: grid; place-items: center; font-size: 12px; color: var(--tinta-2);
+            text-align: center; min-width: 54px; }
+
+  .dato { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0;
+          border-top: 1px solid var(--linea); font-size: 15px; }
+  .dato .c { color: var(--tinta-2); }
+  .dato .v { font-weight: 600; text-align: right; }
+  .dato.pago .v { color: var(--verde); font-size: 17px; }
+
+  .nota-equipo { margin-top: 14px; padding: 11px 13px; background: var(--ambar-suave);
+                 border-radius: 12px; font-size: 14px; color: #6B4A08; }
+
+  .pregunta { font-family: var(--titulo); font-size: 18px; margin: 26px 0 14px; text-align: center; }
+
+  .botones { display: grid; gap: 10px; }
+  button.op { width: 100%; padding: 15px 16px; font: inherit; font-size: 16px; font-weight: 600;
+              border-radius: 14px; border: 1.5px solid var(--linea); background: var(--blanco);
+              color: var(--tinta); cursor: pointer; text-align: left; display: flex;
+              align-items: center; gap: 12px; }
+  button.op small { display: block; font-weight: 400; font-size: 13px; color: var(--tinta-2); }
+  button.op .ico { font-size: 20px; line-height: 1; flex: none; }
+  button.op:hover { border-color: var(--verde-2); }
+  button.op.si  { border-color: var(--verde);  background: var(--verde); color: #fff; }
+  button.op.si small { color: rgba(255,255,255,.82); }
+  button.op.no  { border-color: var(--rojo-suave); background: var(--rojo-suave); color: var(--rojo); }
+  button.op.no small { color: var(--rojo); opacity: .8; }
+  button[disabled] { opacity: .55; cursor: progress; }
+
+  .campo { margin-top: 14px; }
+  .campo label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .campo textarea { width: 100%; min-height: 84px; padding: 11px 12px; font: inherit; font-size: 15px;
+                    color: var(--tinta); background: var(--blanco); border: 1px solid var(--linea);
+                    border-radius: 12px; resize: vertical; }
+
+  .listo { text-align: center; padding: 26px 18px; }
+  .listo .ico { font-size: 44px; line-height: 1; }
+  .listo h2 { font-family: var(--titulo); font-size: 22px; margin: 12px 0 6px; }
+  .listo p { margin: 0; color: var(--tinta-2); font-size: 15px; }
+  .listo.bien .ico { color: var(--verde); }
+  .listo.mal  .ico { color: var(--rojo); }
+
+  .aviso { padding: 14px 16px; border-radius: 14px; font-size: 14.5px; line-height: 1.55; margin-bottom: 16px; }
+  .aviso.mal { background: var(--rojo-suave); color: var(--rojo); }
+  .pie { margin-top: 26px; text-align: center; font-size: 12.5px; color: var(--tinta-2); line-height: 1.6; }
+  .cargando { text-align: center; padding: 60px 0; color: var(--tinta-2); }
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header class="marca">
+    <div class="nombre">El Cielo</div>
+    <div class="sub">Adventures</div>
+  </header>
+  <div id="app"><div class="cargando">Cargando…</div></div>
+  <p class="pie">Este enlace es sólo tuyo y sólo sirve para esta pregunta.<br>
+    No necesitas cuenta ni contraseña.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var CONFIG = window.CONFIG || {};
+  var sb = window.supabase.createClient(CONFIG.url, CONFIG.key, { auth: { persistSession: false } });
+  var $ = function (s) { return document.querySelector(s); };
+  var app = $('#app');
+
+  function h(t) {
+    return String(t === null || t === undefined ? '' : t)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+               'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+  // Las fechas llegan como '2026-12-28'. Si se las pasas a new Date() tal cual,
+  // el navegador las lee como UTC y en México muestra el día anterior.
+  function partes(f) {
+    var p = String(f || '').slice(0, 10).split('-');
+    return { d: Number(p[2]), m: Number(p[1]) - 1, a: Number(p[0]) };
+  }
+  function dia(f)  { return partes(f).d; }
+  function mes(f)  { return MESES[partes(f).m] || ''; }
+  function dinero(n) {
+    return '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var D = null;
+
+  function error(txt) {
+    app.innerHTML = '<div class="aviso mal">' + txt + '</div>';
+  }
+
+  function cargar() {
+    if (!token) { error('Este enlace está incompleto. Pídele a El Cielo que te lo mande otra vez.'); return; }
+    sb.rpc('solicitud_datos', { p_token: token }).then(function (r) {
+      if (r.error) { error('No se pudo abrir. Revisa tu internet y vuelve a entrar.'); return; }
+      D = r.data || {};
+      if (D.error === 'no_existe')  { error('Este enlace no es válido. Pídele a El Cielo uno nuevo.'); return; }
+      if (D.error === 'revocado')   { error('Este enlace ya no sirve. Pídele a El Cielo uno nuevo.'); return; }
+      if (D.error === 'vencido')    { error('Este enlace ya venció. Pídele a El Cielo uno nuevo.'); return; }
+      pintar();
+    }).catch(function () { error('No se pudo abrir. Revisa tu internet y vuelve a entrar.'); });
+  }
+
+  function yaRespondida() {
+    var t = {
+      disponible:      ['bien', '✓', 'Ya nos dijiste que sí', 'Gracias. Quedó registrado que la cabaña está libre esas fechas.'],
+      no_disponible:   ['mal',  '✕', 'Ya nos dijiste que no', 'Quedó registrado que esas fechas no están libres.'],
+      con_condiciones: ['bien', '!', 'Ya nos respondiste', 'Quedó registrado y alguien de El Cielo te va a escribir.'],
+      contactar:       ['bien', '!', 'Ya nos respondiste', 'Alguien de El Cielo te va a escribir.']
+    }[D.estado];
+    if (!t) return '';
+    return '<div class="tarjeta listo ' + t[0] + '"><div class="ico">' + t[1] + '</div>' +
+      '<h2>' + h(t[2]) + '</h2><p>' + h(t[3]) +
+      (D.respuesta_nota ? '<br><br>Lo que escribiste: “' + h(D.respuesta_nota) + '”' : '') +
+      '</p><p style="margin-top:14px;font-size:13.5px">Si te equivocaste, háblale a El Cielo. ' +
+      'Desde aquí ya no se puede cambiar.</p></div>';
+  }
+
+  function pintar() {
+    var respondida = D.estado && D.estado !== 'enviada';
+    var html = '';
+
+    html += '<h1>¿Está libre tu cabaña?</h1>';
+    html += '<p class="intro">' + (D.propietario ? 'Hola, ' + h(String(D.propietario).split(' ')[0]) + '. ' : '') +
+      'Nos preguntaron por estas fechas. Con que toques un botón nos basta.</p>';
+
+    html += '<div class="tarjeta">' +
+      '<div class="cabana">' + h(D.cabana) + '</div>' +
+      (D.zona ? '<div class="zona">' + h(D.zona) + '</div>' : '<div class="zona"></div>') +
+      '<div class="fechas">' +
+        '<div class="fecha"><div class="et">Llegan</div><div class="d">' + dia(D.llegada) + '</div>' +
+          '<div class="m">' + h(mes(D.llegada)) + '</div></div>' +
+        '<div class="noches">' + h(D.noches) + (Number(D.noches) === 1 ? '<br>noche' : '<br>noches') + '</div>' +
+        '<div class="fecha"><div class="et">Se van</div><div class="d">' + dia(D.salida) + '</div>' +
+          '<div class="m">' + h(mes(D.salida)) + '</div></div>' +
+      '</div>' +
+      (D.personas ? '<div class="dato"><span class="c">Cuántos son</span>' +
+        '<span class="v">' + h(D.personas) + (Number(D.personas) === 1 ? ' persona' : ' personas') + '</span></div>' : '') +
+      (D.pago !== null && D.pago !== undefined
+        ? '<div class="dato pago"><span class="c">Lo que te tocaría</span><span class="v">' + dinero(D.pago) + '</span></div>'
+        : '') +
+      (D.nota ? '<div class="nota-equipo">' + h(D.nota) + '</div>' : '') +
+    '</div>';
+
+    if (respondida) { app.innerHTML = html + yaRespondida(); return; }
+
+    html += '<div class="pregunta">¿Nos la puedes apartar?</div>';
+    html += '<div class="botones">' +
+      '<button class="op si" type="button" data-r="disponible">' +
+        '<span class="ico">✓</span><span>Sí, está libre<small>La aparto para El Cielo</small></span></button>' +
+      '<button class="op no" type="button" data-r="no_disponible">' +
+        '<span class="ico">✕</span><span>No, ya está ocupada<small>Esas fechas no se pueden</small></span></button>' +
+      '<button class="op" type="button" data-r="con_condiciones">' +
+        '<span class="ico">≈</span><span>Sí, pero con cambios<small>Otro precio, otras fechas…</small></span></button>' +
+      '<button class="op" type="button" data-r="contactar">' +
+        '<span class="ico">☎</span><span>Mejor háblenme<small>Lo vemos por teléfono</small></span></button>' +
+    '</div>';
+
+    html += '<div class="campo"><label for="nota">¿Nos quieres decir algo? (opcional)</label>' +
+      '<textarea id="nota" placeholder="Por ejemplo: sí está libre pero hay que avisar un día antes"></textarea></div>';
+
+    app.innerHTML = html;
+
+    app.querySelectorAll('button.op').forEach(function (b) {
+      b.addEventListener('click', function () { responder(b); });
+    });
+  }
+
+  function responder(boton) {
+    var r = boton.dataset.r;
+    var nota = ($('#nota') || {}).value || '';
+    app.querySelectorAll('button.op').forEach(function (b) { b.disabled = true; });
+    boton.textContent = 'Mandando…';
+
+    sb.rpc('solicitud_responder', { p_token: token, p_respuesta: r, p_nota: nota })
+      .then(function (res) {
+        if (res.error) throw new Error('rpc');
+        var d = res.data || {};
+        if (d.error === 'ya_respondida') { D.estado = d.estado; pintar(); return; }
+        if (d.error) throw new Error(d.error);
+        D.estado = r;
+        D.respuesta_nota = nota.trim() || null;
+        pintar();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+      .catch(function () {
+        app.querySelectorAll('button.op').forEach(function (b) { b.disabled = false; });
+        pintar();
+        var a = document.createElement('div');
+        a.className = 'aviso mal';
+        a.textContent = 'No se pudo mandar tu respuesta. Revisa tu internet y vuelve a tocar el botón.';
+        app.insertBefore(a, app.firstChild);
+      });
+  }
+
+  cargar();
+})();
+</script>
+</body>
+</html>

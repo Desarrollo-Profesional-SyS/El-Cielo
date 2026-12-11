@@ -322,13 +322,41 @@
 
   .it.pendiente { background: var(--rojo-soft); color: var(--rojo); font-weight: 600; }
 
+  .buzon.duenos { border-color: var(--azul-soft); background: var(--azul-soft); }
+  .buzon.duenos h3 .cuantos { background: var(--azul-ink); }
+  .etq { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 99px;
+         padding: 2px 9px; }
+  .etq.bien { background: var(--accent-soft); color: var(--accent-ink); }
+  .etq.ojo  { background: var(--sun-soft);    color: var(--sun-ink); }
+  .etq.mal  { background: var(--rojo-soft);   color: var(--rojo); }
+  .etq.gris { background: var(--panel-2);     color: var(--ink-2); }
+
+  .prep { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line);
+          border-radius: 14px; background: var(--panel); }
+  .prep-cab { display: flex; justify-content: space-between; align-items: baseline;
+              font-size: 13px; color: var(--ink-2); margin-bottom: 7px; }
+  .prep-cab b { font-size: 19px; color: var(--ink); }
+  .prep small { display: block; margin-top: 6px; font-size: 12px; color: var(--ink-2); }
+  .atencion { margin: 0 0 16px; }
+  .atencion h4 { margin: 0 0 7px; font-size: 13px; text-transform: uppercase;
+                 letter-spacing: .04em; color: var(--ink-2); }
+  .at { font-size: 13.5px; line-height: 1.5; padding: 8px 12px; border-radius: 10px;
+        margin-bottom: 6px; border-left: 3px solid; }
+  .at.mal  { background: var(--rojo-soft);   color: var(--rojo);       border-color: var(--rojo); }
+  .at.ojo  { background: var(--sun-soft);    color: var(--sun-ink);    border-color: var(--sun-ink); }
+  .at.bien { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-ink); }
+
   .aviso-cotiza { margin: 0 0 16px; padding: 14px 16px; border-radius: 14px; font-size: 13px;
                   line-height: 1.55; color: var(--ink); background: var(--sun-soft);
                   border: 1px solid var(--sun-ink); }
   .bloque.peligro { border-top: 1px dashed var(--line-2); padding-top: 14px; }
   .bloque.peligro h4 { color: var(--rojo); }
 
-  .explica-filtro { grid-column: 1 / -1; margin: 10px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+  .res-resumen { display: flex; gap: 8px 20px; flex-wrap: wrap; align-items: baseline;
+                 margin: 12px 0 18px; font-size: 13px; color: var(--ink-2); }
+  .res-resumen b { font-size: 17px; color: var(--ink); font-weight: 700; margin-right: 2px; }
+  .res-resumen .alerta { font-weight: 600; }
+  .explica-filtro { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
 
   /* ---- enlace de la cotizacion ---- */
   .enlace-cot { margin-top: 16px; padding: 14px 16px; border: 1px dashed var(--line-2);
@@ -1030,7 +1058,9 @@
       el 4x4, la limpieza y los pasos que no se pueden olvidar.</p>
     <div id="comprobantes" hidden></div>
     <div id="pedidos" hidden></div>
+    <div id="disponibilidad" hidden></div>
     <div class="op-tiles" id="res-tablero"></div>
+    <div class="res-resumen" id="res-resumen"></div>
     <div id="res-lista"></div>
   </section>
 
@@ -1170,7 +1200,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 6 · 11 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 7 · 11 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -2333,6 +2363,11 @@
   // ---------- reservas: qué le falta a cada estancia ----------
   const CONFIRMADO = ['PAGADO', 'CONFIRMADO', 'NO APLICA'];
   const resId = id => (S.reservas || []).find(r => String(r.id) === String(id));
+  // Las tareas del catálogo son frases largas; en una etiqueta chica no caben.
+  const primeraPalabras = (t, n) => {
+    const p = String(t || '').split(/[:,.]/)[0].split(/\s+/);
+    return p.slice(0, n || 3).join(' ').toLowerCase();
+  };
 
   function pendientesDe(r) {
     const saldo = Math.max(0, (r.total || 0) - (r.pagado || 0));
@@ -2350,7 +2385,26 @@
         CONFIRMADO.indexOf(String(r.transporteEstado || '').toUpperCase()) < 0 &&
         (!r.salida || r.salida >= HOY),
       faltaLimpiar: viva && r.salida && r.salida <= HOY && !r.limpiezaHecha && r.salida >= haceQuince,
-      checklistPendiente: (r.checklist || []).filter(c => !c.hecho).length
+      checklistPendiente: (r.checklist || []).filter(c => !c.hecho).length,
+      prep: preparacionDe(r)
+    };
+  }
+
+  // Porcentaje de preparación. La regla, que viene del negocio y no de la
+  // programación: sólo cuenta lo que hay que hacer ANTES de que llegue el
+  // huésped. Lo de después de la salida no puede bajar la preparación, y una
+  // reservación NO está lista si le falta una tarea crítica, aunque vaya al
+  // 90 %. Las tareas que no aplican ni siquiera existen en la lista.
+  function preparacionDe(r) {
+    const antes = (r.checklist || []).filter(c => c.momento === 'antes');
+    const hechas = antes.filter(c => c.hecho).length;
+    const criticas = antes.filter(c => c.critica && !c.hecho).map(c => c.tarea);
+    return {
+      total: antes.length,
+      hechas: hechas,
+      pct: antes.length ? Math.round(100 * hechas / antes.length) : 100,
+      criticas: criticas,
+      lista: criticas.length === 0 && hechas === antes.length
     };
   }
 
@@ -2546,11 +2600,55 @@
 
   // ---------- tours que los huéspedes pidieron desde su portal ----------
   let pedidos = [];
+  // Preguntas de disponibilidad a los dueños de cabañas de terceros.
+  let disponibilidades = [];
+  // Las acciones de la base necesitan el id real; el panel trabaja con claves.
+  const resIdReal = r => Datos.idReal('reservaciones', r.id) || r.id;
+  async function cargarDisponibilidades() {
+    try { disponibilidades = await Datos.disponibilidades(); }
+    catch (e) { disponibilidades = []; }
+    render();
+  }
   async function cargarPedidos() {
     if (!Datos.puedo('reservas')) { pedidos = []; renderPedidos(); return; }
     try { pedidos = await Datos.solicitudes(); } catch (e) { pedidos = []; }
     renderPedidos();
   }
+  // Bandeja de lo que contestaron los dueños de las cabañas de terceros.
+  // Sólo lo que necesita una mano: lo que falta por contestar y lo que vino
+  // con un pero. Lo que dijeron que sí ya hizo su trabajo solo.
+  function renderDisponibilidad() {
+    const caja = $('#disponibilidad'); if (!caja) return;
+    const ls = disponibilidades.filter(d =>
+      d.estado === 'enviada' || d.estado === 'no_disponible' ||
+      d.estado === 'con_condiciones' || d.estado === 'contactar');
+    caja.hidden = !ls.length;
+    if (caja.hidden) { caja.innerHTML = ''; return; }
+    caja.innerHTML = '<div class="buzon duenos">' +
+      '<h3>Due\u00f1os de caba\u00f1as <span class="cuantos">' + ls.length + '</span></h3>' +
+      '<p>Lo que le preguntaste a los due\u00f1os de las caba\u00f1as que no son tuyas. ' +
+      '<b>Hasta que uno diga que s\u00ed, esas fechas no est\u00e1n apartadas.</b></p>' +
+      ls.map(function (d) {
+        const e = EST_DISP[d.estado] || ['ojo', d.estado];
+        return '<div class="comp">' +
+          '<div class="fila1"><span class="quien">' + h(d.propietario || 'Sin due\u00f1o anotado') + '</span>' +
+            '<span class="folio">' + h(d.cabana) + ' \u00b7 ' + h(fmtFecha(d.llegada)) + ' al ' + h(fmtFecha(d.salida)) + '</span>' +
+            '<span class="monto">' + (d.pago === null ? '' : fmtMonto(d.pago)) + '</span></div>' +
+          '<div class="detalle"><span class="etq ' + e[0] + '">' + h(e[1]) + '</span>' +
+            (d.estado === 'enviada' && d.horas !== null
+              ? ' <span class="espera">' + (d.horas < 1 ? 'reci\u00e9n' : d.horas + ' h esperando') + '</span>' : '') +
+            (d.huesped ? ' \u00b7 para ' + h(d.huesped) + (d.folio ? ' (' + h(d.folio) + ')' : '') : '') + '</div>' +
+          (d.respuesta ? '<div class="detalle">Dijo: \u201c' + h(d.respuesta) + '\u201d</div>' : '') +
+          '<div class="acc">' +
+            (d.celular ? '<button class="btn tiny wa" data-act="disp-wa" data-id="' + h(String(d.id)) + '">' + WA_SVG + 'Mandarle el enlace</button>' : '') +
+            '<button class="btn tiny" data-act="disp-liga" data-id="' + h(String(d.id)) + '">Copiar enlace</button>' +
+            '<button class="btn tiny" data-act="disp-pago" data-id="' + h(String(d.id)) + '">Cu\u00e1nto le pago</button>' +
+            (d.reservaId ? '<button class="btn tiny ghost" data-act="ver-reserva-id" data-id="' + h(String(d.reservaId)) + '">Ver la reservaci\u00f3n</button>' : '') +
+            '<button class="btn tiny ghost danger" data-act="disp-cancelar" data-id="' + h(String(d.id)) + '">Cancelar</button>' +
+          '</div></div>';
+      }).join('') + '</div>';
+  }
+
   function renderPedidos() {
     const caja = $('#pedidos'); if (!caja) return;
     caja.hidden = !pedidos.length;
@@ -2654,7 +2752,19 @@
         '" data-act="res-filtro" data-f="' + b[0] + '" aria-pressed="' + (filtroRes === b[0]) +
         '" title="' + h(EXPLICA[b[0]] || '') + '">' +
         '<div class="n">' + n + '</div><div class="t">' + h(b[1]) + '</div></button>';
-    }).join('') + '<p class="explica-filtro">' + h(EXPLICA[filtroRes] || '') + '</p>';
+    }).join('');
+
+    // Cuánto dinero representa lo que se está viendo. Sin esto, las casillas
+    // dicen cuántas son pero no cuánto hay en juego.
+    const enVista = todas.filter(GRUPOS_RES[filtroRes] || GRUPOS_RES.todas);
+    const porCobrar = enVista.reduce((a, x) => a + (x.r.borrador ? 0 : x.q.saldo), 0);
+    const sinPreparar = enVista.filter(x => !x.r.borrador && (x.q.porVenir || x.q.llegaHoy) &&
+                                            x.q.prep.criticas.length).length;
+    $('#res-resumen').innerHTML =
+      '<span><b class="num">' + fmtMonto(porCobrar) + '</b> por cobrar en lo que ves</span>' +
+      (sinPreparar ? '<span class="alerta">' + sinPreparar +
+        (sinPreparar === 1 ? ' llegada con un pendiente cr\u00edtico' : ' llegadas con pendientes cr\u00edticos') + '</span>' : '') +
+      '<span class="explica-filtro">' + h(EXPLICA[filtroRes] || '') + '</span>';
 
     const cnt = $('#cnt-reservas');
     if (cnt) cnt.textContent = todas.filter(GRUPOS_RES.proximas).length;
@@ -2674,7 +2784,16 @@
       if (q.debe) pills.push('<span class="pill rojo">debe ' + fmtMonto(q.saldo) + '</span>');
       if (q.faltaTransporte) pills.push('<span class="pill rojo">4x4 sin confirmar</span>');
       if (q.faltaLimpiar) pills.push('<span class="pill rojo">sin limpiar</span>');
-      if (q.checklistPendiente && (q.dentro || q.porVenir)) pills.push('<span class="pill">' + q.checklistPendiente + ' tareas</span>');
+      // Antes decía "12 tareas", que no dice nada: no todas pesan igual.
+      if ((q.dentro || q.porVenir) && q.prep.total) {
+        if (q.prep.criticas.length)
+          pills.push('<span class="pill rojo" title="' + h(q.prep.criticas.join(' \u00b7 ')) + '">' +
+            q.prep.pct + ' % listo \u00b7 falta ' + h(primeraPalabras(q.prep.criticas[0])) + '</span>');
+        else if (q.prep.lista)
+          pills.push('<span class="pill verde">lista para recibir</span>');
+        else
+          pills.push('<span class="pill">' + q.prep.pct + ' % listo</span>');
+      }
       if (r.estado === 'cancelada') pills.push('<span class="pill">cancelada</span>');
       if (r.borrador) pills.unshift('<span class="pill sol">cotizaci\u00f3n</span>');
       return '<div class="res-card" data-act="ver-reserva" data-id="' + h(String(r.id)) + '">' +
@@ -2684,6 +2803,78 @@
         '<div class="plata num">' + fmtMonto(r.total) + '</div></div>' +
         (pills.length ? '<div class="avisos">' + pills.join('') + '</div>' : '') + '</div>';
     }).join('') : '<p style="color:var(--ink-2);padding:24px 0">Nada por aquí.</p>';
+  }
+
+  // Qué necesita atención. Sale de las reglas del sistema, no de notas que
+  // alguien haya escrito: si la condición desaparece, el pendiente desaparece.
+  function queNecesitaAtencion(r) {
+    const q = pendientesDe(r), out = [];
+    const cab = (S.catalogo.cabanas || []).find(c => mismoId(c.id, r.cabana));
+    if (r.borrador)
+      out.push(['ojo', 'Todav\u00eda es una cotizaci\u00f3n: no aparta la caba\u00f1a hasta que la conviertas en reservaci\u00f3n.']);
+    if (r.estado === 'cancelada')
+      out.push(['mal', 'Esta reservaci\u00f3n est\u00e1 cancelada.']);
+    q.prep.criticas.forEach(t => out.push(['mal', t]));
+    if (q.debe && q.dias !== null && q.dias >= 0 && q.dias <= 3)
+      out.push(['mal', 'Debe ' + fmtMonto(q.saldo) + ' y llega ' +
+        (q.dias === 0 ? 'hoy' : q.dias === 1 ? 'ma\u00f1ana' : 'en ' + q.dias + ' d\u00edas') + '.']);
+    else if (q.debe)
+      out.push(['ojo', 'Le falta pagar ' + fmtMonto(q.saldo) + '.']);
+    if (q.faltaTransporte)
+      out.push(['mal', 'Pidi\u00f3 4x4 y todav\u00eda no se confirma con qui\u00e9n va.']);
+    if (!r.hora && (q.porVenir || q.llegaHoy))
+      out.push(['ojo', 'No ha dicho a qu\u00e9 hora llega.']);
+    if (q.faltaLimpiar)
+      out.push(['mal', 'Ya se fue y la caba\u00f1a sigue sin limpiar.']);
+    if (cab && cab.capacidad && r.personas > cab.capacidad)
+      out.push(['mal', 'Son ' + r.personas + ' personas y ' + cab.nombre + ' es para ' + cab.capacidad + '.']);
+    (r.gastos || []).forEach(g => {
+      if (!g.pagado && g.proveedorId && (g.monto || 0) > 0)
+        out.push(['ojo', 'Falta pagarle ' + fmtMonto(g.monto) + ' a ' + (nombreProveedor(g.proveedorId) || 'un proveedor') + '.']);
+    });
+    return out;
+  }
+
+  // La cabaña de un tercero no se puede dar por apartada hasta que el dueño
+  // diga que sí. Este bloque sólo aparece en esas; en las propias estorbaría.
+  const EST_DISP = {
+    enviada:         ['ojo',  'Esperando que conteste'],
+    disponible:      ['bien', 'Dijo que s\u00ed est\u00e1 libre'],
+    no_disponible:   ['mal',  'Dijo que NO est\u00e1 libre'],
+    con_condiciones: ['ojo',  'Dijo que s\u00ed, pero con cambios'],
+    contactar:       ['ojo',  'Pidi\u00f3 que le hablen'],
+    cancelada:       ['gris', 'Cancelada']
+  };
+  function bloqueDisponibilidad(r) {
+    const cab = (S.catalogo.cabanas || []).find(c => mismoId(c.id, r.cabana));
+    if (!cab || cab.esPropia !== false) return '';
+    const dueno = cab.propietarioId ? nombreProveedor(cab.propietarioId) : '';
+    const mias = disponibilidades.filter(d => String(d.reservaId) === String(resIdReal(r)));
+    const abierta = mias.find(d => d.estado === 'enviada');
+    const ultima = mias[0];
+
+    let cuerpo;
+    if (!cab.propietarioId) {
+      cuerpo = '<p class="sub" style="margin:0">Esta caba\u00f1a no es de El Cielo, pero todav\u00eda no dice de qui\u00e9n es. ' +
+        'Ponlo en <b>Ajustes \u203a Precios</b> y aqu\u00ed podr\u00e1s preguntarle la disponibilidad.</p>';
+    } else if (!ultima) {
+      cuerpo = '<p class="sub" style="margin:0 0 10px">A\u00fan no le has preguntado a <b>' + h(dueno) + '</b> si tiene libres esas fechas.</p>' +
+        '<button class="btn small primary" data-act="disp-pedir" data-id="' + h(String(r.id)) + '">Preguntarle si est\u00e1 libre</button>';
+    } else {
+      const e = EST_DISP[ultima.estado] || ['gris', ultima.estado];
+      cuerpo = '<div class="at ' + (e[0] === 'gris' ? 'ojo' : e[0]) + '">' + h(dueno || 'El due\u00f1o') + ': ' + h(e[1]) +
+          (ultima.estado === 'enviada' && ultima.horas !== null
+            ? ' \u00b7 lleva ' + (ultima.horas < 1 ? 'menos de una hora' : ultima.horas + (ultima.horas === 1 ? ' hora' : ' horas')) : '') +
+          (ultima.respuesta ? '<br><i>\u201c' + h(ultima.respuesta) + '\u201d</i>' : '') + '</div>' +
+        '<div class="botones" style="margin-top:10px">' +
+          (abierta
+            ? '<button class="btn small" data-act="disp-liga" data-id="' + h(String(abierta.id)) + '">Copiar el enlace</button>' +
+              (abierta.celular ? '<button class="btn small wa" data-act="disp-wa" data-id="' + h(String(abierta.id)) + '">' + WA_SVG + 'Mand\u00e1rselo</button>' : '') +
+              '<button class="btn small ghost danger" data-act="disp-cancelar" data-id="' + h(String(abierta.id)) + '">Cancelar la pregunta</button>'
+            : '<button class="btn small" data-act="disp-pedir" data-id="' + h(String(r.id)) + '">Volver a preguntarle</button>') +
+        '</div>';
+    }
+    return '<div class="bloque"><h4>Disponibilidad con el propietario</h4>' + cuerpo + '</div>';
   }
 
   // ---------- ficha de una reservación ----------
@@ -2728,6 +2919,22 @@
       h(nombreCabana(r.cabana)) + ' · ' + fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + '</p></div>' +
       '<button class="x" data-act="cerrar" aria-label="Cerrar">✕</button></header>' +
 
+      (function () {
+        const q = pendientesDe(r), at = queNecesitaAtencion(r);
+        const barra = q.prep.total
+          ? '<div class="prep"><div class="prep-cab"><span>Preparaci\u00f3n para recibirlo</span>' +
+            '<b>' + q.prep.pct + ' %</b></div>' +
+            '<div class="prog' + (q.prep.lista ? ' done' : '') + '"><b style="width:' + q.prep.pct + '%"></b></div>' +
+            '<small>' + q.prep.hechas + ' de ' + q.prep.total + ' cosas de antes de que llegue' +
+            (q.prep.lista ? ' \u00b7 lista para recibir' : '') + '</small></div>'
+          : '';
+        const lista = at.length
+          ? '<div class="atencion"><h4>Qu\u00e9 necesita atenci\u00f3n</h4>' +
+            at.map(x => '<div class="at ' + x[0] + '">' + h(x[1]) + '</div>').join('') + '</div>'
+          : (q.prep.total ? '<div class="atencion"><div class="at bien">Nada pendiente: esta reservaci\u00f3n est\u00e1 al d\u00eda.</div></div>' : '');
+        return barra + lista;
+      })() +
+
       (r.borrador
         ? '<div class="aviso-cotiza"><b>Esto todav\u00eda es una cotizaci\u00f3n.</b> ' +
           'No aparta la caba\u00f1a y no cuenta en los pendientes del d\u00eda. ' +
@@ -2771,6 +2978,8 @@
         '<input type="number" id="rp-' + r.id + '" value="' + q.saldo + '" min="1" style="max-width:120px">' +
         '<button class="btn small" data-act="res-cobrar" data-id="' + h(String(r.id)) + '">Registrar pago</button></p>' : '') +
       '</div>' +
+
+      bloqueDisponibilidad(r) +
 
       '<div class="bloque"><h4>Transporte 4x4</h4>' +
       '<div class="campo"><label>¿Ocupa?</label>' + chk('ocupaTransporte', r.ocupaTransporte) + '</div>' +
@@ -3295,7 +3504,7 @@
   function render() {
     renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero();
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
-    renderReservas(); renderAnuncios(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
+    renderReservas(); renderDisponibilidad(); renderAnuncios(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
     renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
     renderPedidos(); renderPortalEd(); acomodarPorPermisos();
     const f = $('#ficha');
@@ -3413,16 +3622,37 @@
             : (cot.enlaceError ? '<p class="alerta">' + h(cot.enlaceError) + '</p>' : '')) + '</div></div>'
         : '') + '</div>';
   }
+  // Quién puede ser dueño de una cabaña: cualquier proveedor activo.
+  function duenos() {
+    return [['', '— es de El Cielo —']].concat(
+      (S.proveedores || []).filter(x => x.activo !== false)
+        .map(x => [String(x.id), x.nombre]));
+  }
+
   function renderCatalogo() {
     const C = S.catalogo;
-    const fila = (cat, o, campos) => '<tr>' + campos.map(([k, tipo, opts]) => '<td>' + (tipo === 'select'
+    // 'select' usa una lista de textos; 'opciones' una de [valor, etiqueta],
+    // que es lo que hace falta para elegir un proveedor por su id.
+    const fila = (cat, o, campos) => '<tr>' + campos.map(([k, tipo, opts]) => '<td>' + (
+        tipo === 'select'
       ? '<select data-cat="' + cat + '" data-id="' + o.id + '" data-campo="' + k + '">' + opts.map(v => '<option' + (v === o[k] ? ' selected' : '') + '>' + h(v) + '</option>').join('') + '</select>'
+      : tipo === 'opciones'
+      ? '<select data-cat="' + cat + '" data-id="' + o.id + '" data-campo="' + k + '">' + opts.map(v => '<option value="' + h(v[0]) + '"' + (String(v[0]) === String(o[k] === null || o[k] === undefined ? '' : o[k]) ? ' selected' : '') + '>' + h(v[1]) + '</option>').join('') + '</select>'
+      : tipo === 'check'
+      ? '<input type="checkbox" data-cat="' + cat + '" data-id="' + o.id + '" data-campo="' + k + '"' + (o[k] !== false ? ' checked' : '') + '>'
       : '<input type="' + tipo + '" data-cat="' + cat + '" data-id="' + o.id + '" data-campo="' + k + '" value="' + h(o[k]) + '"' + (tipo === 'number' ? ' step="any" min="0"' : '') + '>') + '</td>').join('') +
       '<td class="acc"><button class="btn tiny ghost danger" data-act="cat-del" data-cat="' + cat + '" data-id="' + o.id + '" title="Quitar">✕</button></td></tr>';
     const tabla = (titulo, cat, cols, campos) => '<h4>' + titulo + ' <button class="btn tiny" data-act="cat-add" data-cat="' + cat + '">+ Agregar</button></h4><div class="tabla-wrap"><table><thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '<th></th></tr></thead><tbody>' + C[cat].map(o => fila(cat, o, campos)).join('') + '</tbody></table></div>';
     $('#catalogo-cuerpo').innerHTML =
       '<p class="sub" style="margin:8px 0 0">Todo lo que cambies aquí se guarda y se aplica de inmediato al cotizador.</p>' +
-      tabla('Cabañas', 'cabanas', ['Nombre', 'Ubicación', 'Precio por noche', 'Personas incluidas', 'Extra por persona y noche', 'Capacidad'], [['nombre', 'text'], ['ubicacion', 'select', ['San José', 'Gómez Farías']], ['precioNoche', 'number'], ['incluidas', 'number'], ['extraPersona', 'number'], ['capacidad', 'number']]) +
+      tabla('Cabañas', 'cabanas',
+        ['Nombre', 'Ubicación', 'Precio por noche', 'Personas incluidas', 'Extra por persona y noche', 'Capacidad', '¿Es tuya?', 'Si no, de quién'],
+        [['nombre', 'text'], ['ubicacion', 'select', ['San José', 'Gómez Farías']], ['precioNoche', 'number'], ['incluidas', 'number'], ['extraPersona', 'number'], ['capacidad', 'number'],
+         ['esPropia', 'check'], ['propietarioId', 'opciones', duenos()]]) +
+      '<p class="sub" style="margin:-6px 0 18px;font-size:12.5px">' +
+      'Destapa <b>¿Es tuya?</b> sólo en las cabañas que SÍ son de El Cielo. ' +
+      'A las de otros dueños, quítale la palomita y elige de quién es: entonces el sistema ' +
+      'te va a pedir confirmarle la disponibilidad al dueño antes de apartar nada.</p>' +
       tabla('Temporadas (factor sobre el hospedaje)', 'temporadas', ['Nombre', 'Desde (MM-DD)', 'Hasta (MM-DD)', 'Factor'], [['nombre', 'text'], ['desde', 'text'], ['hasta', 'text'], ['factor', 'number']]) +
       tabla('Transporte', 'transporte', ['Opción', 'Precio', 'Se cobra por'], [['nombre', 'text'], ['precio', 'number'], ['por', 'select', ['viaje', 'persona']]]) +
       tabla('Actividades', 'actividades', ['Actividad', 'Precio', 'Se cobra por'], [['nombre', 'text'], ['precio', 'number'], ['por', 'select', ['persona', 'grupo']]]) +
@@ -3814,7 +4044,8 @@
         toast('Pago validado. El saldo ya se actualizó.');
         if (r && Number(r.a_favor) > 0) {
           alert('Ojo: con este pago quedó ' + fmtMonto(r.a_favor) + ' a favor del cliente. ' +
-                'Hay que decidir si se le devuelve o se le abona a otra cosa.');
+                'No hay devoluciones, así que hay que acordar con él a qué se le abona: ' +
+                'una noche más, un tour o su próxima visita.');
         }
         cargarComprobantes();
       }).catch(e => { b.disabled = false; alert(e.message); });
@@ -3838,6 +4069,51 @@
         '?text=' + encodeURIComponent('Hola ' + (c.cliente || '').split(' ')[0] +
           ', sobre tu pago de ' + fmtMonto(c.monto) + ' de la reservación ' + (c.folio || '') + ': '),
         '_blank', 'noopener');
+      return;
+    }
+    if (act === 'ver-reserva-id') {
+      const r = (S.reservas || []).find(x => String(resIdReal(x)) === b.dataset.id);
+      if (r) { verVista('reservas'); abrirSheet('reserva', r.id); renderReserva(r.id); }
+      else toast('Esa reservaci\u00f3n ya no est\u00e1.');
+      return;
+    }
+    if (act === 'disp-pedir') {
+      const r = resId(b.dataset.id); if (!r) return;
+      b.disabled = true; b.textContent = 'Preparando\u2026';
+      Datos.pedirDisponibilidad(r.id, 7, (r.personas ? 'Son ' + r.personas + ' personas. ' : '') + (r.nota || ''))
+        .then(u => copiar(u).then(ok => toast(ok ? 'Enlace copiado. P\u00e1saselo por WhatsApp.' : u)))
+        .then(() => cargarDisponibilidades())
+        .catch(e => alert(e.message))
+        .then(() => { b.disabled = false; });
+      return;
+    }
+    if (act === 'disp-liga' || act === 'disp-wa') {
+      const d = disponibilidades.find(x => String(x.id) === b.dataset.id); if (!d) return;
+      const base = String((window.CONFIG || {}).portal || '').replace(/\/+$/, '') || (location.origin + '/portal');
+      const u = base + '/propietario.html?t=' + encodeURIComponent(d.token);
+      if (act === 'disp-liga') { copiar(u).then(ok => toast(ok ? 'Enlace copiado.' : u)); return; }
+      const msg = 'Hola' + (d.propietario ? ' ' + String(d.propietario).split(' ')[0] : '') +
+        ', \u00bftienes libre ' + d.cabana + ' del ' + fmtFecha(d.llegada) + ' al ' + fmtFecha(d.salida) + '? ' +
+        'Con que toques un bot\u00f3n aqu\u00ed nos dices, no tienes que escribir nada:\n' + u;
+      window.open(waLink(d.lada || '52', d.celular, msg), '_blank', 'noopener');
+      return;
+    }
+    if (act === 'disp-cancelar') {
+      const d = disponibilidades.find(x => String(x.id) === b.dataset.id); if (!d) return;
+      b.disabled = true;
+      Datos.cancelarDisponibilidad(d.id)
+        .then(() => { toast('Cancelada. Ese enlace ya no abre.'); return cargarDisponibilidades(); })
+        .catch(e => { b.disabled = false; alert(e.message); });
+      return;
+    }
+    if (act === 'disp-pago') {
+      const d = disponibilidades.find(x => String(x.id) === b.dataset.id); if (!d) return;
+      const v = prompt('\u00bfCu\u00e1nto le vas a pagar a ' + (d.propietario || 'el due\u00f1o') +
+                       ' por esas noches? (d\u00e9jalo vac\u00edo para quitarlo)', d.pago === null ? '' : d.pago);
+      if (v === null) return;
+      Datos.pagoAlPropietario(d.id, v.trim() === '' ? null : Number(v))
+        .then(() => { toast('Anotado. El due\u00f1o lo ve en su enlace.'); return cargarDisponibilidades(); })
+        .catch(e => alert(e.message));
       return;
     }
     if (act === 'res-confirmar') {
@@ -4248,8 +4524,21 @@
       const cat = e.target.dataset.cat, C = S.catalogo;
       if (cat === 'anticipoPct') C.anticipoPct = +e.target.value || 0;
       else if (cat === 'plantilla') C.plantilla = e.target.value;
-      else { const o = C[cat].find(x => String(x.id) === e.target.dataset.id); if (o) { const k = e.target.dataset.campo; o[k] = e.target.type === 'number' ? (+e.target.value || 0) : e.target.value; } }
-      cot.mensajeEditado = null; cot.enlace = null; cot.enlaceError = null; guardar(); renderCotizador(); return;   // el select de cabaña también refleja el precio nuevo
+      else {
+        const o = C[cat].find(x => String(x.id) === e.target.dataset.id);
+        if (o) {
+          const k = e.target.dataset.campo;
+          o[k] = e.target.type === 'checkbox' ? e.target.checked
+               : e.target.type === 'number'   ? (+e.target.value || 0)
+               : (k === 'propietarioId' ? (e.target.value || null) : e.target.value);
+          // Si marcas que la cabaña es tuya, no tiene dueño externo que
+          // confirme nada; y si dices de quién es, deja de ser tuya.
+          if (k === 'esPropia' && o.esPropia) o.propietarioId = null;
+          if (k === 'propietarioId' && o.propietarioId) o.esPropia = false;
+        }
+      }
+      cot.mensajeEditado = null; cot.enlace = null; cot.enlaceError = null;
+      guardar(); renderCotizador(); return;   // el select de cabaña también refleja el precio nuevo
     }
     if (e.target.dataset.rut) { const t = S.rutina[e.target.dataset.rut][+e.target.dataset.i]; if (t) { t.tarea = e.target.value.trim(); guardar(); renderPlan(); } return; }
     if (e.target.id === 'cal-cabana') { cal.cabana = e.target.value; renderCalendario(); return; }
@@ -4498,6 +4787,7 @@
       cargarPedidos();
       cargarPortal();
       cargarResumenDia();       // el resumen del día lo arma sola la base a las 7:30
+      cargarDisponibilidades(); // lo que contestaron los dueños de las cabañas
       let v = 'hoy';
       try { v = localStorage.getItem(CLAVE + '-vista') || 'hoy'; } catch (e) { /* nada */ }
       verVista(v);

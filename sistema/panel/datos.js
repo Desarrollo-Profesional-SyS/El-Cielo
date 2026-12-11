@@ -161,6 +161,8 @@ window.Datos = (function () {
                 ubicacion: dentro(c.ubicacion, DESTINOS, 'Sin definir'),
                 capacidad: ent(c.capacidad), personas_incluidas: ent(c.incluidas),
                 precio_base: num(c.precioNoche), extra_persona: num(c.extraPersona),
+                es_propia: c.esPropia !== false,
+                propietario_id: c.propietarioId ? ref('proveedores', c.propietarioId) : null,
                 activa: c.activa !== false } })) },
 
     { tabla: 'temporadas', conflicto: 'clave',
@@ -633,7 +635,12 @@ window.Datos = (function () {
       cabanas: t.cabanas.filter(c => c.activa !== false).map(c => ({
         id: idDe(c), nombre: c.nombre, ubicacion: c.ubicacion, incluidas: c.personas_incluidas || 1,
         capacidad: c.capacidad || 1, precioNoche: Number(c.precio_base || 0),
-        extraPersona: Number(c.extra_persona || 0) })),
+        extraPersona: Number(c.extra_persona || 0),
+        // De quién es. Si no es propia, hay que preguntarle al dueño antes
+        // de confirmarle nada a nadie.
+        esPropia: c.es_propia !== false,
+        propietarioId: (porId.proveedores[c.propietario_id] ? idDe(porId.proveedores[c.propietario_id]) : null),
+        zona: c.zona || '' })),
       temporadas: t.temporadas.filter(x => x.activa !== false).map(x => ({
         id: idDe(x), nombre: x.nombre, desde: x.desde, hasta: x.hasta, factor: Number(x.factor || 1) })),
       transporte: t.servicios.filter(s => s.tipo === 'transporte' && s.activo !== false).map(s => ({
@@ -720,7 +727,7 @@ window.Datos = (function () {
     const checklistCatalogo = t.checklist_catalogo
       .filter(c => c.activo !== false)
       .sort((a, b) => (a.orden || 0) - (b.orden || 0))
-      .map(c => ({ id: c.id, momento: c.momento, tarea: c.tarea }));
+      .map(c => ({ id: c.id, momento: c.momento, tarea: c.tarea, critica: !!c.critica }));
 
     const chkPorReserva = {};
     t.checklist_reserva.forEach(c => {
@@ -753,13 +760,15 @@ window.Datos = (function () {
         limpiezaHecha: !!r.limpieza_hecha, limpiezaPor: r.limpieza_por || '',
         limpiezaEn: r.limpieza_en ? String(r.limpieza_en).slice(0, 10) : null,
         limpiezaRapida: !!r.limpieza_rapida, diasLimpiar: r.dias_limpiar,
-        // checklist: una entrada por paso del catálogo
+        // Checklist: sólo las tareas que la base creó para ESTA reservación y
+        // que siguen aplicando. Una cabaña sin 4x4 no trae la tarea del 4x4.
         checklist: checklistCatalogo.map(c => {
           const m = marcas[c.id];
-          return { id: c.id, momento: c.momento, tarea: c.tarea,
-                   hecho: !!(m && m.hecho), por: (m && m.hecho_por) || '',
-                   cuando: m && m.hecho_en ? String(m.hecho_en).slice(0, 10) : null };
-        }),
+          if (!m || m.no_aplica) return null;
+          return { id: c.id, momento: c.momento, tarea: c.tarea, critica: c.critica,
+                   hecho: !!m.hecho, por: m.hecho_por || '',
+                   cuando: m.hecho_en ? String(m.hecho_en).slice(0, 10) : null };
+        }).filter(Boolean),
         gastos: (gastosPorReserva[r.id] || []).map(g => ({
           id: hijo(g), concepto: g.concepto, monto: Number(g.monto || 0), fecha: g.fecha,
           proveedorId: (porId.proveedores[g.proveedor_id] ? idDe(porId.proveedores[g.proveedor_id]) : null),
@@ -1136,8 +1145,24 @@ window.Datos = (function () {
     if (error) throw new Error(mensajeClaro(error));
   }
 
-  // Un enlace nuevo para el huésped. Se guarda en la base con vencimiento.
   const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  // Después de cambiar algo que mueve las tareas (el 4x4, la cabaña), la base
+  // recalcula cuáles aplican. Esto vuelve a leer sólo esa reservación, para
+  // que la pantalla lo refleje sin recargar todo el panel.
+  async function refrescarChecklist(reservaId) {
+    const real = ref('reservaciones', reservaId) ||
+                 (ES_UUID.test(String(reservaId)) ? String(reservaId) : null);
+    if (!real) return null;
+    const c = cliente();
+    const r = await c.rpc('recalcular_checklist', { p_reserva: real });
+    if (r.error && !sinPermiso(r.error)) throw new Error(mensajeClaro(r.error));
+    const { data, error } = await c.from('checklist_reserva').select('*').eq('reservacion_id', real);
+    if (error) throw new Error(mensajeClaro(error));
+    return data || [];
+  }
+
+  // Un enlace nuevo para el huésped. Se guarda en la base con vencimiento.
   async function enlaceDePago(reservaId, dias) {
     // El panel trabaja con su propia clave; la base necesita el id de verdad.
     // Las reservaciones viejas traen clave = id, las nuevas no.
@@ -1171,6 +1196,51 @@ window.Datos = (function () {
       precio: Number(x.precio || 0), cobro: x.cobro,
       creada: x.creada, horas: x.horas_esperando
     }));
+  }
+
+  /* =========================================================================
+     Disponibilidad con los propietarios de cabañas de terceros
+     ========================================================================= */
+  // Crea (o reusa) la pregunta y devuelve el enlace listo para WhatsApp.
+  async function pedirDisponibilidad(reservaId, dias, nota) {
+    const real = ref('reservaciones', reservaId) ||
+                 (ES_UUID.test(String(reservaId)) ? String(reservaId) : null);
+    if (!real) throw new Error('Esa reservaci\u00f3n todav\u00eda no termina de guardarse. Espera unos segundos.');
+    const { data, error } = await cliente().rpc('pedir_disponibilidad', {
+      p_reserva: real, p_dias: dias === undefined ? 7 : dias, p_nota: nota || null });
+    if (error) throw new Error(mensajeClaro(error));
+    const base = String((window.CONFIG || {}).portal || '').replace(/\/+$/, '');
+    return (base || (location.origin + '/portal')) + '/propietario.html?t=' + encodeURIComponent(data);
+  }
+
+  async function disponibilidades() {
+    const { data, error } = await cliente().from('v_solicitudes_disponibilidad').select('*');
+    if (error) { if (sinPermiso(error)) return []; throw new Error(error.message); }
+    return (data || []).map(x => ({
+      id: x.id, token: x.token, reservaId: x.reservacion_id, estado: x.estado,
+      llegada: x.llegada, salida: x.salida, personas: x.personas,
+      pago: x.precio_proveedor === null ? null : Number(x.precio_proveedor),
+      nota: x.nota_equipo, respuesta: x.respuesta_nota,
+      cabana: x.cabana, zona: x.zona, propietario: x.propietario,
+      lada: x.lada_pais || '52', celular: x.celular,
+      folio: x.folio, huesped: x.huesped,
+      creada: x.creada_en, respondida: x.respondida_en, vence: x.vence_en,
+      horas: x.horas_esperando === null ? null : Number(x.horas_esperando)
+    }));
+  }
+
+  // Cancelar la pregunta: el enlace deja de abrir.
+  async function cancelarDisponibilidad(id) {
+    const { error } = await cliente().from('solicitudes_disponibilidad')
+      .update({ revocado: true, estado: 'cancelada' }).eq('id', id);
+    if (error) throw new Error(mensajeClaro(error));
+  }
+
+  // Lo que el equipo le va a pagar al dueño por esas noches.
+  async function pagoAlPropietario(id, monto) {
+    const { error } = await cliente().from('solicitudes_disponibilidad')
+      .update({ precio_proveedor: monto === '' || monto === null ? null : Number(monto) }).eq('id', id);
+    if (error) throw new Error(mensajeClaro(error));
   }
 
   async function atenderSolicitud(id, estado, respuesta) {
@@ -1250,6 +1320,14 @@ window.Datos = (function () {
     rechazarPago: rechazarPago,
     registrarPago: registrarPago,
     enlaceDePago: enlaceDePago,
+    refrescarChecklist: refrescarChecklist,
+    // El panel trabaja con claves propias; la base con sus ids. Esto traduce.
+    idReal: (tabla, clave) => ref(tabla, clave) ||
+      (ES_UUID.test(String(clave)) ? String(clave) : null),
+    pedirDisponibilidad: pedirDisponibilidad,
+    disponibilidades: disponibilidades,
+    cancelarDisponibilidad: cancelarDisponibilidad,
+    pagoAlPropietario: pagoAlPropietario,
     avisoDelDia: avisoDelDia,
     marcarAvisoEnviado: marcarAvisoEnviado,
     verComprobante: verComprobante,
