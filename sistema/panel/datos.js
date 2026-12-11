@@ -151,7 +151,8 @@ window.Datos = (function () {
                 siguiente_si_contesta: txt(p.si), siguiente_si_no_contesta: txt(p.no),
                 es_final: bool(p.es_final),
                 cierra_como: p.es_final ? dentro(p.cierra_como, ESTADOS_LEAD, 'cancelado') : null,
-                orden: ent(p.orden) || i + 1, activo: p.activo !== false } }))) },
+                orden: ent(p.orden) || i + 1, activo: p.activo !== false,
+                archivos: (p.archivos || []).map(String) } }))) },
 
     { tabla: 'cabanas', conflicto: 'clave',
       filas: S => ((S.catalogo || {}).cabanas || []).map(c => ({
@@ -285,6 +286,7 @@ window.Datos = (function () {
         extra: { ocupa_transporte: !!r.ocupaTransporte,
                  limpieza_rapida: !!r.limpiezaRapida,
                  limpieza_hecha: !!r.limpiezaHecha,
+                 borrador: !!r.borrador,
                  estado: dentro(r.estado, ESTADOS_RESERVA, 'apartada') } })) },
 
     { tabla: 'proveedores', conflicto: 'clave',
@@ -295,7 +297,10 @@ window.Datos = (function () {
                 celular: txt(x.celular), notas: txt(x.notas) }),
         extra: { activo: x.activo !== false } })) },
 
-    { tabla: 'checklist_reserva', conflicto: 'clave',
+    // Esta tabla NO tiene columna id (su llave es reservacion+paso), así que
+    // hay que pedirle de vuelta la clave; pedirle "id" devolvía error 400 y
+    // por eso palomear un pendiente de la reservación nunca se guardaba.
+    { tabla: 'checklist_reserva', conflicto: 'reservacion_id,catalogo_id', devuelve: 'clave', indexar: false,
       filas: S => (S.reservas || []).flatMap(r => (r.checklist || []).map(t => ({
         clave: String(r.id) + '#' + String(t.id),
         fila: sinVacios({ clave: String(r.id) + '#' + String(t.id),
@@ -424,7 +429,10 @@ window.Datos = (function () {
           { clave: 'contadores', fila: { clave: 'contadores',
               valor: { sig: S.sig || 1, sigE: S.sigE || 1, sigM: S.sigM || 1, sigX: S.sigX || 100 } } },
           { clave: 'preguntas_frecuentes', fila: { clave: 'preguntas_frecuentes',
-              valor: (S.faq || []) } }
+              valor: (S.faq || []) } },
+          { clave: 'avisos_franja', fila: { clave: 'avisos_franja',
+              valor: (S.avisos || []).filter(a => String(a.texto || '').trim())
+                       .map(a => ({ texto: String(a.texto).trim(), hasta: a.hasta || null })) } }
         ];
       } }
   ];
@@ -616,6 +624,7 @@ window.Datos = (function () {
                      dias_espera: p.dias_espera, dias_habiles: !!p.dias_habiles,
                      si: p.siguiente_si_contesta, no: p.siguiente_si_no_contesta,
                      es_final: !!p.es_final, cierra_como: p.cierra_como,
+                     archivos: Array.isArray(p.archivos) ? p.archivos.map(String) : [],
                      orden: p.orden, activo: p.activo !== false }))
     }));
 
@@ -732,6 +741,8 @@ window.Datos = (function () {
         pagos: pagosPorReserva[r.id] || [], pagado: suma(pagosPorReserva[r.id]),
         origen: r.origen || 'Directa', nota: r.comentarios || '',
         estado: r.estado || 'apartada',
+        folio: r.folio || '',
+        borrador: !!r.borrador,
         // transporte 4x4
         ocupaTransporte: !!r.ocupa_transporte,
         transporteEstado: r.estado_transporte || '',
@@ -840,7 +851,12 @@ window.Datos = (function () {
                        String(x.subidoEn || '').localeCompare(String(y.subidoEn || '')));
 
     const cont = ajuste('contadores', {}) || {};
-    const S = { equipo: equipo, proveedores: proveedores, checklistCatalogo: checklistCatalogo,
+    // Avisos escritos a mano que corren en la franja de arriba del panel.
+    const avisos = (ajuste('avisos_franja', []) || []).map(x =>
+      typeof x === 'string' ? { texto: x, hasta: null } : { texto: String(x.texto || ''), hasta: x.hasta || null })
+      .filter(x => x.texto);
+    const S = { avisos: avisos,
+                equipo: equipo, proveedores: proveedores, checklistCatalogo: checklistCatalogo,
                 leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
                 bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
                 publicaciones: publicaciones, cotizaciones: cotizaciones, faq: faq,
@@ -1093,9 +1109,15 @@ window.Datos = (function () {
   }
 
   // Un enlace nuevo para el huésped. Se guarda en la base con vencimiento.
+  const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   async function enlaceDePago(reservaId, dias) {
+    // El panel trabaja con su propia clave; la base necesita el id de verdad.
+    // Las reservaciones viejas traen clave = id, las nuevas no.
+    const real = ref('reservaciones', reservaId) ||
+                 (ES_UUID.test(String(reservaId)) ? String(reservaId) : null);
+    if (!real) throw new Error('Esa reservaci\u00f3n todav\u00eda no termina de guardarse. Espera unos segundos y vuelve a intentar.');
     const { data, error } = await cliente().rpc('nuevo_token_acceso', {
-      p_reserva: reservaId, p_tipo: 'huesped',
+      p_reserva: real, p_tipo: 'huesped',
       p_dias: dias === undefined ? 180 : dias });
     if (error) throw new Error(mensajeClaro(error));
     const base = String((window.CONFIG || {}).portal || '').replace(/\/+$/, '');

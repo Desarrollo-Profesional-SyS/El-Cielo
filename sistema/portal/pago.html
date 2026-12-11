@@ -385,9 +385,13 @@
     var html = '';
 
     /* ---- saludo ---- */
-    html += '<h1>Información de pago</h1>';
-    html += '<p class="saluda">Hola, ' + h(String(D.nombre || '').split(' ')[0]) +
-            '. Aquí está todo lo de tu reservación, siempre al día.</p>';
+    // Quien todavía no ha apartado nada ve una COTIZACIÓN, no una reservación.
+    var esCotiza = !!D.cotizacion;
+    html += '<h1>' + (esCotiza ? 'Tu cotización' : 'Información de pago') + '</h1>';
+    html += '<p class="saluda">Hola, ' + h(String(D.nombre || '').split(' ')[0]) + '. ' +
+            (esCotiza
+              ? 'Esto es lo que te cotizamos. La fecha todavía no está apartada: se aparta cuando recibimos el anticipo.'
+              : 'Aquí está todo lo de tu reservación, siempre al día.') + '</p>';
 
     /* ---- la estancia ---- */
     html += '<div class="tarjeta">';

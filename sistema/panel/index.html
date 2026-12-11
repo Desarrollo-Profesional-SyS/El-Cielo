@@ -312,6 +312,35 @@
   footer.pie { max-width: 1160px; margin: 0 auto; padding: 0 20px 30px; font-size: 12px; color: var(--ink-2); display: flex; gap: 14px; flex-wrap: wrap; }
   footer.pie button { border: 0; background: none; color: var(--accent-ink); cursor: pointer; padding: 0; font-weight: 600; }
 
+  .adjuntos { display: grid; gap: 10px; margin-top: 6px;
+              grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .adj-grupo { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--panel); }
+  .adj-grupo h5 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase;
+                  letter-spacing: .04em; color: var(--ink-2); }
+  .adj { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; padding: 3px 0; cursor: pointer; }
+  .adj input { margin-top: 2px; flex: none; }
+
+  .it.pendiente { background: var(--rojo-soft); color: var(--rojo); font-weight: 600; }
+
+  .aviso-cotiza { margin: 0 0 16px; padding: 14px 16px; border-radius: 14px; font-size: 13px;
+                  line-height: 1.55; color: var(--ink); background: var(--sun-soft);
+                  border: 1px solid var(--sun-ink); }
+  .bloque.peligro { border-top: 1px dashed var(--line-2); padding-top: 14px; }
+  .bloque.peligro h4 { color: var(--rojo); }
+
+  .explica-filtro { grid-column: 1 / -1; margin: 10px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+
+  /* ---- enlace de la cotizacion ---- */
+  .enlace-cot { margin-top: 16px; padding: 14px 16px; border: 1px dashed var(--line-2);
+                border-radius: 14px; background: var(--bg); }
+  .enlace-cot h4 { margin: 0 0 4px; font-size: 15px; }
+  .enlace-cot p { margin: 0 0 12px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+  .enlace-ok { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .enlace-ok input { flex: 1 1 260px; min-width: 0; padding: 9px 10px; font: inherit; font-size: 13px;
+                     color: var(--ink); background: var(--panel); border: 1px solid var(--line-2);
+                     border-radius: 10px; }
+  .enlace-cot small { display: block; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+
   /* ---- cotizador ---- */
   .cot { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
   @media (max-width: 860px) { .cot { grid-template-columns: 1fr; } }
@@ -455,6 +484,23 @@
   .eq-nota { margin: 18px 0 0; padding: 14px 16px; background: var(--panel-2);
              border-radius: 12px; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
   .eq-nota b { color: var(--ink); }
+
+  /* ---------- franja de avisos: corre arriba, en todas las pantallas ---------- */
+  .franja { display: flex; align-items: center; gap: 10px; padding: 7px 14px;
+            background: var(--bar); color: #fff; font-size: 13.5px; }
+  .franja-ico { font-size: 9px; opacity: .85; flex: none; }
+  .franja-pista { flex: 1 1 auto; overflow: hidden; position: relative; height: 20px; }
+  .franja-cinta { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform;
+                  animation: correr 42s linear infinite; }
+  .franja:hover .franja-cinta, .franja.quieta .franja-cinta { animation-play-state: paused; }
+  .franja-cinta span { padding: 0 34px; }
+  .franja-cinta b { font-weight: 700; }
+  .franja-cinta i { font-style: normal; opacity: .72; }
+  .franja-x { flex: none; background: none; border: 0; color: #fff; opacity: .75;
+              font-size: 13px; cursor: pointer; padding: 2px 4px; line-height: 1; }
+  .franja-x:hover { opacity: 1; }
+  @keyframes correr { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .franja-cinta { animation: none; } }
 
   /* ---------- anuncios: lo urgente, arriba y a la vista ---------- */
   .anuncios { display: grid; gap: 8px; margin: 0 0 22px; }
@@ -637,6 +683,17 @@
                  color: var(--ink-2); white-space: pre-wrap; }
   .faq-item .copiar { margin: 0 14px 12px; }
   .faq-edit { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .faq-tabs { display: flex; gap: 6px; margin: 10px 0 14px; }
+  .faq-tabs button { flex: 1; padding: 7px 10px; font: inherit; font-size: 12.5px; font-weight: 600;
+                     color: var(--ink-2); background: var(--panel); border: 1px solid var(--line);
+                     border-radius: 99px; cursor: pointer; }
+  .faq-tabs button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent-soft);
+                                          border-color: var(--accent-soft); }
+  #ayuda-buscar { width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; font-size: 14px;
+                  color: var(--ink); background: var(--panel); border: 1px solid var(--line-2);
+                  border-radius: 12px; margin-bottom: 12px; }
+  .ayuda-nada { font-size: 13px; color: var(--ink-2); line-height: 1.6; padding: 4px 0 0; }
+  .ayuda-nada a { display: inline-block; margin-top: 8px; }
   /* ---------- historial ---------- */
   .hist { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 12px;
           padding: 11px 0; border-bottom: 1px solid var(--line); align-items: start; }
@@ -714,6 +771,11 @@
       <span class="user"><b id="u-inicial"></b> <span id="u-nombre"></span></span>
     </div>
   </div>
+  <div class="franja" id="franja" hidden>
+    <span class="franja-ico" aria-hidden="true">●</span>
+    <div class="franja-pista"><div class="franja-cinta" id="franja-cinta"></div></div>
+    <button type="button" class="franja-x" id="franja-pausa" aria-label="Pausar los avisos" title="Pausar">⏸</button>
+  </div>
 </header>
 
 <main>
@@ -746,7 +808,8 @@
 
   <!-- ================= LEADS ================= -->
   <section class="vista" id="vista-leads" role="tabpanel" aria-labelledby="tab-leads" hidden>
-    <div class="head"><div><h2>Leads</h2><div class="sub" id="leads-sub"></div></div></div>
+    <div class="head"><div><h2>Leads</h2><div class="sub" id="leads-sub"></div></div>
+      <button class="btn primary" id="btn-nuevo-lead" type="button">+ Agregar lead</button></div>
     <div class="filtros">
       <input id="buscar" placeholder="Buscar por nombre o celular" aria-label="Buscar">
       <select id="filtro-estado" aria-label="Estado">
@@ -803,9 +866,10 @@
       </form>
     </div>
     <div class="cal-top" id="metas-top"></div>
+    <div class="panel" id="metas-resenas" style="margin-bottom:18px"></div>
     <div class="tarjetas-meta" id="metas-tarjetas"></div>
     <div class="chart" id="metas-chart" style="margin-bottom:22px"></div>
-    <details class="panel" id="metas-tabla-det" style="margin-bottom:0"><summary style="cursor:pointer;font-weight:600">Ver y editar todas las metas</summary><div id="metas-lista" style="margin-top:12px"></div></details>
+    <details class="panel" id="metas-tabla-det" open style="margin-bottom:0"><summary style="cursor:pointer;font-weight:600">Todas las metas &mdash; aquí se editan y se borran</summary><div id="metas-lista" style="margin-top:12px"></div></details>
   </section>
 
   <!-- ================= EMBUDO ================= -->
@@ -963,6 +1027,7 @@
     <nav class="subtabs" id="aj-nav" aria-label="Secciones de ajustes">
       <button type="button" data-aj="precios" aria-pressed="true">Precios</button>
       <button type="button" data-aj="proveedores" aria-pressed="false">Proveedores</button>
+      <button type="button" data-aj="avisos" aria-pressed="false">Franja de avisos</button>
       <button type="button" data-aj="faq" aria-pressed="false">Preguntas frecuentes</button>
       <button type="button" data-aj="fotos" aria-pressed="false">Fotos y PDFs</button>
       <button type="button" data-aj="portal" aria-pressed="false">Portal del huésped</button>
@@ -972,6 +1037,18 @@
 
     <div class="aj-panel" id="aj-precios">
       <div id="catalogo-cuerpo"></div>
+    </div>
+
+    <div class="aj-panel" id="aj-avisos" hidden>
+      <h3>Lo que corre en la franja de arriba</h3>
+      <p class="sub">Lo que escribas aquí va pasando en la barra verde de hasta arriba, en todas las
+        pantallas, para que no se olvide. Abajo de los tuyos, el sistema agrega solo lo del día:
+        quién llega hoy, qué falta limpiar, el 4x4 sin confirmar y los saldos.
+        Si le pones fecha, el aviso se quita solo a partir del día siguiente.</p>
+      <div id="avisos-lista"></div>
+      <div class="botones" style="margin-top:12px">
+        <button class="btn primary" type="button" data-act="aviso-nuevo">+ Agregar aviso</button>
+      </div>
     </div>
 
     <div class="aj-panel" id="aj-proveedores" hidden>
@@ -1079,7 +1156,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 4 · 11 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 5 · 11 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -1100,12 +1177,26 @@
 </div>
 <div class="cargando" id="cargando"><div class="cargando-caja">Cargando la información…</div></div>
 
-<button type="button" id="faq-boton" class="faq-boton" title="Preguntas frecuentes de WhatsApp" aria-label="Preguntas frecuentes">?</button>
+<button type="button" id="faq-boton" class="faq-boton" title="Ayuda: cómo se usa el panel y respuestas para clientes" aria-label="Ayuda">?</button>
 <div class="faq-fondo" id="faq-fondo" hidden></div>
-<div class="faq-caja" id="faq-caja" hidden role="dialog" aria-label="Preguntas frecuentes">
-  <header><h3>Respuestas rápidas</h3><button type="button" class="x" id="faq-cerrar" aria-label="Cerrar">✕</button></header>
-  <p class="faq-ayuda">Toca una respuesta y se copia. Pégala en WhatsApp.</p>
-  <div id="faq-lista"></div>
+<div class="faq-caja" id="faq-caja" hidden role="dialog" aria-label="Ayuda">
+  <header><h3 id="faq-titulo">Ayuda</h3><button type="button" class="x" id="faq-cerrar" aria-label="Cerrar">✕</button></header>
+  <div class="faq-tabs">
+    <button type="button" data-act="faq-tab" data-t="panel" aria-pressed="true">Cómo se usa el panel</button>
+    <button type="button" data-act="faq-tab" data-t="clientes" aria-pressed="false">Respuestas para clientes</button>
+  </div>
+
+  <div id="faq-panel">
+    <p class="faq-ayuda">Escribe tu duda con tus palabras y te muestro la respuesta.
+      Son respuestas escritas sobre este panel; si no sale la tuya, pregúntale a quien lo administra.</p>
+    <input id="ayuda-buscar" placeholder="Ej.: cómo mando el enlace de pago" aria-label="Buscar en la ayuda" autocomplete="off">
+    <div id="ayuda-lista"></div>
+  </div>
+
+  <div id="faq-clientes" hidden>
+    <p class="faq-ayuda">Toca una respuesta y se copia. Pégala en WhatsApp.</p>
+    <div id="faq-lista"></div>
+  </div>
 </div>
 
 <div class="backdrop" id="backdrop" hidden></div>
@@ -1465,6 +1556,19 @@
     reloj = setTimeout(enviarCambios, 500);
   }
 
+  // Guarda AHORA y espera a que termine. Se usa cuando lo que sigue
+  // necesita que la base ya tenga la fila (por ejemplo, un enlace de pago).
+  async function guardarYa() {
+    clearTimeout(reloj);
+    hayPendiente = true;
+    while (guardando) await new Promise(r => setTimeout(r, 120));
+    guardando = true; hayPendiente = false;
+    avisoGuardado('guardando');
+    try { await Datos.guardar(S); avisoGuardado('guardado'); }
+    catch (e) { hayPendiente = true; avisoGuardado('error', e.message); throw e; }
+    finally { guardando = false; }
+  }
+
   async function enviarCambios() {
     if (guardando) { clearTimeout(reloj); reloj = setTimeout(enviarCambios, 400); return; }
     if (!hayPendiente) return;
@@ -1506,10 +1610,24 @@
   // ---------- acciones sobre leads (espejo de las funciones SQL) ----------
   function log(lead, s) { lead.seguimientos.push(Object.assign({ fecha: HOY, usuario: USUARIO }, s)); }
   const waLink = (lada, cel, texto) => 'https://wa.me/' + lada + cel + (texto ? '?text=' + encodeURIComponent(texto) : '');
+  // Las ligas de los archivos que lleva un paso. WhatsApp no deja adjuntar
+  // desde un enlace, así que se pegan al final del mensaje: el cliente las
+  // abre con un toque y ve la foto o el PDF.
+  function ligasDePaso(p) {
+    const ids = (p && p.archivos) || [];
+    if (!ids.length) return '';
+    const ls = ids.map(id => (S.archivos || []).find(a => String(a.id) === String(id))).filter(Boolean);
+    if (!ls.length) return '';
+    return ls.map(a => (a.tipo === 'foto' ? '\ud83d\udcf8 ' : '\ud83d\udcc4 ') +
+      (a.descripcion || a.nombre) + '\n' + a.url).join('\n\n');
+  }
+  function textoPaso(p) {
+    const base = p && p.plantilla && p.plantilla.trim() !== '/' ? p.plantilla : '';
+    const ligas = ligasDePaso(p);
+    return ligas ? (base ? base + '\n\n' + ligas : ligas) : base;
+  }
   function abrirWA(lead, codigo) {
-    const p = pasoDe(lead.embudo, codigo);
-    const txt = p && p.plantilla && p.plantilla.trim() !== '/' ? p.plantilla : '';
-    window.open(waLink(lead.lada, lead.celular, txt), '_blank', 'noopener');
+    window.open(waLink(lead.lada, lead.celular, textoPaso(pasoDe(lead.embudo, codigo))), '_blank', 'noopener');
   }
   function enviar(lead) {
     const p = pasoLead(lead);
@@ -1657,7 +1775,14 @@
       case 'ingresos': return S.reservas.filter(r => dentro(r.llegada)).reduce((a, r) => a + (r.total || 0), 0) + S.eventos.filter(e => dentro(e.fecha) && e.estado !== 'cancelado').reduce((a, e) => a + ingresosEv(e), 0);
       case 'leads': return S.leads.filter(l => dentro(l.creado)).length;
       case 'eventos': return S.eventos.filter(e => dentro(e.fecha) && e.estado === 'realizado').length;
-      default: return m.avance || 0;
+      default:
+        // Indicadores que se capturan a mano (reseñas): el trimestre suma sus meses,
+        // para que anotar el mes mueva también la tarjeta del trimestre.
+        if (m.periodo === 'trimestre') {
+          const men = S.metas.filter(x => x.periodo === 'mes' && x.indicador === m.indicador && x.desde >= desde && x.desde < hasta);
+          if (men.length) return men.reduce((a, x) => a + (x.avance || 0), 0);
+        }
+        return m.avance || 0;
     }
   }
   // Suma de las metas mensuales de un trimestre, para comparar el plan mensual con el compromiso trimestral.
@@ -1873,8 +1998,35 @@
       '<div class="ley"><span><i style="background:var(--serie)"></i> Logrado</span><span><i style="background:var(--grid)"></i> Meta del mes</span>' +
       '<span>Suma del trimestre: ' + fmtValor(metaInd, datos.reduce((a, d) => a + d.logrado, 0)) + ' logrado de ' + fmtValor(metaInd, datos.reduce((a, d) => a + d.meta, 0)) + ' planeado en los meses</span></div>';
   }
+  // Las reseñas de Google se capturan a mano: Google no nos las manda solo.
+  // Esta tarjeta vive a la vista, con un campo por mes, para que no haya que buscarla.
+  function renderResenas() {
+    const caja = $('#metas-resenas');
+    const todas = S.metas.filter(m => m.indicador === 'resenas' && trimestreDe(m.desde) === metaTrim);
+    const men = todas.filter(m => m.periodo === 'mes').sort((a, b) => cmp(a.desde, b.desde));
+    // Si hay metas por mes, se anota mes por mes y el trimestre se suma solo.
+    const res = men.length ? men : todas;
+    if (!res.length) {
+      caja.innerHTML = '<header><h3>Rese\u00f1as de Google</h3></header>' +
+        '<div class="vacio" style="padding:14px">Este trimestre no tiene meta de rese\u00f1as. ' +
+        'Dale a <b>+ Agregar meta</b>, elige el indicador <b>Rese\u00f1as en Google</b> y aqu\u00ed podr\u00e1s anotarlas.</div>';
+      return;
+    }
+    const total = res.reduce((a, m) => a + (m.avance || 0), 0);
+    caja.innerHTML = '<header><h3>Rese\u00f1as de Google</h3>' +
+        '<span style="font-size:12px;color:var(--ink-2)">' + total + ' anotadas en el trimestre</span></header>' +
+      '<div class="fuente" style="margin-bottom:10px">Google todav\u00eda no nos las manda solas. Abre tu ficha de Google (busca "Glamping El Cielo Adventures" en Google Maps), ' +
+      'mira cu\u00e1ntas rese\u00f1as nuevas te dejaron en el mes y escribe el n\u00famero aqu\u00ed. Al guardar, el avance de la meta se actualiza solo.</div>' +
+      '<form id="form-resenas" class="grid" autocomplete="off">' +
+      res.map(m => '<label class="f">' +
+          (m.periodo === 'trimestre' ? 'Todo el trimestre' : fmtMes(m.desde)) +
+          '<input type="number" min="0" step="1" data-meta="' + h(m.id) + '" value="' + (m.avance || 0) + '">' +
+          '<small style="color:var(--ink-2)">meta: ' + m.meta + '</small></label>').join('') +
+      '<div class="botones"><button class="btn primary" type="submit">Guardar las rese\u00f1as</button></div></form>';
+  }
   function renderMetas() {
     renderMetasVisual();
+    renderResenas();
     const trimestres = [...new Set(S.metas.map(m => trimestreDe(m.desde)))].sort();
     if (!trimestres.length) { $('#metas-lista').innerHTML = '<div class="vacio">Sin metas. Agrega la primera.</div>'; return; }
     $('#metas-lista').innerHTML = trimestres.map(t => {
@@ -1930,12 +2082,38 @@
       (p.es_final ? '' : '<label class="f">Si contesta va a<select name="si">' + opts(p.si, true) + '</select></label>' +
         '<label class="f">Si no contesta va a<select name="no">' + opts(p.no, true) + '</select></label>') +
       '<label class="f full">Mensaje que se manda por WhatsApp<textarea name="plantilla" style="min-height:180px">' + h(p.plantilla || '') + '</textarea></label>' +
+      '<div class="f full"><span class="lbl">Fotos y archivos que van con este mensaje</span>' +
+        selectorArchivos(p) + '</div>' +
       '<div class="botones full"><button class="btn primary" type="submit">Guardar paso</button>' +
       '<button class="btn ghost" type="button" data-act="paso-mover" data-cod="' + h(p.codigo) + '" data-n="-1"' + (i === 0 ? ' disabled' : '') + '>Subir</button>' +
       '<button class="btn ghost" type="button" data-act="paso-mover" data-cod="' + h(p.codigo) + '" data-n="1"' + (i === emb.pasos.length - 1 ? ' disabled' : '') + '>Bajar</button>' +
       btnConfirm('paso:' + p.codigo, 'Borrar paso', '¿Borrar el paso ' + p.codigo + '?') + '</div></form></div></details>').join('') ||
       '<div class="vacio">Este embudo no tiene pasos. Agrega el primero.</div>';
   }
+  // Los archivos que ya están subidos en Ajustes › Fotos y PDFs, agrupados por
+  // cabaña, para palomear cuáles acompañan al mensaje de este paso.
+  function selectorArchivos(p) {
+    const todos = S.archivos || [];
+    if (!todos.length)
+      return '<p class="sub" style="margin:4px 0 0">Todav\u00eda no hay archivos. ' +
+        'S\u00fabelos en <b>Ajustes \u203a Fotos y PDFs</b> y aqu\u00ed podr\u00e1s elegirlos.</p>';
+    const puestos = (p.archivos || []).map(String);
+    const grupos = {};
+    todos.forEach(a => {
+      const g = a.cabana ? nombreCab(a.cabana) : 'Generales';
+      (grupos[g] = grupos[g] || []).push(a);
+    });
+    return '<div class="adjuntos">' + Object.keys(grupos).sort().map(g =>
+      '<div class="adj-grupo"><h5>' + h(g) + '</h5>' + grupos[g].map(a =>
+        '<label class="adj"><input type="checkbox" name="adj" value="' + h(String(a.id)) + '"' +
+        (puestos.indexOf(String(a.id)) >= 0 ? ' checked' : '') + '>' +
+        '<span>' + (a.tipo === 'foto' ? '\ud83d\udcf8' : '\ud83d\udcc4') + ' ' +
+        h(a.descripcion || a.nombre) + '</span></label>').join('') + '</div>').join('') +
+      '</div><p class="sub" style="margin:6px 0 0;font-size:12px">' +
+      'WhatsApp no deja mandar el archivo pegado desde aqu\u00ed, as\u00ed que las ligas se agregan al ' +
+      'final del mensaje. El cliente las abre con un toque y ve la foto o el PDF.</p>';
+  }
+
   function renderTablero() {
     const activos = S.leads.filter(l => l.estado === 'activo');
     const desde = iso(addDays(hoy(), -30));
@@ -2043,7 +2221,7 @@
     $('#ficha').innerHTML = '<button class="btn small ghost close" data-act="cerrar-ficha" aria-label="Cerrar">✕</button>' +
       '<div><h2>' + h(nombreDe(l)) + '</h2><div class="tel num">' + fmtTel(l.lada, l.celular) + ' · <a href="' + waLink(l.lada, l.celular, '') + '" target="_blank" rel="noopener">abrir WhatsApp</a></div></div>' +
       datos +
-      (!fichaEdit && l.estado === 'activo' ? '<section><h3>Mensaje del paso ' + h(l.paso) + '</h3><div class="plantilla-prev">' + h(p.plantilla && p.plantilla.trim() !== '/' ? p.plantilla : '(sin plantilla todavía)') + '</div></section>' : '') +
+      (!fichaEdit && l.estado === 'activo' ? '<section><h3>Mensaje del paso ' + h(l.paso) + '</h3><div class="plantilla-prev">' + h(textoPaso(p) || '(sin plantilla todavía)') + '</div></section>' : '') +
       '<section><h3>Acciones</h3><div class="acciones-ficha">' +
       (l.estado === 'activo' ? acciones(l) : '') +
       '<button class="btn" data-act="editar" data-id="' + l.id + '">Editar</button>' +
@@ -2169,6 +2347,7 @@
     const cab = r => { const c = (S.catalogo.cabanas || []).find(x => String(x.id) === String(r.cabana)); return c ? c.nombre : 'cabaña por definir'; };
 
     (S.reservas || []).forEach(r => {
+      if (r.borrador) return;                 // una cotización no es una estancia
       const q = pendientesDe(r);
       if (q.llegaHoy)
         out.push({ t: 'urge', ico: '🛎️', cuando: 'HOY',
@@ -2213,6 +2392,30 @@
     return out.sort((a, b) => a.orden - b.orden).slice(0, 8);
   }
 
+  // ---------- franja de avisos ----------
+  // Junta lo que escribió el equipo con lo que el sistema ya sabe (llegadas de
+  // hoy, lo que falta limpiar, el 4x4 sin confirmar, saldos). Se repite dos
+  // veces para que la cinta corra sin cortes.
+  function textosFranja() {
+    const out = [];
+    (S.avisos || []).forEach(a => {
+      if (a.hasta && a.hasta < HOY) return;              // aviso vencido
+      out.push('<b>' + h(a.texto) + '</b>');
+    });
+    anuncios().forEach(a => out.push(a.txt.replace(/<\/?b>/g, '') + ' <i>· ' + h(a.cuando) + '</i>'));
+    return out;
+  }
+  function renderFranja() {
+    const caja = $('#franja'), cinta = $('#franja-cinta');
+    if (!caja || !cinta) return;
+    const t = textosFranja();
+    caja.hidden = !t.length;
+    if (!t.length) { cinta.innerHTML = ''; return; }
+    const uno = t.map(x => '<span>' + x + '</span>').join('');
+    cinta.innerHTML = uno + uno;                          // dos vueltas iguales
+    cinta.style.animationDuration = Math.max(24, t.length * 9) + 's';
+  }
+
   function renderAnuncios() {
     const caja = $('#anuncios'); if (!caja) return;
     const lista = anuncios();
@@ -2225,12 +2428,15 @@
 
   // ---------- pantalla de Reservas ----------
   let filtroRes = 'proximas';
+  // Una cotización (borrador) todavía no es una estancia: no cuenta para
+  // limpiar, 4x4 ni saldos. Tiene su propia casilla.
   const GRUPOS_RES = {
-    proximas:   x => x.q.porVenir || x.q.llegaHoy,
-    dentro:     x => x.q.dentro || x.q.saleHoy,
-    limpiar:    x => x.q.faltaLimpiar,
-    transporte: x => x.q.faltaTransporte,
-    deben:      x => x.q.debe,
+    proximas:   x => !x.r.borrador && (x.q.porVenir || x.q.llegaHoy),
+    dentro:     x => !x.r.borrador && (x.q.dentro || x.q.saleHoy),
+    limpiar:    x => !x.r.borrador && x.q.faltaLimpiar,
+    transporte: x => !x.r.borrador && x.q.faltaTransporte,
+    deben:      x => !x.r.borrador && x.q.debe,
+    cotizadas:  x => !!x.r.borrador,
     todas:      () => true
   };
   const nombreCabana = id => {
@@ -2387,14 +2593,26 @@
       ['limpiar',    'Por limpiar',       true],
       ['transporte', '4x4 por confirmar', true],
       ['deben',      'Con saldo',         true],
+      ['cotizadas',  'Cotizaciones',      false],
       ['todas',      'Todas',             false]
     ];
+    // Qué cuenta cada casilla, en palabras: el usuario preguntaba qué era "Con saldo".
+    const EXPLICA = {
+      proximas:   'Reservaciones confirmadas cuya fecha de llegada todav\u00eda no pasa.',
+      dentro:     'Hu\u00e9spedes que ya est\u00e1n en la caba\u00f1a o que salen hoy.',
+      limpiar:    'Ya se fueron y la caba\u00f1a sigue marcada como sin limpiar.',
+      transporte: 'Pidieron camioneta 4x4 y todav\u00eda no se confirma con qui\u00e9n va.',
+      deben:      'Reservaciones a las que les falta dinero por cobrar: ya pagaron algo (o nada) y el total no est\u00e1 cubierto.',
+      cotizadas:  'Cotizaciones a las que ya les mandaste su p\u00e1gina. No apartan la caba\u00f1a hasta que las confirmes.',
+      todas:      'Absolutamente todas, incluidas las canceladas y las cotizaciones.'
+    };
     tab.innerHTML = botones.map(function (b) {
       const n = todas.filter(GRUPOS_RES[b[0]]).length;
       return '<button type="button" class="op-tile' + (b[2] && n ? ' alerta' : '') +
-        '" data-act="res-filtro" data-f="' + b[0] + '" aria-pressed="' + (filtroRes === b[0]) + '">' +
+        '" data-act="res-filtro" data-f="' + b[0] + '" aria-pressed="' + (filtroRes === b[0]) +
+        '" title="' + h(EXPLICA[b[0]] || '') + '">' +
         '<div class="n">' + n + '</div><div class="t">' + h(b[1]) + '</div></button>';
-    }).join('');
+    }).join('') + '<p class="explica-filtro">' + h(EXPLICA[filtroRes] || '') + '</p>';
 
     const cnt = $('#cnt-reservas');
     if (cnt) cnt.textContent = todas.filter(GRUPOS_RES.proximas).length;
@@ -2416,6 +2634,7 @@
       if (q.faltaLimpiar) pills.push('<span class="pill rojo">sin limpiar</span>');
       if (q.checklistPendiente && (q.dentro || q.porVenir)) pills.push('<span class="pill">' + q.checklistPendiente + ' tareas</span>');
       if (r.estado === 'cancelada') pills.push('<span class="pill">cancelada</span>');
+      if (r.borrador) pills.unshift('<span class="pill sol">cotizaci\u00f3n</span>');
       return '<div class="res-card" data-act="ver-reserva" data-id="' + h(String(r.id)) + '">' +
         '<div><div class="quien">' + h(r.nombre || 'Sin nombre') + '</div>' +
         '<div class="donde">' + h(nombreCabana(r.cabana)) + (r.personas ? ' · ' + r.personas + ' personas' : '') + '</div></div>' +
@@ -2463,14 +2682,29 @@
 
     f.innerHTML =
       '<header class="fh"><div><h2>' + h(r.nombre || 'Reservación') + '</h2>' +
-      '<p class="sub">' + h(nombreCabana(r.cabana)) + ' · ' + fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + '</p></div>' +
+      '<p class="sub">' + (r.folio ? '<b>' + h(r.folio) + '</b> · ' : '') +
+      h(nombreCabana(r.cabana)) + ' · ' + fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + '</p></div>' +
       '<button class="x" data-act="cerrar" aria-label="Cerrar">✕</button></header>' +
+
+      (r.borrador
+        ? '<div class="aviso-cotiza"><b>Esto todav\u00eda es una cotizaci\u00f3n.</b> ' +
+          'No aparta la caba\u00f1a y no cuenta en los pendientes del d\u00eda. ' +
+          'Cuando el cliente pague o t\u00fa lo decidas, convi\u00e9rtela en reservaci\u00f3n de verdad.' +
+          (Datos.puedo('reservas')
+            ? '<div class="botones" style="margin-top:10px"><button class="btn small primary" data-act="res-confirmar" data-id="' + h(String(r.id)) + '">Convertir en reservaci\u00f3n</button></div>'
+            : '') + '</div>'
+        : '') +
 
       '<div class="bloque"><h4>Huésped</h4>' +
       '<div class="campo"><label>Nombre</label>' + inp('nombre', r.nombre) + '</div>' +
       '<div class="campo"><label>Celular</label>' + inp('celular', r.celular) + '</div>' +
+      '<div class="campo"><label>Clave del país</label>' + inp('lada', r.lada || '52') + '</div>' +
       '<div class="campo"><label>Personas</label>' + inp('personas', r.personas, 'number') + '</div>' +
       '<div class="campo"><label>Hora de llegada</label>' + inp('hora', r.hora) + '</div>' +
+      '<div class="campo"><label>Por dónde llegó</label>' +
+        sel('origen', r.origen, [['Directa', 'Directa'], ['Embudo', 'Embudo de WhatsApp'], ['Cotizador', 'Cotizador'],
+          ['Airbnb', 'Airbnb'], ['Facebook / Instagram', 'Facebook / Instagram'], ['Google', 'Google'],
+          ['Recomendación', 'Recomendación'], ['Otro', 'Otro']]) + '</div>' +
       '<div class="botones" style="margin-top:10px">' +
         (r.celular ? '<a class="btn small wa" href="' + waLink(r.lada || '52', r.celular, '') + '" target="_blank" rel="noopener">Escribirle por WhatsApp</a>' : '') +
         botonEnlace +
@@ -2516,14 +2750,21 @@
       '<div class="bloque"><h4>Checklist de la estancia</h4>' + (checklist || '<p style="color:var(--ink-2);font-size:13px;margin:0">Sin checklist.</p>') + '</div>' +
 
       '<div class="bloque"><h4>Notas</h4>' +
-      '<textarea data-act="res-campo" data-id="' + h(String(r.id)) + '" data-campo="nota" rows="3" style="width:100%;box-sizing:border-box;padding:8px;font:inherit;border:1px solid var(--line-2);border-radius:8px;background:var(--bg);color:var(--ink)">' + h(r.nota || '') + '</textarea></div>';
+      '<textarea data-act="res-campo" data-id="' + h(String(r.id)) + '" data-campo="nota" rows="3" style="width:100%;box-sizing:border-box;padding:8px;font:inherit;border:1px solid var(--line-2);border-radius:8px;background:var(--bg);color:var(--ink)">' + h(r.nota || '') + '</textarea></div>' +
+
+      (Datos.puedo('borrar')
+        ? '<div class="bloque peligro"><h4>Borrar esta ' + (r.borrador ? 'cotizaci\u00f3n' : 'reservaci\u00f3n') + '</h4>' +
+          '<p class="sub" style="margin:0 0 10px">Se va para siempre, junto con sus pagos, sus gastos y su checklist. ' +
+          'Si s\u00f3lo se ech\u00f3 para atr\u00e1s, es mejor ponerle <b>Cancelada</b> arriba: as\u00ed queda el registro.</p>' +
+          btnConfirm('resx:' + r.id, 'Borrar', '\u00bfBorrar de verdad?') + '</div>'
+        : '');
   }
 
   // ---------- ajustes: precios, proveedores, preguntas y equipo ----------
   let ajActivo = 'precios';
   function verAjuste(cual) {
     ajActivo = cual;
-    ['precios', 'proveedores', 'faq', 'fotos', 'portal', 'historial', 'equipo'].forEach(k => {
+    ['precios', 'proveedores', 'avisos', 'faq', 'fotos', 'portal', 'historial', 'equipo'].forEach(k => {
       const panel = $('#aj-' + k); if (panel) panel.hidden = k !== cual;
     });
     document.querySelectorAll('#aj-nav button').forEach(b =>
@@ -2553,14 +2794,16 @@
     const TIPOS = { transporte: 'Transporte 4x4', guia: 'Guía', limpieza: 'Limpieza',
                     insumos: 'Insumos y comida', publicidad: 'Publicidad', otro: 'Otro' };
     tabla.innerHTML =
-      '<thead><tr><th>Proveedor</th><th>Qué hace</th><th>Celular</th>' +
+      '<thead><tr><th>Proveedor y qué hace</th><th>Tipo</th><th>Celular</th>' +
       (verDinero ? '<th>Trabajos</th><th>Pagado</th><th>Se le debe</th>' : '') +
       '<th></th></tr></thead><tbody>' +
       (S.proveedores || []).map(x => {
         const c = cuentasProveedor(x.id);
         return '<tr class="' + (x.activo === false ? 'inactivo' : '') + '">' +
-          '<td class="eq-persona"><b>' + h(x.nombre) + '</b>' +
-          (x.notas ? '<small>' + h(x.notas) + '</small>' : '') + '</td>' +
+          '<td class="eq-persona">' + (puede
+            ? '<input data-act="prov-campo" data-id="' + h(String(x.id)) + '" data-campo="nombre" value="' + h(x.nombre || '') + '" style="font-weight:600;max-width:160px">' +
+              '<input data-act="prov-campo" data-id="' + h(String(x.id)) + '" data-campo="notas" value="' + h(x.notas || '') + '" placeholder="Qu\u00e9 hace: lleva gente en 4x4, limpia\u2026" style="margin-top:4px;font-size:12px;max-width:220px">'
+            : '<b>' + h(x.nombre) + '</b>' + (x.notas ? '<small>' + h(x.notas) + '</small>' : '')) + '</td>' +
           '<td>' + (puede
             ? '<select data-act="prov-campo" data-id="' + h(String(x.id)) + '" data-campo="tipo">' +
               Object.keys(TIPOS).map(k => '<option value="' + k + '"' + (x.tipo === k ? ' selected' : '') + '>' + h(TIPOS[k]) + '</option>').join('') + '</select>'
@@ -2577,6 +2820,22 @@
           '<td>' + (puede ? '<button class="del" data-act="prov-quitar" data-id="' + h(String(x.id)) + '" title="Quitar">✕</button>' : '') + '</td>' +
         '</tr>';
       }).join('') + '</tbody>';
+  }
+
+  // ---------- avisos de la franja ----------
+  function renderAvisos() {
+    const caja = $('#avisos-lista'); if (!caja) return;
+    const puede = Datos.puedo('catalogos');
+    caja.innerHTML = (S.avisos || []).map((a, i) =>
+      '<div class="faq-edit">' +
+      '<input value="' + h(a.texto || '') + '" data-act="aviso-campo" data-i="' + i + '" data-campo="texto" ' +
+        'placeholder="Ej.: El s\u00e1bado llega el grupo de 12, revisar le\u00f1a" aria-label="Aviso"' + (puede ? '' : ' disabled') + '>' +
+      '<label class="f" style="max-width:190px;margin-top:6px">Qu\u00edtalo despu\u00e9s de' +
+        '<input type="date" value="' + h(a.hasta || '') + '" data-act="aviso-campo" data-i="' + i + '" data-campo="hasta"' + (puede ? '' : ' disabled') + '></label>' +
+      (a.hasta && a.hasta < HOY ? '<small style="color:var(--rojo)">Ya venci\u00f3: no se muestra.</small>' : '') +
+      (puede ? '<button class="btn tiny ghost danger" data-act="aviso-quitar" data-i="' + i + '">Quitar</button>' : '') +
+      '</div>').join('') ||
+      '<p style="color:var(--ink-2);font-size:13px">Todav\u00eda no hay avisos tuyos. En la franja s\u00f3lo corre lo que el sistema detecta solo.</p>';
   }
 
   // ---------- respuestas rápidas de WhatsApp ----------
@@ -2600,11 +2859,64 @@
       '<button class="btn tiny ghost danger" data-act="faq-quitar" data-i="' + i + '">Quitar</button></div>').join('');
   }
 
+  // ---------- asistente: cómo se usa el panel ----------
+  // No manda nada a ningún servidor: son respuestas escritas aquí mismo, que
+  // se buscan por palabras. Si no encuentra nada, ofrece preguntarle a quien
+  // administra el sistema por WhatsApp.
+  const AYUDA = [{"p": "¿Cómo le mando a un cliente su enlace de pago?","k": "pago enlace link liga portal cobrar transferencia comprobante mandar enviar whatsapp","r": "Hay dos caminos:\n\n1) Si ya es reservación: entra a Reservas, toca la reservación y arriba, junto a \"Escribirle por WhatsApp\", está el botón Enlace de pago. Al tocarlo se copia solo; pégalo en WhatsApp.\n\n2) Si apenas le cotizaste: ve al Cotizador, arma la cotización y hasta abajo toca \"Generar el enlace para compartir\".\n\nEn ese enlace el cliente ve su saldo, a dónde transferir, las políticas y puede subirte su comprobante."},{"p": "¿Para qué sirve el Cotizador?","k": "cotizador cotizar precio presupuesto cotizacion para que sirve","r": "Para sacar el precio bien hecho sin cuentas a mano: toma el precio de la cabaña, las personas de más, las noches, la temporada, el transporte y las actividades.\n\nY de ahí salen tres cosas:\n• El mensaje listo para pegar en WhatsApp.\n• El enlace con la página del cliente (botón \"Generar el enlace para compartir\").\n• Si eliges un lead arriba, puedes guardarle la cotización en su ficha."},{"p": "Generé un enlace de cotización. ¿Ya aparté la cabaña?","k": "cotizacion borrador aparta bloquea ocupa cabana disponibilidad","r": "No. Una cotización NO aparta la cabaña: aparece en Reservas con la etiqueta \"cotización\" y puedes seguir cotizando esas mismas fechas a otra persona.\n\nLa cabaña se aparta cuando abres esa cotización y tocas \"Convertir en reservación\"."},{"p": "¿Qué quiere decir \"Con saldo\"?","k": "con saldo deben dinero debe cuanto falta numero casilla filtro reservas","r": "Son las reservaciones a las que todavía les falta dinero por cobrar: el total no está cubierto, hayan pagado algo o nada.\n\nEl número de arriba es cuántas son. Tócalo y abajo salen cuáles, con cuánto debe cada una.\n\nDebajo de las casillas siempre hay un renglón que explica la que tienes elegida."},{"p": "¿Cómo borro una reservación?","k": "borrar eliminar quitar reservacion reserva cancelar","r": "Abre la reservación en Reservas y baja hasta el final: ahí está \"Borrar esta reservación\". Te pregunta si estás seguro.\n\nOjo: borrarla la quita para siempre, con sus pagos y su checklist. Si el cliente sólo se echó para atrás, es mejor ponerle Estado = Cancelada: así queda el registro de lo que pasó.\n\nSi no te aparece el botón, es que tu usuario no tiene el permiso de borrar."},{"p": "¿Cómo subo las reseñas de Google?","k": "resenas reviews google metas calificaciones estrellas subir capturar","r": "Google todavía no nos las manda solas, se anotan a mano.\n\nVe a Metas. Arriba, debajo del trimestre, está la tarjeta \"Reseñas de Google\" con un campo por mes. Abre tu ficha de Google (busca \"Glamping El Cielo Adventures\" en Google Maps), cuenta cuántas reseñas nuevas te dejaron ese mes, escríbelo y toca \"Guardar las reseñas\".\n\nLa barra del trimestre se actualiza sola con lo que anotes."},{"p": "Cambié una meta y no se guardó","k": "metas no se guarda guardar editar cambiar meta valor","r": "Las metas se editan en Metas, en la tabla \"Todas las metas\" (ya viene abierta), con el botón Editar de cada renglón. Cambia lo que quieras y toca Guardar.\n\nAbajo a la izquierda del panel siempre dice cómo va el guardado: \"Guardando…\" y luego \"Todo guardado\". Si dice otra cosa, avísale a quien administra el sistema."},{"p": "¿Cómo agrego un lead?","k": "lead nuevo agregar registrar cliente prospecto contacto","r": "Desde dos lados, es el mismo formulario:\n• En Hoy, botón \"+ Registrar lead\".\n• En Leads, botón \"+ Agregar lead\".\n\nCon el celular basta. Todo lo demás (nombre, personas, noches, mes) se puede llenar después desde su ficha."},{"p": "¿Para qué es la franja verde de arriba?","k": "franja anuncios avisos barra arriba movimiento letrero recordatorio","r": "Es para que no se olvide lo importante. Va pasando sola en todas las pantallas.\n\nTrae dos cosas: los avisos que tú escribes (Ajustes › Franja de avisos › + Agregar aviso) y lo que el sistema detecta solo ese día: quién llega hoy, qué falta limpiar, el 4x4 sin confirmar y los saldos.\n\nSi le pones fecha a un aviso tuyo, se quita solo al día siguiente. El botón de la derecha la pausa."},{"p": "¿Dónde veo quién cambió algo?","k": "historial cambios quien modifico auditoria registro movimientos","r": "En dos lugares:\n• Ajustes › Historial: todo, con quién lo hizo, a qué hora y qué cambió exactamente.\n• Calendario: toca cualquier día y abajo sale \"Lo que se modificó este día\".\n\nEso lo escribe la base de datos sola, nadie lo puede editar ni borrar desde el panel."},{"p": "¿Dónde veo los pendientes del día?","k": "pendientes tareas plan del dia rutina checklist calendario que hacer","r": "En Plan del día está la lista completa: la rutina diaria, lo que toca ese día de la semana, las tareas de eventos, las publicaciones y el checklist de las estancias.\n\nEn el Calendario, cada día de la semana que viene trae una marca roja con cuántos pendientes quedan; al tocar el día los ves todos y puedes saltar al Plan del día."},{"p": "Llegó un comprobante, ¿dónde lo valido?","k": "comprobante pago validar rechazar bandeja deposito transferencia foto","r": "En Reservas, arriba, aparece la bandeja de comprobantes cuando hay alguno esperando. Ahí ves la foto que subió el cliente, el monto y de qué reservación es.\n\nAl validarlo, el saldo se actualiza solo. Si está mal, lo rechazas y tienes que escribir el motivo: el cliente lo ve en su página."},{"p": "¿Cómo cambio los precios?","k": "precios tarifas cambiar cabaña costo temporada transporte actividades anticipo","r": "En Ajustes › Precios. Ahí están las cabañas, las temporadas, el transporte, las actividades, el porcentaje de anticipo y la plantilla del mensaje de cotización.\n\nLo que cambies se aplica de inmediato al Cotizador. No hay que tocar nada más."},{"p": "¿Cómo subo fotos o un PDF de una cabaña?","k": "fotos pdf archivos subir imagenes cabaña tarifario documento","r": "En Ajustes › Fotos y PDFs. Eliges la cabaña, subes el archivo y te queda un enlace para pegar en WhatsApp.\n\nSe aceptan fotos (JPG, PNG, WEBP, HEIC) y PDF, hasta 25 MB cada uno. La primera foto de cada cabaña es la que ve el cliente en su página de pago.\n\nAhí sólo van cosas que puede ver cualquiera: nunca identificaciones ni comprobantes."},{"p": "¿Qué ve el cliente en su página?","k": "portal cliente huesped pagina pago que ve politicas tours","r": "Su folio, la cabaña, las fechas, cuánto va pagado y cuánto falta, a dónde transferir con botón de copiar, las políticas para aceptar, los tours que tengas encendidos y un botón para subirte su comprobante.\n\nNunca ve tus costos, tu ganancia ni tus notas internas. Y sólo ve SU reservación, ninguna otra."},{"p": "¿Cómo cambio las políticas o enciendo un tour?","k": "politicas tours experiencias portal encender apagar reglas","r": "En Ajustes › Portal del huésped. Arriba están las políticas (la de no devoluciones, la luz solar, el agua del manantial, las mascotas y la de pagar lo que se rompa) y abajo las experiencias.\n\nUna experiencia sólo aparece en la página del cliente si la enciendes ahí."},{"p": "¿Qué hago si alguien del equipo no debe ver el dinero?","k": "permisos equipo usuarios accesos dinero borrar quien puede","r": "En Ajustes › Equipo (sólo lo ve el dueño). Cada persona tiene sus palomitas: leads, reservas, dinero, eventos, metas, embudos, catálogos y borrar.\n\nQuitarle una palomita le esconde esa parte del panel, y además la base de datos se lo impide aunque intente entrar por otro lado."},{"p": "Trabajé desde el celular, ¿se guardó?","k": "celular telefono movil guardar no se guarda internet","r": "Sí. El panel guarda solo unos segundos después de cada cambio y lo avisa abajo a la izquierda: \"Guardando…\" y luego \"Todo guardado\".\n\nSi te cambias de aplicación, igual guarda antes de irse. Lo único importante: espera a ver \"Todo guardado\" antes de cerrar, sobre todo si tienes mala señal."},{"p": "¿Cómo cambio mi contraseña?","k": "contrasena password clave cambiar entrar acceso","r": "Hasta abajo del panel, junto a tu correo, está \"Cambiar mi contraseña\".\n\nSi se te olvidó y no puedes entrar, pídele a quien administra el sistema que te la reponga."},{"p": "¿Cómo anoto a un proveedor y lo que hace?","k": "proveedor proveedores camioneta 4x4 guia limpieza que hace anotar","r": "En Ajustes › Proveedores. En el primer renglón escribes su nombre y debajo, en letra chica, \"qué hace\" (por ejemplo: lleva gente en 4x4 a San José). Los dos se editan ahí mismo.\n\nEn esa misma tabla ves cuántos trabajos lleva, cuánto le has pagado y cuánto se le debe."}];
+  let ayudaAbierta = null, ayudaBusca = '';
+  const sinAcentos = t => String(t || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  function buscarAyuda(q) {
+    const palabras = sinAcentos(q).split(/\s+/).filter(w => w.length > 2);
+    if (!palabras.length) return AYUDA.slice();
+    return AYUDA.map(a => {
+      const texto = sinAcentos(a.p + ' ' + a.k + ' ' + a.r);
+      let puntos = 0;
+      palabras.forEach(w => {
+        if (sinAcentos(a.p).indexOf(w) >= 0) puntos += 3;
+        else if (sinAcentos(a.k).indexOf(w) >= 0) puntos += 2;
+        else if (texto.indexOf(w) >= 0) puntos += 1;
+      });
+      return { a: a, puntos: puntos };
+    }).filter(x => x.puntos > 0).sort((x, y) => y.puntos - x.puntos).map(x => x.a);
+  }
+
+  function renderAyuda() {
+    const caja = $('#ayuda-lista'); if (!caja) return;
+    const res = buscarAyuda(ayudaBusca);
+    if (!res.length) {
+      caja.innerHTML = '<div class="ayuda-nada">No encontr\u00e9 nada con esas palabras.<br>' +
+        'Prueba con una sola palabra: <b>pago</b>, <b>enlace</b>, <b>rese\u00f1as</b>, <b>borrar</b>, ' +
+        '<b>lead</b>, <b>precios</b>, <b>permisos</b>, <b>fotos</b>, <b>comprobante</b>, <b>pendientes</b>.<br><br>' +
+        'Si aun as\u00ed no sale, preg\u00fantale a quien administra el sistema: esta ayuda s\u00f3lo sabe ' +
+        'lo que est\u00e1 escrito aqu\u00ed, no es una persona.</div>';
+      return;
+    }
+    caja.innerHTML = res.map(a => {
+      const abierta = ayudaAbierta === a.p;
+      return '<div class="faq-item">' +
+        '<button type="button" data-act="ayuda-abrir" data-p="' + h(a.p) + '">' + h(a.p) + '</button>' +
+        (abierta ? '<div class="r">' + h(a.r) + '</div>' : '') + '</div>';
+    }).join('');
+  }
+
+  let faqPestana = 'panel';
   function abrirFaq(si) {
     const caja = $('#faq-caja'), fondo = $('#faq-fondo');
     if (!caja) return;
     caja.hidden = !si; fondo.hidden = !si;
-    if (si) renderFaq();
+    if (si) { verPestanaFaq(faqPestana); if (faqPestana === 'panel') $('#ayuda-buscar').focus(); }
+  }
+  function verPestanaFaq(cual) {
+    faqPestana = cual;
+    $('#faq-panel').hidden = cual !== 'panel';
+    $('#faq-clientes').hidden = cual !== 'clientes';
+    $('#faq-titulo').textContent = cual === 'panel' ? 'Ayuda del panel' : 'Respuestas rápidas';
+    document.querySelectorAll('.faq-tabs button').forEach(b =>
+      b.setAttribute('aria-pressed', b.dataset.t === cual ? 'true' : 'false'));
+    if (cual === 'panel') renderAyuda(); else renderFaq();
   }
 
   async function copiar(texto) {
@@ -2941,7 +3253,7 @@
   function render() {
     renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero();
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
-    renderReservas(); renderAnuncios(); renderProveedores(); renderFaq();
+    renderReservas(); renderAnuncios(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
     renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
     renderPedidos(); renderPortalEd(); acomodarPorPermisos();
     const f = $('#ficha');
@@ -2968,11 +3280,15 @@
   // Quién ocupa una cabaña en un rango [llegada, salida): reservas y bloqueos.
   function ocupantes(cabId, llegada, salida) {
     const out = [];
-    S.reservas.forEach(r => { if (r.estado !== 'cancelada' && mismoId(r.cabana, cabId) && r.llegada < salida && llegada < r.salida) out.push({ tipo: 'reserva', nombre: r.nombre, desde: r.llegada, hasta: r.salida, leadId: r.leadId || null, extraId: r.id }); });
+    S.reservas.forEach(r => { if (r.estado !== 'cancelada' && mismoId(r.cabana, cabId) && r.llegada < salida && llegada < r.salida) out.push({ tipo: 'reserva', nombre: r.nombre, desde: r.llegada, hasta: r.salida, leadId: r.leadId || null, extraId: r.id, provisional: !!r.borrador }); });
     S.bloqueos.forEach(b => { if (mismoId(b.cabanaId, cabId) && b.desde < salida && llegada < b.hasta) out.push({ tipo: 'bloqueo', nombre: b.motivo, desde: b.desde, hasta: b.hasta, bloqueoId: b.id }); });
     return out;
   }
-  const cabanaLibre = (cabId, llegada, salida) => ocupantes(cabId, llegada, salida).length === 0;
+  // Una cotización aparece en la lista del día pero NO aparta la cabaña:
+  // el cliente todavía no ha pagado nada. Igual que lo revisa la base.
+  const cabanaLibre = (cabId, llegada, salida, excepto) =>
+    ocupantes(cabId, llegada, salida)
+      .filter(o => !o.provisional && String(o.extraId || '') !== String(excepto || '\u0000')).length === 0;
   function cotizar(q) {
     const C = S.catalogo, cab = C.cabanas.find(c => mismoId(c.id, q.cabana)) || C.cabanas[0];
     const noches = Math.max(1, dias(q.salida, q.llegada) || 1);
@@ -2995,7 +3311,7 @@
     if (descuento) lineas.push({ c: '🎁 Descuento ' + q.descuento + ' %', m: -descuento, desc: true });
     const total = subtotal - descuento;
     const anticipo = Math.round(total * C.anticipoPct / 100);
-    const ocup = ocupantes(cab.id, q.llegada, q.salida);
+    const ocup = ocupantes(cab.id, q.llegada, q.salida).filter(o => !o.provisional);
     return { cab, noches, temp, lineas, hospedaje, transporte, actividades, subtotal, descuento, total, anticipo, libre: ocup.length === 0, ocup, sobrecupo: q.personas > cab.capacidad };
   }
   function mensajeCotizacion(q, r) {
@@ -3038,8 +3354,22 @@
       '<label class="f">Mensaje para WhatsApp (puedes editarlo)<textarea id="c-mensaje" style="min-height:230px">' + h(msg) + '</textarea></label>' +
       '<div class="acciones-ficha">' +
       (lead ? '<button class="btn wa" data-act="cot-wa">' + WA_SVG + 'Enviar a ' + h(nombreDe(lead)) + '</button><button class="btn primary" data-act="cot-guardar">Guardar en el lead</button>'
-            : '<input id="c-tel" placeholder="Celular para enviar" inputmode="tel" style="width:170px"><button class="btn wa" data-act="cot-wa">' + WA_SVG + 'Enviar</button>') +
-      '<button class="btn" data-act="cot-copiar">Copiar mensaje</button><button class="btn ghost" data-act="cot-calendario">Ver en el calendario</button></div></div>';
+            : '<input id="c-nombre" placeholder="Nombre del cliente" style="width:170px"><input id="c-tel" placeholder="Celular para enviar" inputmode="tel" style="width:170px"><button class="btn wa" data-act="cot-wa">' + WA_SVG + 'Enviar</button>') +
+      '<button class="btn" data-act="cot-copiar">Copiar mensaje</button><button class="btn ghost" data-act="cot-calendario">Ver en el calendario</button></div>' +
+      (Datos.puedo('reservas')
+        ? '<div class="enlace-cot"><h4>Su p\u00e1gina personal</h4>' +
+          '<p>Convierte esta cotizaci\u00f3n en una p\u00e1gina para el cliente: ah\u00ed ve su cotizaci\u00f3n, las pol\u00edticas, ' +
+          'los tours y, cuando decida, los datos para pagar y subir su comprobante. ' +
+          'Se guarda como <b>cotizaci\u00f3n</b> y no aparta la cabaña hasta que la confirmes.</p>' +
+          '<button class="btn primary" data-act="cot-enlace">Generar el enlace para compartir</button>' +
+          '<div id="cot-enlace-salida">' + (cot.enlace
+            ? '<div class="enlace-ok"><input readonly value="' + h(cot.enlace.url) + '" id="cot-liga">' +
+              '<button class="btn small" data-act="cot-liga-copiar">Copiar el enlace</button>' +
+              (cot.enlace.tel ? '<button class="btn small wa" data-act="cot-liga-wa">' + WA_SVG + 'Mandar por WhatsApp</button>' : '') +
+              '</div><small>Ya qued\u00f3 guardada en <b>Reservas</b> como cotizaci\u00f3n. ' +
+              'Cuando pague o la confirmes, convi\u00e9rtela en reservaci\u00f3n desde su ficha.</small>'
+            : (cot.enlaceError ? '<p class="alerta">' + h(cot.enlaceError) + '</p>' : '')) + '</div></div>'
+        : '') + '</div>';
   }
   function renderCatalogo() {
     const C = S.catalogo;
@@ -3098,6 +3428,7 @@
     const inicio = addDays(primero, -((primero.getDay() + 6) % 7));
     const items = itemsCalendario();
     const cabs = S.catalogo.cabanas;
+    const PROXIMA_SEMANA = iso(addDays(hoy(), 7));
     $('#cal-top').innerHTML = '<button class="btn small ghost" data-act="cal-mes" data-n="-1" aria-label="Mes anterior">◀</button><h3>' + fmtMes(cal.mes) + '</h3><button class="btn small ghost" data-act="cal-mes" data-n="1" aria-label="Mes siguiente">▶</button>' +
       '<button class="btn small" data-act="cal-hoy">Hoy</button>' +
       '<select id="cal-cabana" aria-label="Cabaña"><option value="">Todas las cabañas</option>' + cabs.map(c => '<option value="' + c.id + '"' + (String(c.id) === String(cal.cabana) ? ' selected' : '') + '>' + h(c.nombre) + '</option>').join('') + '</select>' +
@@ -3113,6 +3444,18 @@
         cuerpo = '<div class="disp-row">' + lista.map(c => { const oc = !cabanaLibre(c.id, f, iso(addDays(d, 1))); return '<span class="cab-dot ' + (oc ? 'ocupada' : 'libre') + '" title="' + h(c.nombre) + '">' + h(abrevCab(c.id)) + '</span>'; }).join('') + '</div>';
       } else {
         const its = (items[f] || []).filter(it => (!cal.cabana || it.cab == null || String(it.cab) === String(cal.cabana)) && !(it.tipo === 'tarea' && it.hecho));
+        // Pendientes del Plan del día. La rutina diaria es la misma todos los
+        // días, así que fuera de hoy sólo se cuenta lo propio de ese día
+        // (tareas de eventos, publicaciones, checklist de estancias).
+        // Sólo en la semana que viene: más allá el calendario se llena de
+        // marcas y deja de servir. El detalle de cualquier día está al tocarlo.
+        if (f >= HOY && f <= PROXIMA_SEMANA) {
+          const sinHacer = itemsDelDia(f).filter(i =>
+            i.tipo !== 'lead' && !i.hecho && !i.sinCasilla &&
+            (f === HOY || i.tipo !== 'rutina')).length;
+          if (sinHacer) its.unshift({ tipo: 'pendiente', cab: null,
+            label: sinHacer + (sinHacer === 1 ? ' pendiente' : ' pendientes') });
+        }
         cuerpo = its.slice(0, 4).map(it => '<span class="it ' + it.tipo + (it.hecho ? ' ok' : '') + '"' + (it.hecho && it.tipo !== 'tarea' ? ' style="text-decoration:line-through;opacity:.7"' : '') + ' title="' + h(it.label) + '">' + (it.cab ? h(abrevCab(it.cab)) + ' · ' : '') + h(it.label) + '</span>').join('') +
           (its.length > 4 ? '<span class="mas">+' + (its.length - 4) + ' más</span>' : '') +
           '<span class="puntos">' + its.map(it => '<i class="it ' + it.tipo + '" style="padding:0"></i>').join('') + '</span>';
@@ -3122,8 +3465,39 @@
     $('#cal').innerHTML = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => '<div class="dow">' + x + '</div>').join('') + celdas.join('');
     $('#cal-leyenda').innerHTML = cal.publico
       ? '<span><i style="background:var(--accent-soft)"></i> Disponible</span><span><i style="background:var(--rojo-soft)"></i> Ocupada</span><span>Sin nombres ni montos: es lo que vería un visitante en elcielotamaulipas.org, alimentado por la misma base.</span>'
-      : '<span><i style="background:var(--accent-soft)"></i> Reservación</span><span><i style="background:var(--panel-2)"></i> Bloqueo</span><span><i style="background:var(--sun-soft)"></i> Evento</span><span><i style="background:var(--bg);border:1px solid var(--sun-soft)"></i> Tarea de evento</span><span><i style="background:var(--azul-soft)"></i> Actividad</span><span><i style="background:var(--lila-soft)"></i> Publicación</span>';
+      : '<span><i style="background:var(--rojo-soft)"></i> Pendientes del día</span><span><i style="background:var(--accent-soft)"></i> Reservación</span><span><i style="background:var(--panel-2)"></i> Bloqueo</span><span><i style="background:var(--sun-soft)"></i> Evento</span><span><i style="background:var(--bg);border:1px solid var(--sun-soft)"></i> Tarea de evento</span><span><i style="background:var(--azul-soft)"></i> Actividad</span><span><i style="background:var(--lila-soft)"></i> Publicación</span>';
   }
+  // Los pendientes de ese día, los mismos del Plan del día, para no tener que
+  // cambiar de pantalla para saber qué toca.
+  function pendientesDelDia(f) {
+    const items = itemsDelDia(f).filter(i => i.tipo !== 'lead');
+    if (!items.length) return '';
+    const faltan = items.filter(i => !i.hecho && !i.sinCasilla);
+    return '<section><h3>Pendientes de este d\u00eda <span class="badge' + (faltan.length ? ' muy' : ' hoy') + '">' +
+      (faltan.length ? faltan.length + ' sin hacer' : 'todo hecho') + '</span>' +
+      '<button class="btn small ghost" data-act="ir-plan" data-fecha="' + f + '">Abrir el Plan del d\u00eda</button></h3>' +
+      items.map(i => '<div class="dia-item"><span class="tipo it ' + (i.hecho ? 'tarea ok' : 'tarea') + '">' +
+        (i.hecho ? '\u2713' : '\u25cb') + '</span>' +
+        '<div><b' + (i.hecho ? ' style="text-decoration:line-through;opacity:.65"' : '') + '>' + h(i.texto) + '</b>' +
+        '<small>' + h(i.grupo + (i.nota ? ' \u00b7 ' + i.nota : '')) + '</small></div>' +
+        '<div>' + (i.tipo === 'estancia' && i.res
+          ? '<button class="btn tiny ghost" data-act="ver-reserva" data-id="' + h(String(i.res.id)) + '">Ver</button>' : '') +
+        '</div></div>').join('') + '</section>';
+  }
+
+  // Lo que se tocó ese día, tomado del historial que escribe la propia base.
+  function movimientosDelDia(f) {
+    const ls = (S.historial || []).filter(x => String(x.cuando || '').slice(0, 10) === f);
+    if (!ls.length) return '';
+    return '<section><h3>Lo que se modific\u00f3 este d\u00eda <span class="badge">' + ls.length + '</span></h3>' +
+      ls.slice(0, 40).map(x => '<div class="dia-item">' +
+        '<span class="tipo it pub">' + h(x.operacion) + '</span>' +
+        '<div><b>' + h(NOMBRE_TABLA[x.tabla] || x.tabla) + (x.resumen ? ' \u00b7 ' + h(x.resumen) : '') + '</b>' +
+        '<small>' + h(String(x.cuando).slice(11, 16)) + ' \u00b7 ' + h(x.quien || 'sistema') + '</small></div><div></div></div>').join('') +
+      (ls.length > 40 ? '<p class="sub" style="margin:8px 0 0">Y ' + (ls.length - 40) + ' m\u00e1s. El detalle completo est\u00e1 en Ajustes \u203a Historial.</p>' : '') +
+      '</section>';
+  }
+
   const TIPO_ITEM = { reserva: 'Reserva', bloqueo: 'Bloqueo', evento: 'Evento', tarea: 'Tarea', actividad: 'Actividad', pub: 'Publicación' };
   function renderDia(f) {
     const d = parse(f), items = itemsCalendario()[f] || [];
@@ -3139,7 +3513,7 @@
                 (it.leadId ? '<button class="btn tiny ghost" data-act="ficha" data-id="' + h(String(it.leadId)) + '">Lead</button>' : '');
         }
       }
-      else if (it.tipo === 'reserva') { const r = S.reservas.find(x => x.id === it.extraId); extra = fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + ' · ' + fmtMonto(r.total) + ' · pagado ' + fmtMonto(r.pagado) + (r.nota ? ' · ' + h(r.nota) : ''); acc = tiny(btnConfirm('resx:' + r.id, 'Cancelar', '¿Cancelar la reservación?')); }
+      else if (it.tipo === 'reserva') { const r = S.reservas.find(x => x.id === it.extraId); extra = fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + ' · ' + fmtMonto(r.total) + ' · pagado ' + fmtMonto(r.pagado) + (r.nota ? ' · ' + h(r.nota) : ''); acc = tiny(btnConfirm('resx:' + r.id, 'Borrar', '¿Borrarla?')); }
       else if (it.tipo === 'bloqueo') { const b = S.bloqueos.find(x => x.id === it.id); extra = fmtFecha(b.desde) + ' → ' + fmtFecha(b.hasta) + (b.nota ? ' · ' + h(b.nota) : ''); acc = tiny(btnConfirm('bloq:' + b.id, 'Quitar', '¿Quitar el bloqueo?')); }
       else if (it.tipo === 'evento') { const e = evId(it.id); extra = e.inscritos.length + ' inscritos · ' + EST[e.estado]; acc = '<button class="btn tiny" data-act="ev-abrir" data-id="' + e.id + '">Abrir</button>'; }
       else if (it.tipo === 'tarea') {
@@ -3157,6 +3531,7 @@
     $('#ficha').innerHTML = '<button class="btn small ghost close" data-act="cerrar-ficha" aria-label="Cerrar">✕</button>' +
       '<div><span class="lbl">Calendario</span><h2 style="text-transform:capitalize">' + fmtLargo(d) + '</h2><div class="disp-row" style="margin-top:6px">' + disp + '</div></div>' +
       '<section><h3>Agendado <button class="btn small" data-act="cot-fecha" data-fecha="' + f + '">Cotizar estas fechas</button></h3>' + lista + '</section>' +
+      pendientesDelDia(f) + movimientosDelDia(f) +
       '<section class="caja"><h3>Agregar reservación sin pasar por el embudo (Airbnb, teléfono, conocidos)</h3><form id="form-res-manual" class="grid" data-fecha="' + f + '">' +
       '<label class="f">Cabaña' + selCab('rm-cabana') + '</label><label class="f">Noches<input type="number" id="rm-noches" min="1" value="1"></label>' +
       '<label class="f">Nombre<input id="rm-nombre" required></label><label class="f">Origen<select id="rm-origen"><option>Airbnb</option><option>Teléfono</option><option>Recomendación</option><option>Otro</option></select></label>' +
@@ -3201,7 +3576,7 @@
     // Checklist de las estancias: antes de que llegue, mientras está, y después
     // de que se va. Así no hay que acordarse de entrar a cada reservación.
     (S.reservas || []).forEach(r => {
-      if (r.estado === 'cancelada') return;
+      if (r.estado === 'cancelada' || r.borrador) return;
       let momento = null, nota = '';
       const faltan = r.llegada ? dias(r.llegada, f) : null;
       const pasados = r.salida ? dias(f, r.salida) : null;
@@ -3423,6 +3798,16 @@
         '_blank', 'noopener');
       return;
     }
+    if (act === 'res-confirmar') {
+      const r = resId(b.dataset.id); if (!r) return;
+      if (!cabanaLibre(r.cabana, r.llegada, r.salida, r.id)) {
+        toast('No se puede: esa caba\u00f1a ya est\u00e1 ocupada en esas noches.'); return;
+      }
+      r.borrador = false;
+      r.nota = (r.nota ? r.nota + ' ' : '') + 'Confirmada el ' + fmtFecha(HOY) + '.';
+      guardar(); render(); toast('Listo: ya es una reservaci\u00f3n y la caba\u00f1a queda apartada.');
+      return;
+    }
     if (act === 'res-enlace') {
       const r = resId(b.dataset.id); if (!r) return;
       b.disabled = true; b.textContent = 'Generando…';
@@ -3523,7 +3908,13 @@
         l.reserva = null; l.estado = 'cancelado'; l.proxima = null;
         guardar(); render(); toast('Reservación cancelada.');
       }
-      else if (tipo === 'resx') { S.reservas = S.reservas.filter(r => r.id !== id); guardar(); render(); toast('Reservación cancelada.'); }
+      else if (tipo === 'resx') {
+        const r = S.reservas.find(x => x.id === id);
+        const era = r && r.borrador ? 'Cotización' : 'Reservación';
+        S.reservas = S.reservas.filter(x => x.id !== id);
+        S.leads.forEach(l => { if (l.reserva && l.reserva.id === id) l.reserva = null; });
+        cerrarFicha(); guardar(); render(); toast(era + ' borrada.');
+      }
       else if (tipo === 'bloq') { S.bloqueos = S.bloqueos.filter(x => x.id !== id); guardar(); render(); }
       else if (tipo === 'act') { S.agenda = S.agenda.filter(x => x.id !== id); guardar(); render(); }
       else if (tipo === 'pub') { S.publicaciones = S.publicaciones.filter(x => x.id !== id); guardar(); render(); }
@@ -3618,8 +4009,72 @@
       S.cotizaciones.push({ id: nuevoId('cot'), fecha: HOY, leadId: lead.id, cabana: cot.cabana, llegada: cot.llegada, salida: cot.salida, personas: cot.personas, total: r.total });
       guardar(); render(); toast('Cotización guardada en el lead: ' + fmtMonto(r.total) + '.');
     }
+    else if (act === 'cot-enlace') {
+      const r = cotizar(cot);
+      const lead = cot.leadId ? porId(cot.leadId) : null;
+      const nombre = lead ? nombreDe(lead) : (($('#c-nombre') || {}).value || '').trim();
+      const tel = lead ? { lada: lead.lada, cel: lead.celular }
+                       : normalizar(($('#c-tel') || {}).value || '');
+      if (!lead && !nombre) { toast('Escribe el nombre del cliente para armar su p\u00e1gina.'); return; }
+      b.disabled = true; b.textContent = 'Generando\u2026';
+      cot.enlace = null; cot.enlaceError = null;
+      const id = nuevoId('res');
+      S.reservas.push({ id: id, leadId: lead ? lead.id : null, cabana: cot.cabana,
+        nombre: nombre || 'Cotizaci\u00f3n', lada: tel ? tel.lada : '52', celular: tel ? tel.cel : '',
+        personas: cot.personas, hora: '',
+        llegada: cot.llegada, salida: cot.salida, total: r.total,
+        pagos: [], pagado: 0, origen: 'Cotizador',
+        nota: 'Cotizaci\u00f3n hecha el ' + fmtFecha(HOY) + ' desde el cotizador.',
+        estado: 'apartada', borrador: true,
+        ocupaTransporte: !!(cot.transporte && String(cot.transporte) !== '0'),
+        transporteEstado: '', transporteCon: null, transporteMonto: 0,
+        limpiezaHecha: false, limpiezaPor: '', limpiezaEn: null, limpiezaRapida: false, diasLimpiar: null,
+        checklist: checklistNuevo(), gastos: [] });
+      if (lead) {
+        lead.monto = r.total; lead.personas = cot.personas; lead.noches = r.noches;
+        log(lead, { tipo: 'nota', nota: 'Se le mand\u00f3 su p\u00e1gina de cotizaci\u00f3n: ' + fmtMonto(r.total) });
+      }
+      guardarYa()
+        .then(() => Datos.enlaceDePago(id))
+        .then(u => {
+          cot.enlace = { url: u, tel: tel ? { lada: tel.lada, cel: tel.cel } : null,
+            msg: 'Hola' + (nombre ? ' ' + nombre.split(' ')[0] : '') + ', aqu\u00ed est\u00e1 tu cotizaci\u00f3n de El Cielo. ' +
+                 'En esta p\u00e1gina ves todo y, cuando quieras apartar, los datos para pagar:\n' + u };
+          copiar(u).then(ok => toast(ok ? 'Enlace listo y copiado.' : 'Enlace listo.'));
+        })
+        .catch(e => { cot.enlaceError = e.message; })
+        .then(() => { render(); });
+      return;
+    }
+    else if (act === 'cot-liga-copiar') {
+      const i = $('#cot-liga'); if (i) copiar(i.value).then(ok => toast(ok ? 'Enlace copiado.' : i.value));
+      return;
+    }
+    else if (act === 'cot-liga-wa') {
+      if (!cot.enlace || !cot.enlace.tel) return;
+      window.open(waLink(cot.enlace.tel.lada, cot.enlace.tel.cel, cot.enlace.msg), '_blank', 'noopener');
+      return;
+    }
+    else if (act === 'faq-tab') { verPestanaFaq(b.dataset.t); return; }
+    else if (act === 'ayuda-abrir') {
+      ayudaAbierta = ayudaAbierta === b.dataset.p ? null : b.dataset.p;
+      renderAyuda(); return;
+    }
+    else if (act === 'aviso-nuevo') {
+      S.avisos = S.avisos || [];
+      S.avisos.push({ texto: '', hasta: null });
+      guardar(); renderAvisos();
+      const ult = document.querySelectorAll('#avisos-lista input[data-campo="texto"]');
+      if (ult.length) ult[ult.length - 1].focus();
+      return;
+    }
+    else if (act === 'aviso-quitar') {
+      S.avisos = (S.avisos || []).filter((x, i) => i !== +b.dataset.i);
+      guardar(); renderAvisos(); renderFranja();
+      return;
+    }
     else if (act === 'cot-calendario') { cal.mes = cot.llegada.slice(0, 7); cal.cabana = String(cot.cabana); cal.publico = false; renderCalendario(); verVista('calendario'); }
-    else if (act === 'cot-fecha') { cot.llegada = b.dataset.fecha; cot.salida = iso(addDays(parse(b.dataset.fecha), 1)); cot.mensajeEditado = null; cerrarFicha(); renderCotizador(); verVista('cotizador'); }
+    else if (act === 'cot-fecha') { cot.llegada = b.dataset.fecha; cot.salida = iso(addDays(parse(b.dataset.fecha), 1)); cot.mensajeEditado = null; cot.enlace = null; cot.enlaceError = null; cerrarFicha(); renderCotizador(); verVista('cotizador'); }
     else if (act === 'cat-add') {
       const cat = b.dataset.cat, id = S.sigX++;
       const nuevo = { cabanas: { id, nombre: 'Nueva cabaña', ubicacion: 'San José', incluidas: 2, capacidad: 4, precioNoche: 0, extraPersona: 0 }, temporadas: { id, nombre: 'Nueva temporada', desde: '01-01', hasta: '01-31', factor: 1.1 },
@@ -3630,6 +4085,7 @@
     // calendario
     else if (act === 'cal-mes') { const [y, m] = cal.mes.split('-').map(Number); cal.mes = iso(new Date(y, m - 1 + (+b.dataset.n), 1, 12)).slice(0, 7); renderCalendario(); }
     else if (act === 'cal-hoy') { cal.mes = MES_ACTUAL; renderCalendario(); }
+    else if (act === 'ir-plan') { planFecha = b.dataset.fecha; cerrarFicha(); renderPlan(); verVista('plan'); }
     else if (act === 'cal-dia') { confirmando = null; renderDia(b.dataset.fecha); }
     else if (act === 'pub-toggle') {
       const p = S.publicaciones.find(x => x.id === b.dataset.id); p.estado = p.estado === 'publicada' ? 'pendiente' : 'publicada';
@@ -3689,6 +4145,11 @@
       if (x) { x[e.target.dataset.campo] = e.target.value; guardar(); }
       return;
     }
+    if (e.target.dataset.act === 'aviso-campo') {
+      const a = (S.avisos || [])[+e.target.dataset.i];
+      if (a) { a[e.target.dataset.campo] = e.target.value || null; guardar(); renderFranja(); }
+      return;
+    }
     if (e.target.dataset.act === 'faq-campo') {
       const q = (S.faq || [])[+e.target.dataset.i];
       if (q) { q[e.target.dataset.campo] = e.target.value; guardar(); }
@@ -3733,7 +4194,7 @@
       if (cat === 'anticipoPct') C.anticipoPct = +e.target.value || 0;
       else if (cat === 'plantilla') C.plantilla = e.target.value;
       else { const o = C[cat].find(x => String(x.id) === e.target.dataset.id); if (o) { const k = e.target.dataset.campo; o[k] = e.target.type === 'number' ? (+e.target.value || 0) : e.target.value; } }
-      cot.mensajeEditado = null; guardar(); renderCotizador(); return;   // el select de cabaña también refleja el precio nuevo
+      cot.mensajeEditado = null; cot.enlace = null; cot.enlaceError = null; guardar(); renderCotizador(); return;   // el select de cabaña también refleja el precio nuevo
     }
     if (e.target.dataset.rut) { const t = S.rutina[e.target.dataset.rut][+e.target.dataset.i]; if (t) { t.tarea = e.target.value.trim(); guardar(); renderPlan(); } return; }
     if (e.target.id === 'cal-cabana') { cal.cabana = e.target.value; renderCalendario(); return; }
@@ -3761,7 +4222,24 @@
     $(btn).addEventListener('click', () => { $(panel).hidden = !$(panel).hidden; if (!$(panel).hidden) $(foco).focus(); });
     $(cancel).addEventListener('click', () => { $(panel).hidden = true; });
   };
+  $('#franja-pausa').addEventListener('click', () => {
+    const f = $('#franja'), quieta = f.classList.toggle('quieta');
+    $('#franja-pausa').textContent = quieta ? '\u25b6' : '\u23f8';
+    $('#franja-pausa').title = quieta ? 'Seguir' : 'Pausar';
+  });
+
   togglePanel('#btn-nuevo', '#registro', '#f-cel', '#btn-cancelar-reg');
+  // El formulario de registro es uno solo: se MUEVE a la pantalla desde la que
+  // se pidió, para no tener dos formularios iguales con los mismos nombres.
+  $('#btn-nuevo').addEventListener('click', () => {
+    const reg = $('#registro'), hoy = $('#vista-hoy');
+    if (reg.parentElement !== hoy) hoy.insertBefore(reg, $('#hoy-lista'));
+  });
+  $('#btn-nuevo-lead').addEventListener('click', () => {
+    const reg = $('#registro'), leads = $('#vista-leads');
+    if (reg.parentElement !== leads) leads.insertBefore(reg, leads.querySelector('.filtros'));
+    reg.hidden = false; $('#f-cel').focus();
+  });
   togglePanel('#btn-nuevo-evento', '#registro-evento', '#e-nombre', '#btn-cancelar-evento');
   togglePanel('#btn-nueva-meta', '#registro-meta', '#m-objetivo', '#btn-cancelar-meta');
   togglePanel('#btn-nuevo-embudo', '#registro-embudo', '#eb-nombre', '#btn-cancelar-embudo');
@@ -3826,6 +4304,16 @@
       S.metas.push({ id: nuevoId('m'),  objetivo: v('m-objetivo'), indicador: v('m-indicador'), periodo, desde, meta: n('m-meta') || 1, avance: 0 });
       guardar(); render(); f.reset(); $('#m-mes').value = MES_ACTUAL; togglePeriodoMeta(); $('#registro-meta').hidden = true;
       toast(periodo === 'trimestre' ? 'Meta trimestral guardada.' : 'Meta mensual guardada.');
+    } else if (f.id === 'form-resenas') {
+      let n = 0;
+      f.querySelectorAll('input[data-meta]').forEach(inp => {
+        const m = S.metas.find(x => String(x.id) === inp.dataset.meta);
+        if (!m) return;
+        const v = Math.max(0, Math.round(Number(inp.value) || 0));
+        if (m.avance !== v) { m.avance = v; n++; }
+      });
+      guardar(); render();
+      toast(n ? 'Rese\u00f1as guardadas.' : 'No hab\u00eda nada que cambiar.');
     } else if (f.id === 'form-meta-edit') {
       const m = S.metas.find(x => x.id === f.dataset.id), periodo = v('me-periodo');
       const desde = periodo === 'trimestre'
@@ -3883,8 +4371,11 @@
         S.leads.forEach(l => { if (l.embudo === emb.id && l.paso === paso.codigo) l.paso = nuevoCod; });
       }
       const final = d.es_final !== 'no';
+      // FormData sólo trae el último valor repetido; las palomitas se leen aparte.
+      const adj = [...f.querySelectorAll('input[name="adj"]:checked')].map(x => x.value);
       Object.assign(paso, { codigo: nuevoCod, nombre: d.nombre, plantilla: d.plantilla, dias_espera: +d.dias_espera || 0,
         dias_habiles: d.dias_habiles === 'si', es_final: final, cierra_como: final ? d.es_final : null,
+        archivos: adj,
         si: final ? null : (d.si || null), no: final ? null : (d.no || null) });
       pasoAbierto = nuevoCod; guardar(); render(); toast('Paso guardado.');
     } else if (f.id.indexOf('form-rutina-') === 0) {
@@ -3897,7 +4388,7 @@
     if (e.target.id === 'c-lead') {
       cot.leadId = e.target.value; const l = porId(cot.leadId);
       if (l) { if (l.personas) cot.personas = l.personas; if (l.noches) cot.salida = iso(addDays(parse(cot.llegada), l.noches)); const c = S.catalogo.cabanas.find(x => x.ubicacion === l.destino); if (c) cot.cabana = c.id; }
-      cot.mensajeEditado = null; renderCotizador(); return;
+      cot.mensajeEditado = null; cot.enlace = null; cot.enlaceError = null; renderCotizador(); return;
     }
     // Ojo: estos tres son id, no cantidades. Convertirlos a número con + era
     // justo lo que rompía el cotizador.
@@ -3905,11 +4396,15 @@
     cot.personas = Math.max(1, +$('#c-personas').value || 1); cot.descuento = Math.max(0, +$('#c-descuento').value || 0); cot.transporte = $('#c-transporte').value;
     cot.actividades = [...document.querySelectorAll('.c-act:checked')].map(x => x.value);
     if (cot.salida <= cot.llegada) { cot.salida = iso(addDays(parse(cot.llegada), 1)); $('#c-salida').value = cot.salida; }
-    cot.mensajeEditado = null; renderCotResultado();
+    cot.mensajeEditado = null; cot.enlace = null; cot.enlaceError = null; renderCotResultado();
   };
   $('#form-cot').addEventListener('input', leerCot);
   $('#form-cot').addEventListener('change', leerCot);
   document.addEventListener('input', e => { if (e.target.id === 'c-mensaje') cot.mensajeEditado = e.target.value; });
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'ayuda-buscar') return;
+    ayudaBusca = e.target.value; ayudaAbierta = null; renderAyuda();
+  });
 
   // ======================= arranque =======================
   const ver = id => document.getElementById(id);
