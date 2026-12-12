@@ -776,6 +776,40 @@
   .ayuda-nada { font-size: 13px; color: var(--ink-2); line-height: 1.6; padding: 4px 0 0; }
   .ayuda-nada a { display: inline-block; margin-top: 8px; }
 
+  /* ---------- botón de guardar, visible en todas las pantallas ---------- */
+  .guardar-flota { position: fixed; left: 20px; bottom: 20px; z-index: 70; }
+  .guardar-flota button { display: flex; align-items: center; gap: 9px;
+      padding: 12px 20px; border-radius: 99px; border: 1px solid transparent;
+      font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
+      box-shadow: var(--shadow); transition: background .15s ease, color .15s ease; }
+  .guardar-flota .ico { width: 9px; height: 9px; border-radius: 50%; flex: none;
+      background: currentColor; }
+  .guardar-flota small { font-weight: 500; opacity: .8; font-size: 12px; }
+
+  /* nada que guardar: discreto, no estorba */
+  .guardar-flota[data-estado="guardado"] button { background: var(--panel);
+      color: var(--accent-ink); border-color: var(--line); cursor: default; }
+
+  /* hay cambios sin guardar: imposible no verlo */
+  .guardar-flota[data-estado="pendiente"] button { background: var(--ambar, #B5790C);
+      color: #fff; animation: latido 1.6s ease-in-out infinite; }
+  @keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+
+  .guardar-flota[data-estado="guardando"] button { background: var(--panel-2);
+      color: var(--ink-2); border-color: var(--line); cursor: progress; }
+  .guardar-flota[data-estado="guardando"] .ico { animation: parpadea .8s linear infinite; }
+  @keyframes parpadea { 50% { opacity: .25; } }
+
+  .guardar-flota[data-estado="error"] button { background: var(--rojo); color: #fff; }
+
+  @media (max-width: 720px) {
+    .guardar-flota { left: 12px; right: 86px; bottom: 14px; }
+    .guardar-flota button { width: 100%; justify-content: center; padding: 14px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .guardar-flota button, .guardar-flota .ico { animation: none !important; }
+  }
+
   /* ---------- asistente: pregúntale al sistema ---------- */
   .asi-chat { min-height: 90px; max-height: 44vh; overflow: auto; padding: 2px 1px 4px;
               display: flex; flex-direction: column; gap: 10px; }
@@ -806,6 +840,24 @@
   .asi-forma button { flex: none; width: 44px; border: 0; border-radius: 12px; cursor: pointer;
                       background: var(--bar); color: #fff; font-size: 16px; }
   .asi-forma button:hover { filter: brightness(1.12); }
+  /* ---------- experiencias del portal ---------- */
+  .exp-ed .exp-nombre { flex: 1; min-width: 160px; font: inherit; font-size: 15px;
+      font-weight: 700; color: var(--ink); background: transparent;
+      border: 1px solid transparent; border-radius: 8px; padding: 4px 7px; }
+  .exp-ed .exp-nombre:hover { border-color: var(--line); }
+  .exp-ed .exp-nombre:focus { border-color: var(--accent-ink); background: var(--panel); outline: none; }
+  .exp-ed.ojo-mal { border-color: var(--rojo); }
+  .exp-rejilla { display: grid; gap: 9px 12px; margin: 10px 0;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+  .exp-pie { display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .exp-quien { flex: 1; min-width: 200px; font-size: 12.5px; line-height: 1.45; }
+  .exp-quien.bien { color: var(--accent-ink); }
+  .exp-quien.ojo  { color: var(--ambar, #B5790C); }
+  .exp-quien.mal  { color: var(--rojo); font-weight: 600; }
+  .exp-botones { display: flex; align-items: center; gap: 10px; }
+  .exp-apagar { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: center; gap: 5px; }
+
   /* ---------- fotos del carrusel ---------- */
   .foto-ed { display: grid; grid-template-columns: 62px 1fr 1fr auto auto auto;
              gap: 8px; align-items: center; padding: 8px 0;
@@ -1346,7 +1398,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 10 · 11 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 11 · 12 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -1366,6 +1418,13 @@
   </form>
 </div>
 <div class="cargando" id="cargando"><div class="cargando-caja">Cargando la información…</div></div>
+
+<div class="guardar-flota" id="guardar-flota" data-estado="guardado">
+  <button type="button" id="btn-guardar" title="Guardar los cambios ahora">
+    <span class="ico" aria-hidden="true"></span>
+    <span id="btn-guardar-txt">Todo guardado</span>
+  </button>
+</div>
 
 <button type="button" id="faq-boton" class="faq-boton" title="Pregúntale al sistema" aria-label="Pregúntale al sistema">?</button>
 <div class="faq-fondo" id="faq-fondo" hidden></div>
@@ -1739,18 +1798,41 @@
   // en silencio.
   let guardando = false, hayPendiente = false, reloj = null;
 
+  // La hora del último guardado bueno. Verla da más tranquilidad que
+  // cualquier palabra: "Guardado 9:20" se entiende solo.
+  let ultimoGuardado = null;
+  const horaCorta = d => d.toLocaleTimeString('es-MX',
+    { hour: 'numeric', minute: '2-digit' }).replace(/\s?[ap]\.?\s?m\.?/i, m => m.trim().toLowerCase());
+
   function avisoGuardado(estado, detalle) {
+    if (estado === 'guardado') ultimoGuardado = new Date();
+
+    const texto = estado === 'pendiente' ? 'Guardar cambios'
+                : estado === 'guardando' ? 'Guardando…'
+                : estado === 'error'     ? 'No se guardó · toca para reintentar'
+                : (ultimoGuardado ? 'Guardado ' + horaCorta(ultimoGuardado) : 'Todo guardado');
+
     const el = document.getElementById('estado-guardado');
-    if (!el) return;
-    el.dataset.estado = estado;
-    el.textContent = estado === 'guardando' ? 'Guardando…'
-                   : estado === 'error' ? ('Sin guardar: ' + (detalle || 'revisa tu conexión'))
-                   : 'Todo guardado';
+    if (el) {
+      el.dataset.estado = estado === 'pendiente' ? 'guardando' : estado;
+      el.textContent = estado === 'error'
+        ? ('Sin guardar: ' + (detalle || 'revisa tu conexión')) : texto;
+    }
+    const caja = document.getElementById('guardar-flota');
+    const btn = document.getElementById('btn-guardar-txt');
+    if (caja) caja.dataset.estado = estado;
+    if (btn) btn.textContent = texto;
+    const b = document.getElementById('btn-guardar');
+    if (b) b.title = estado === 'pendiente' ? 'Hay cambios sin guardar. Tócalo para guardarlos ya.'
+                   : estado === 'error' ? ('No se pudo guardar: ' + (detalle || '') + '. Tócalo para reintentar.')
+                   : 'Todo lo que has hecho ya está guardado.';
   }
 
   function guardar() {
     hayPendiente = true;
-    avisoGuardado('guardando');
+    // Todavía no se está guardando: hay algo PENDIENTE de guardar. Decir la
+    // verdad aquí es lo que hace que el botón sirva de algo.
+    avisoGuardado('pendiente');
     clearTimeout(reloj);
     reloj = setTimeout(enviarCambios, 500);
   }
@@ -2989,28 +3071,116 @@
     }).join('') || '<p class="sub">No hay condiciones cargadas.</p>';
 
     if (el) {
-      const acts = (S.catalogo.actividades || []).concat(S.catalogo.transporte || []);
-      el.innerHTML = acts.map(function (a) {
-        const sv = (S.serviciosCrudos || []).find(x => String(x.clave) === String(a.id)) || {};
-        return '<div class="exp-ed"><div class="enc">' +
-          '<b>' + h(a.nombre) + '</b><span class="et">' + fmtMonto(a.precio) + '</span>' +
-          '<label><input type="checkbox" data-act="exp-portal" data-id="' + h(String(sv.id || '')) + '"' +
-            (sv.mostrar_portal ? ' checked' : '') + (puede && sv.id ? '' : ' disabled') +
-            '> Mostrar en el portal</label></div>' +
-          '<div class="dos">' +
-            '<input placeholder="Cuánto dura (ej. 3 horas)" data-act="exp-campo" data-campo="duracion" ' +
-              'data-id="' + h(String(sv.id || '')) + '" value="' + h(sv.duracion || '') + '"' +
-              (puede && sv.id ? '' : ' disabled') + '>' +
-            '<input placeholder="Zona (baja / alta, o vacío para las dos)" data-act="exp-campo" ' +
-              'data-campo="zona" data-id="' + h(String(sv.id || '')) + '" value="' + h(sv.zona || '') + '"' +
-              (puede && sv.id ? '' : ' disabled') + '>' +
-          '</div>' +
-          '<textarea rows="2" placeholder="Descripción que ve el cliente" data-act="exp-campo" ' +
-            'data-campo="descripcion" data-id="' + h(String(sv.id || '')) + '"' +
-            (puede && sv.id ? '' : ' disabled') + '>' + h(sv.descripcion || '') + '</textarea></div>';
-      }).join('') || '<p class="sub">Primero da de alta actividades en Precios.</p>';
+      const SV = (S.serviciosCrudos || []).slice()
+        .sort((a, b) => (a.tipo === b.tipo ? 0 : a.tipo === 'actividad' ? -1 : 1));
+      el.innerHTML = SV.map(sv => bloqueExperiencia(sv, puede)).join('') ||
+        '<p class="sub">Todavía no hay experiencias. Agrega una con el botón de abajo.</p>';
     }
   }
+
+  // De nombre de panel a columna de la base, y de texto a número donde toca.
+  const COLUMNA_EXP = { capacidadMin: 'capacidad_min', capacidadMax: 'capacidad_max' };
+  const NUMERO_EXP = ['precio', 'capacidadMin', 'capacidadMax'];
+  const expPorId = id => (S.serviciosCrudos || []).find(x => String(x.id) === String(id));
+  let relojExp = null;
+
+  // Guarda un campo de una experiencia. Se llama al teclear (sin molestar) y
+  // al salirse de la casilla. Lo mismo que se arregló en Precios: si sólo se
+  // escuchara el 'change', lo escrito se perdía al recargar.
+  function guardarCampoExp(destino, avisar) {
+    const id = destino.dataset.id, campo = destino.dataset.campo;
+    const sv = expPorId(id);
+    let valor = destino.value;
+    if (NUMERO_EXP.indexOf(campo) >= 0) {
+      valor = String(valor).trim() === '' ? null : (+valor || 0);
+    } else {
+      valor = String(valor).trim() === '' ? null : valor;
+    }
+    if (sv) sv[campo] = valor;                       // para que el aviso de abajo sea el de ahorita
+    const fila = {}; fila[COLUMNA_EXP[campo] || campo] = valor;
+
+    clearTimeout(relojExp);
+    const manda = () => Datos.guardarExperiencia(Number(id), fila)
+      .then(() => { if (avisar) toast('Guardado.'); })
+      .catch(err => alert(err.message));
+    if (avisar) manda(); else relojExp = setTimeout(manda, 700);
+
+    // La zona decide quién la ve: hay que volver a dibujar para decirlo.
+    if (campo === 'zona') renderPortalEd();
+  }
+
+  // A quién le va a aparecer esta experiencia, dicho sin rodeos. Es lo que
+  // faltaba: antes el panel decía "mostrar en el portal" y el huésped no la
+  // veía nunca, porque la zona estaba escrita distinta a la de la cabaña.
+  function aQuienLeSale(sv) {
+    if (!sv.activo) return { c: 'mal', t: 'Apagada: no se le ofrece a nadie, ni aquí ni en el portal.' };
+    if (!sv.mostrar_portal) return { c: 'ojo', t: 'No sale en el portal del huésped. Sí la puedes meter a mano en una cotización.' };
+    const cabs = (S.catalogo.cabanas || []);
+    const zona = sv.zona || '';
+    const alcanza = cabs.filter(c => !zona || !c.zona || String(c.zona) === zona);
+    if (!alcanza.length) return { c: 'mal', t: 'Encendida, pero NO se le muestra a nadie: ninguna cabaña está en esa zona.' };
+    const lim = [];
+    if (sv.capacidadMin) lim.push('desde ' + sv.capacidadMin + ' personas');
+    if (sv.capacidadMax) lim.push('hasta ' + sv.capacidadMax);
+    return { c: 'bien', t: 'La ven los huéspedes de ' +
+      (zona ? (zona === 'alta' ? 'San José (zona alta)' : 'Gómez Farías (zona baja)') : 'todas las cabañas') +
+      (lim.length ? ' · ' + lim.join(' y ') : '') + '.' };
+  }
+
+  function bloqueExperiencia(sv, puede) {
+    const id = h(String(sv.id));
+    const d = puede ? '' : ' disabled';
+    const q = aQuienLeSale(sv);
+    const campo = (campo, etiqueta, valor, tipo, extra) =>
+      '<label class="f">' + etiqueta +
+      '<input type="' + (tipo || 'text') + '"' + (tipo === 'number' ? ' min="0" step="any"' : '') +
+      ' data-act="exp-campo" data-campo="' + campo + '" data-id="' + id + '"' +
+      ' value="' + h(valor === null || valor === undefined ? '' : valor) + '"' +
+      (extra || '') + d + '></label>';
+    const opcion = (v, etq, actual) =>
+      '<option value="' + h(v) + '"' + (String(actual || '') === v ? ' selected' : '') + '>' + h(etq) + '</option>';
+
+    return '<div class="exp-ed' + (q.c === 'mal' ? ' ojo-mal' : '') + '">' +
+      '<div class="enc">' +
+        '<input class="exp-nombre" data-act="exp-campo" data-campo="nombre" data-id="' + id + '"' +
+          ' value="' + h(sv.nombre || '') + '" placeholder="Nombre de la experiencia"' + d + '>' +
+        '<span class="et">' + (sv.tipo === 'transporte' ? 'Transporte' : 'Actividad') + '</span>' +
+        '<label><input type="checkbox" data-act="exp-portal" data-id="' + id + '"' +
+          (sv.mostrar_portal ? ' checked' : '') + d + '> Mostrar en el portal</label>' +
+      '</div>' +
+
+      '<div class="exp-rejilla">' +
+        campo('precio', 'Precio', sv.precio, 'number') +
+        '<label class="f">Se cobra<select data-act="exp-campo" data-campo="cobro" data-id="' + id + '"' + d + '>' +
+          opcion('persona', 'Por persona', sv.cobro) +
+          opcion('grupo', 'Por grupo', sv.cobro) +
+          opcion('viaje', 'Por viaje', sv.cobro) +
+        '</select></label>' +
+        campo('duracion', 'Cuánto dura', sv.duracion, 'text', ' placeholder="3 horas"') +
+        '<label class="f">Dónde aplica<select data-act="exp-campo" data-campo="zona" data-id="' + id + '"' + d + '>' +
+          opcion('', 'Todas las cabañas', sv.zona) +
+          opcion('alta', 'Solo San José (zona alta)', sv.zona) +
+          opcion('baja', 'Solo Gómez Farías (zona baja)', sv.zona) +
+        '</select></label>' +
+        campo('capacidadMin', 'Mínimo de personas', sv.capacidadMin, 'number', ' placeholder="sin mínimo"') +
+        campo('capacidadMax', 'Máximo de personas', sv.capacidadMax, 'number', ' placeholder="sin máximo"') +
+      '</div>' +
+
+      '<label class="f">Lo que lee el cliente' +
+        '<textarea rows="2" data-act="exp-campo" data-campo="descripcion" data-id="' + id + '"' +
+        ' placeholder="Recorrido a caballo por los senderos del ejido, con guía local."' + d + '>' +
+        h(sv.descripcion || '') + '</textarea></label>' +
+
+      '<div class="exp-pie">' +
+        '<span class="exp-quien ' + q.c + '">' + h(q.t) + '</span>' +
+        (puede ? '<span class="exp-botones">' +
+          '<label class="exp-apagar"><input type="checkbox" data-act="exp-activo" data-id="' + id + '"' +
+            (sv.activo ? ' checked' : '') + '> Activa</label>' +
+          btnConfirm('exp:' + id, 'Borrar', '¿Borrar esta experiencia?').replace('btn small', 'btn tiny') +
+        '</span>' : '') +
+      '</div></div>';
+  }
+
 
   function renderReservas() {
     const tab = $('#res-tablero'), lista = $('#res-lista');
@@ -5360,6 +5530,13 @@
         S.leads.forEach(l => { if (l.reserva && l.reserva.id === id) l.reserva = null; });
         cerrarFicha(); guardar(); render(); toast(era + ' borrada.');
       }
+      else if (tipo === 'exp') {
+        Datos.borrarExperiencia(Number(id))
+          .then(() => { toast('Experiencia borrada.'); return Datos.leerTodo(); })
+          .then(nuevo => { if (nuevo) { S = nuevo; render(); } return cargarPortal(); })
+          .catch(e => alert(e.message));
+        render(); return;
+      }
       else if (tipo === 'blog') {
         S.blog = (S.blog || []).filter(x => String(x.id) !== String(id));
         blogEdit = null; blogArreglos = []; blogPrevia = false;
@@ -5524,7 +5701,7 @@
     else if (act === 'exp-nueva') {
       b.disabled = true;
       Datos.crearExperiencia(b.dataset.tipo)
-        .then(() => { toast('Agregada. P\u00f3nle nombre y precio en Ajustes \u203a Precios.'); return Datos.leerTodo(); })
+        .then(() => { toast('Agregada abajo. P\u00f3nle nombre, precio y pr\u00e9ndela.'); return Datos.leerTodo(); })
         .then(nuevo => { if (nuevo) { S = nuevo; render(); } return cargarPortal(); })
         .catch(e => alert(e.message))
         .then(() => { b.disabled = false; });
@@ -5685,15 +5862,22 @@
       return;
     }
     if (e.target.dataset.act === 'exp-portal') {
+      const sv = expPorId(e.target.dataset.id);
+      if (sv) sv.mostrar_portal = e.target.checked;
       Datos.guardarExperiencia(Number(e.target.dataset.id), { mostrar_portal: e.target.checked })
         .then(() => toast(e.target.checked ? 'Ya se muestra en el portal.' : 'Ya no se muestra.'))
         .catch(err => alert(err.message));
+      renderPortalEd();        // el renglón de "a quién le sale" cambia al momento
       return;
     }
-    if (e.target.dataset.act === 'exp-campo') {
-      const campo = {}; campo[e.target.dataset.campo] = e.target.value || null;
-      Datos.guardarExperiencia(Number(e.target.dataset.id), campo)
-        .then(() => toast('Guardado.')).catch(err => alert(err.message));
+    if (e.target.dataset.act === 'exp-campo') { guardarCampoExp(e.target, true); return; }
+    if (e.target.dataset.act === 'exp-activo') {
+      const sv = expPorId(e.target.dataset.id);
+      if (sv) sv.activo = e.target.checked;
+      Datos.guardarExperiencia(Number(e.target.dataset.id), { activo: e.target.checked })
+        .then(() => toast(e.target.checked ? 'Activa otra vez.' : 'Apagada: ya no se ofrece.'))
+        .catch(err => alert(err.message));
+      renderPortalEd();
       return;
     }
     if (e.target.dataset.act === 'arch-subir') {
@@ -5985,6 +6169,43 @@
   $('#form-cot').addEventListener('input', leerCot);
   $('#form-cot').addEventListener('change', leerCot);
   document.addEventListener('input', e => { if (e.target.id === 'c-mensaje') cot.mensajeEditado = e.target.value; });
+  // Las experiencias se guardan mientras se escriben, igual que los precios.
+  document.addEventListener('input', e => {
+    const d = e.target;
+    if (!d || !d.dataset || d.dataset.act !== 'exp-campo') return;
+    if (d.tagName === 'SELECT') return;              // ese ya avisa solo
+    guardarCampoExp(d, false);
+  });
+
+  // --- Ajustes › Precios: guardar MIENTRAS se escribe ---------------------
+  // 'change' sólo avisa cuando la casilla pierde el foco. Si alguien escribe
+  // un precio y recarga la página sin salirse de ahí, ese cambio no existía
+  // para el panel y se perdía. Con 'input' se anota en cuanto se teclea.
+  function leerCampoCatalogo(destino) {
+    const cat = destino.dataset.cat; if (!cat) return false;
+    const C = S.catalogo;
+    if (cat === 'anticipoPct') { C.anticipoPct = +destino.value || 0; return true; }
+    if (cat === 'plantilla')   { C.plantilla = destino.value; return true; }
+    const o = (C[cat] || []).find(x => String(x.id) === destino.dataset.id);
+    if (!o) return false;
+    const k = destino.dataset.campo;
+    o[k] = destino.type === 'checkbox' ? destino.checked
+         : destino.type === 'number'   ? (+destino.value || 0)
+         : (k === 'propietarioId' ? (destino.value || null) : destino.value);
+    if (k === 'esPropia' && o.esPropia) o.propietarioId = null;
+    if (k === 'propietarioId' && o.propietarioId) o.esPropia = false;
+    return true;
+  }
+  document.addEventListener('input', e => {
+    const d = e.target;
+    if (!d || !d.dataset || !d.dataset.cat) return;
+    if (d.tagName === 'SELECT' || d.type === 'checkbox') return;  // esos ya avisan solos
+    if (leerCampoCatalogo(d)) {
+      cot.mensajeEditado = null; cot.enlace = null; cot.enlaceError = null;
+      guardar();          // sin volver a dibujar: borraría lo que se escribe
+    }
+  });
+
   // Los campos de las fotos del carrusel
   document.addEventListener('input', e => {
     const c = e.target.closest ? e.target.closest('[data-act="foto-campo"]') : null;
@@ -6147,6 +6368,24 @@
     S.faq.push({ p: pregunta, r: respuesta });
     ver('fq-p').value = ''; ver('fq-r').value = '';
     guardar(); renderFaq(); toast('Pregunta agregada.');
+  });
+
+  // El botón de guardar. Antes de guardar le quita el foco a la casilla en la
+  // que estés: así lo que acabas de teclear entra en la cuenta.
+  const btnGuardar = ver('btn-guardar');
+  if (btnGuardar) btnGuardar.addEventListener('click', async () => {
+    const foco = document.activeElement;
+    if (foco && foco.blur) foco.blur();
+    if (!hayPendiente && !guardando) { toast('Ya estaba todo guardado.'); return; }
+    try { await guardarYa(); toast('Guardado.'); }
+    catch (e) { toast('No se pudo guardar: ' + e.message); }
+  });
+
+  // Nadie se va con cambios sin guardar sin que el navegador le pregunte.
+  window.addEventListener('beforeunload', ev => {
+    const foco = document.activeElement;
+    if (foco && foco.blur) foco.blur();     // cierra la casilla abierta
+    if (hayPendiente || guardando) { ev.preventDefault(); ev.returnValue = ''; return ''; }
   });
 
   // El botón flotante de respuestas rápidas

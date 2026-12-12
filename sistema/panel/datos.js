@@ -913,7 +913,11 @@ window.Datos = (function () {
                 serviciosCrudos: (t.servicios || []).map(x => ({
                   id: x.id, clave: idDe(x), nombre: x.nombre, tipo: x.tipo,
                   descripcion: x.descripcion || '', duracion: x.duracion || '',
-                  zona: x.zona || '', mostrar_portal: !!x.mostrar_portal })),
+                  zona: x.zona || '', mostrar_portal: !!x.mostrar_portal,
+                  activo: x.activo !== false,
+                  precio: Number(x.precio || 0), cobro: x.cobro || 'persona',
+                  capacidadMin: x.capacidad_min, capacidadMax: x.capacidad_max,
+                  foto: x.foto_ruta || '' })),
                 sig: cont.sig || leads.length + 1, sigE: cont.sigE || eventos.length + 1,
                 sigM: cont.sigM || metas.length + 1, sigX: cont.sigX || 100 };
 
@@ -1329,6 +1333,25 @@ window.Datos = (function () {
     return data;
   }
 
+  // Borrar una experiencia. La base lo impide si está metida en una cotización
+  // o en la agenda, y con razón: borrarla dejaría cuentas sin explicación. En
+  // ese caso se avisa qué hacer en lugar de soltar un error de programador.
+  async function borrarExperiencia(id) {
+    const c = cliente();
+    const [cot, ag] = await Promise.all([
+      c.from('cotizacion_servicios').select('servicio_id', { count: 'exact', head: true }).eq('servicio_id', id),
+      c.from('agenda_actividades').select('servicio_id', { count: 'exact', head: true }).eq('servicio_id', id)
+    ]);
+    const usos = (cot.count || 0) + (ag.count || 0);
+    if (usos > 0) {
+      throw new Error('No se puede borrar: está usada en ' + usos +
+        (usos === 1 ? ' cotización o actividad ya guardada' : ' cotizaciones o actividades ya guardadas') +
+        '. Mejor quítale la palomita de "Mostrar en el portal": deja de ofrecerse y no se pierde el historial.');
+    }
+    const { error } = await c.from('servicios').delete().eq('id', id);
+    if (error) throw new Error(mensajeClaro(error));
+  }
+
   // Qué experiencias se le muestran al huésped, y con qué texto.
   async function guardarExperiencia(id, campos) {
     const { error } = await cliente().from('servicios').update(campos).eq('id', id);
@@ -1381,6 +1404,7 @@ window.Datos = (function () {
     crearPolitica: crearPolitica,
     borrarPolitica: borrarPolitica,
     crearExperiencia: crearExperiencia,
+    borrarExperiencia: borrarExperiencia,
     guardarExperiencia: guardarExperiencia,
     aceptacionesDe: aceptacionesDe,
     dineroDe: dineroDe,
