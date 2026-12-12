@@ -840,6 +840,20 @@
   .asi-forma button { flex: none; width: 44px; border: 0; border-radius: 12px; cursor: pointer;
                       background: var(--bar); color: #fff; font-size: 16px; }
   .asi-forma button:hover { filter: brightness(1.12); }
+  /* ---------- evidencias del plan ---------- */
+  .evidencia .evi-nota { font-size: 12.5px; color: var(--ink-2); }
+  .evi-archivo { display: inline-flex; align-items: center; gap: 5px; font: inherit;
+      font-size: 12px; padding: 4px 10px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .evi-archivo:hover { border-color: var(--accent-ink); color: var(--accent-ink); }
+  .evi-archivo small { color: var(--ink-2); }
+  .evi-quita { border: 0; background: none; color: var(--ink-2); cursor: pointer;
+      font-size: 12px; padding: 2px 4px; margin-left: -6px; }
+  .evi-quita:hover { color: var(--rojo); }
+  .ev-form .evi-ayuda { flex-basis: 100%; font-size: 11.5px; color: var(--ink-2); }
+  .ev-form label.btn { position: relative; overflow: hidden; }
+  .ev-form label.btn input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
   /* ---------- experiencias del portal ---------- */
   .exp-ed .exp-nombre { flex: 1; min-width: 160px; font: inherit; font-size: 15px;
       font-weight: 700; color: var(--ink); background: transparent;
@@ -1398,7 +1412,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 11 · 12 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 12 · 12 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -2916,7 +2930,7 @@
     if (!Datos.puedo('dinero')) { comprobantes = []; renderComprobantes(); return; }
     try { comprobantes = await Datos.comprobantesPendientes(); }
     catch (e) { comprobantes = []; }
-    renderComprobantes();
+    renderComprobantes(); renderPlan(); renderBandeja();
   }
 
   function renderComprobantes() {
@@ -2975,7 +2989,7 @@
   async function cargarPedidos() {
     if (!Datos.puedo('reservas')) { pedidos = []; renderPedidos(); return; }
     try { pedidos = await Datos.solicitudes(); } catch (e) { pedidos = []; }
-    renderPedidos();
+    renderPedidos(); renderPlan(); renderBandeja();
   }
   // Bandeja de lo que contestaron los dueños de las cabañas de terceros.
   // Sólo lo que necesita una mano: lo que falta por contestar y lo que vino
@@ -5119,6 +5133,49 @@
   // ---------- plan del día ----------
   let planFecha = HOY, evAbierta = null;
   const wdDe = f => parse(f).getDay();
+  // ---------- evidencias ----------
+  // Antes esto sólo abría la cámara, y la foto se quedaba dentro del
+  // navegador: al recargar se perdía. Ahora sube de verdad —fotos, PDF, Word,
+  // Excel— a un cajón privado, y se abre con un enlace que caduca.
+  const ICO_EVI = { foto: '🖼️', pdf: '📄', word: '📝', excel: '📊', texto: '📃', otro: '📎' };
+  const pesaTxt = n => !n ? '' : n < 1048576 ? Math.round(n / 1024) + ' KB'
+                                             : (n / 1048576).toFixed(1) + ' MB';
+
+  function bloqueEvidencia(it) {
+    const e = it.evidencia || {};
+    const archivos = (e.archivos || []).map((a, i) =>
+      '<button type="button" class="evi-archivo" data-act="evi-abrir" data-ruta="' + h(a.ruta) + '"' +
+        ' title="Abrir ' + h(a.nombre) + '">' +
+        (ICO_EVI[a.tipo] || ICO_EVI.otro) + ' ' + h(a.nombre.length > 26 ? a.nombre.slice(0, 24) + '…' : a.nombre) +
+        (a.tamano ? ' <small>' + pesaTxt(a.tamano) + '</small>' : '') + '</button>' +
+      '<button type="button" class="evi-quita" data-act="evi-quitar" data-clave="' + h(it.clave) +
+        '" data-i="' + i + '" title="Quitar este archivo" aria-label="Quitar">✕</button>').join('');
+    return '<div class="evidencia">' +
+      (e.texto ? '<span class="evi-nota">' + h(e.texto) + '</span>' : '') +
+      archivos +
+      '<button class="btn tiny ghost" data-act="ev-quitar" data-clave="' + h(it.clave) + '">quitar todo</button>' +
+      '</div>';
+  }
+
+  function formEvidencia(it) {
+    return '<form class="ev-form" id="form-evidencia" data-clave="' + h(it.clave) + '">' +
+      '<input id="evi-texto" placeholder="Nota, liga o comentario" value="' +
+        h(it.evidencia && it.evidencia.texto || '') + '">' +
+      '<label class="btn small" title="Fotos, PDF, Word, Excel. Puedes escoger varios.">' +
+        '📎 Subir archivos' +
+        '<input type="file" multiple data-act="plan-archivo" data-clave="' + h(it.clave) + '"' +
+        ' accept="image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt">' +
+      '</label>' +
+      '<label class="btn small ghost" title="Tomar una foto ahora con la cámara">' +
+        '📷 Tomar foto' +
+        '<input type="file" accept="image/*" capture="environment"' +
+        ' data-act="plan-archivo" data-clave="' + h(it.clave) + '">' +
+      '</label>' +
+      '<button class="btn small primary" type="submit">Guardar</button>' +
+      '<small class="evi-ayuda">Fotos, PDF, Word o Excel · hasta 25 MB cada uno</small>' +
+      '</form>';
+  }
+
   function itemsDelDia(f) {
     const wd = wdDe(f), R = S.rutina, reg = (S.dias[f] && S.dias[f].items) || {};
     const items = [];
@@ -5177,6 +5234,52 @@
       }));
     }
 
+    // Lo que hasta ahora sólo se veía en la campanita. Son cosas que se
+    // resuelven en otra pantalla, así que no llevan casilla: llevan botón.
+    // Pero tienen que ESTAR AQUÍ, porque si no, no se agendan y se olvidan.
+    if (f === HOY) {
+      const suelto = (clave, grupo, texto, nota, vista, id) => items.push({
+        clave: clave, texto: texto, grupo: grupo, tipo: 'suelto',
+        sinCasilla: true, hecho: false, nota: nota, vista: vista, resId: id || null });
+
+      comprobantes.forEach(c => suelto('cmp-' + c.id, 'Dinero por revisar',
+        'Revisar el comprobante de ' + (c.cliente || 'un huésped') + ' · ' + fmtMonto(c.monto),
+        (c.folio ? c.folio + ' · ' : '') + 'hay que confirmar en el banco que sí llegó',
+        'reservas'));
+
+      pedidos.forEach(x => suelto('ped-' + x.id, 'Huéspedes esperando respuesta',
+        (x.cliente || 'Un huésped') + ' pidió ' + (x.servicio || 'una experiencia'),
+        (x.personas ? x.personas + ' personas · ' : '') +
+        (x.llegada ? 'llega ' + fmtFecha(x.llegada) + ' · ' : '') +
+        (x.horas != null ? 'lleva ' + (x.horas < 1 ? 'menos de una hora' : x.horas + ' h') + ' esperando'
+                         : 'nadie le ha contestado'),
+        'reservas'));
+
+      disponibilidades.filter(d => d.estado === 'enviada').forEach(d =>
+        suelto('dsp-' + d.id, 'Huéspedes esperando respuesta',
+          (d.propietario || 'El dueño') + ' no ha contestado por ' + d.cabana,
+          fmtFecha(d.llegada) + ' al ' + fmtFecha(d.salida) +
+          (d.horas != null ? ' · lleva ' + (d.horas < 1 ? 'menos de una hora' : d.horas + ' h') : ''),
+          'reservas'));
+
+      disponibilidades.filter(d => ['no_disponible', 'con_condiciones', 'contactar'].indexOf(d.estado) >= 0)
+        .forEach(d => suelto('dsr-' + d.id, 'Huéspedes esperando respuesta',
+          (d.propietario || 'El dueño') + ' contestó por ' + d.cabana,
+          (EST_DISP[d.estado] || ['', d.estado])[1] + (d.respuesta ? ': "' + d.respuesta + '"' : ''),
+          'reservas'));
+
+      (S.incidencias || []).filter(x => !x.resuelta).forEach(x =>
+        suelto('inc-' + x.id, 'Sin cerrar',
+          'Incidencia: ' + (x.nota || TIPOS_INC[x.tipo] || x.tipo),
+          'del ' + fmtFecha(x.fecha) + ' · sigue sin resolver', 'hoy'));
+
+      (S.reservas || []).filter(r => r.borrador).forEach(r =>
+        suelto('cot-' + r.id, 'Sin cerrar',
+          'Cotización sin cerrar: ' + (r.nombre || 'sin nombre') + ' · ' + fmtMonto(r.total || 0),
+          (r.llegada ? 'para el ' + fmtFecha(r.llegada) : 'sin fecha') + ' · no aparta la cabaña',
+          'reservas', r.id));
+    }
+
     items.forEach(it => { const r = reg[it.clave] || {}; if (it.tipo === 'rutina') it.hecho = !!r.hecho; it.hora = it.hora || r.hora; it.por = it.por || r.por; it.evidencia = r.evidencia || null; });
     return items;
   }
@@ -5214,13 +5317,21 @@
         let meta = it.hecho ? 'hecho' + (it.hora ? ' a las ' + it.hora : '') + (it.por ? ' por ' + it.por : '') : '';
         if (it.tipo === 'evento') meta = (it.vencida && !it.hecho ? 'vencida el ' + fmtFecha(it.ref.limite) : 'vence el ' + fmtFecha(it.ref.limite)) + ' · ' + it.resp + (it.hecho ? ' · hecho' : '');
         if (it.tipo === 'rutina' && it.texto.startsWith('Seguimiento del embudo') && f === HOY) meta = (pend ? pend + ' leads pendientes en Hoy' : 'lista de hoy al día') + (it.hecho ? ' · hecho' + (it.hora ? ' a las ' + it.hora : '') : '');
-        const ev = it.evidencia ? '<div class="evidencia">' + (it.evidencia.foto ? '<img src="' + it.evidencia.foto + '" alt="Evidencia">' : '') + (it.evidencia.texto ? '<span>' + h(it.evidencia.texto) + '</span>' : '') + '<button class="btn tiny ghost" data-act="ev-quitar" data-clave="' + h(it.clave) + '">quitar</button></div>' : '';
-        const form = evAbierta === it.clave ? '<form class="ev-form" id="form-evidencia" data-clave="' + h(it.clave) + '"><input id="evi-texto" placeholder="Nota, liga o comentario" value="' + h(it.evidencia && it.evidencia.texto || '') + '"><label class="btn small">📷 Foto<input type="file" accept="image/*" capture="environment" data-act="plan-foto" data-clave="' + h(it.clave) + '"></label><button class="btn small primary" type="submit">Guardar</button></form>' : '';
+        const ev = it.evidencia ? bloqueEvidencia(it) : '';
+        const form = evAbierta === it.clave ? formEvidencia(it) : '';
         if (it.tipo === 'estancia') meta = (it.hecho ? 'hecho' + (it.ref.por ? ' por ' + it.ref.por : '') : it.nota);
         if (it.tipo === 'lead') {
           return '<div class="plan-item"><span style="width:18px"></span>' +
             '<div><label>' + h(it.texto) + '</label><div class="meta' + (it.nota.indexOf('atraso') >= 0 ? ' vencida' : '') + '">' + h(it.nota) + '</div></div>' +
             '<button class="btn tiny" data-act="ficha" data-id="' + h(String(it.lead.id)) + '">Atender</button></div>';
+        }
+        if (it.tipo === 'suelto') {
+          return '<div class="plan-item"><span style="width:18px"></span>' +
+            '<div><label>' + h(it.texto) + '</label><div class="meta' +
+              (/esperando|sin contestar|sin resolver|no ha contestado/.test(it.nota) ? ' vencida' : '') +
+              '">' + h(it.nota) + '</div></div>' +
+            '<button class="btn tiny" data-act="plan-ir" data-vista="' + h(it.vista) + '"' +
+              (it.resId ? ' data-id="' + h(String(it.resId)) + '"' : '') + '>Ir</button></div>';
         }
         return '<div class="plan-item' + (it.hecho ? ' hecho' : '') + '"><input type="checkbox" id="' + idc + '" data-act="plan-chk" data-clave="' + h(it.clave) + '"' + (it.hecho ? ' checked' : '') + '>' +
           '<div><label for="' + idc + '">' + h(it.texto) + '</label><div class="meta' + (it.vencida && !it.hecho ? ' vencida' : '') + '">' + h(meta) + '</div>' + ev + form + '</div>' +
@@ -5253,17 +5364,24 @@
       lista('diario', 'Todos los días') + [1, 2, 3, 4, 5, 6, 0].map(d => lista(String(d), DIAS_SEMANA[d])).join('');
     abrirSheet('rutina', 'rutina');
   }
-  function guardarFoto(clave, file) {
-    if (!file) return;
-    const img = new Image(); const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const esc = Math.min(1, 480 / img.width); const cv = document.createElement('canvas');
-      cv.width = Math.round(img.width * esc); cv.height = Math.round(img.height * esc);
-      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
-      const r = registroDia(planFecha, clave); r.evidencia = Object.assign({}, r.evidencia || {}, { foto: cv.toDataURL('image/jpeg', 0.6) });
-      guardar(); render(); toast('Foto guardada como evidencia.');
-    };
-    img.src = url;
+  // Sube los archivos de verdad y deja su ruta anotada. Antes se guardaba la
+  // foto como texto dentro del navegador: se veía bonita hasta que recargabas
+  // y desaparecía, porque eso nunca llegaba a la base.
+  async function guardarArchivosEvidencia(clave, files) {
+    const lista = Array.prototype.slice.call(files || []);
+    if (!lista.length) return;
+    toast(lista.length === 1 ? 'Subiendo el archivo…' : 'Subiendo ' + lista.length + ' archivos…');
+    const r = registroDia(planFecha, clave);
+    r.evidencia = Object.assign({ texto: '', archivos: [] }, r.evidencia || {});
+    if (!Array.isArray(r.evidencia.archivos)) r.evidencia.archivos = [];
+    let bien = 0; const malos = [];
+    for (const file of lista) {
+      try { r.evidencia.archivos.push(await Datos.subirEvidencia(file, clave)); bien++; }
+      catch (e) { malos.push(file.name + ': ' + e.message); }
+    }
+    if (bien) { guardar(); render(); }
+    if (malos.length) alert('No se pudieron subir:\n\n' + malos.join('\n'));
+    else toast(bien === 1 ? 'Archivo guardado como evidencia.' : bien + ' archivos guardados.');
   }
 
   // ---------- interacción ----------
@@ -5468,6 +5586,11 @@
       if (c.debe > 0 && !confirm('A ' + x.nombre + ' todavía le debes ' + fmtMonto(c.debe) + '.\n\n¿Quitarlo de todas formas?')) return;
       S.proveedores = S.proveedores.filter(y => String(y.id) !== b.dataset.id);
       guardar(); renderProveedores(); toast('Proveedor quitado.');
+      return;
+    }
+    if (act === 'plan-ir') {
+      verVista(b.dataset.vista || 'reservas');
+      if (b.dataset.id) { abrirSheet('reserva', b.dataset.id); renderReserva(b.dataset.id); }
       return;
     }
     if (act === 'ver-reserva') {
@@ -5846,7 +5969,28 @@
     else if (act === 'rutina-editar') renderRutina();
     else if (act === 'rutina-del') { S.rutina[b.dataset.lista].splice(+b.dataset.i, 1); guardar(); render(); }
     else if (act === 'ev-abrir-form') { evAbierta = evAbierta === b.dataset.clave ? null : b.dataset.clave; renderPlan(); }
-    else if (act === 'ev-quitar') { const r = registroDia(planFecha, b.dataset.clave); r.evidencia = null; guardar(); render(); }
+    else if (act === 'ev-quitar') {
+      const r = registroDia(planFecha, b.dataset.clave);
+      // Los archivos se van del cajón también: si no, quedarían ahí para siempre.
+      ((r.evidencia || {}).archivos || []).forEach(a =>
+        Datos.borrarEvidencia(a.ruta).catch(() => { /* si no se puede, se queda */ }));
+      r.evidencia = null; guardar(); render();
+    }
+    else if (act === 'evi-abrir') {
+      b.disabled = true;
+      Datos.verEvidencia(b.dataset.ruta)
+        .then(u => { window.open(u, '_blank', 'noopener'); })
+        .catch(e => alert(e.message))
+        .then(() => { b.disabled = false; });
+    }
+    else if (act === 'evi-quitar') {
+      const r = registroDia(planFecha, b.dataset.clave);
+      const arr = (r.evidencia || {}).archivos || [];
+      const quitado = arr.splice(Number(b.dataset.i), 1)[0];
+      if (quitado) Datos.borrarEvidencia(quitado.ruta).catch(() => { /* se queda en el cajón */ });
+      if (!arr.length && !(r.evidencia || {}).texto) r.evidencia = null;
+      guardar(); render(); toast('Archivo quitado.');
+    }
   });
   document.addEventListener('change', e => {
     const b = e.target.closest('[data-act]');
@@ -5971,7 +6115,7 @@
     else if (act === 'ev-resp') { const t = ev.tareas.find(x => x.id === b.dataset.t); t.responsable = b.value; guardar(); }
     else if (act === 'act-edit') { const a = S.agenda.find(x => x.id === b.dataset.id); a[b.dataset.campo] = b.dataset.campo === 'personas' ? (+b.value || 1) : b.value; guardar(); renderCalendario(); }
     else if (act === 'plan-chk') { const it = itemsDelDia(planFecha).find(x => x.clave === b.dataset.clave); if (it) marcarItem(planFecha, it, b.checked); }
-    else if (act === 'plan-foto') guardarFoto(b.dataset.clave, b.files && b.files[0]);
+    else if (act === 'plan-archivo') { guardarArchivosEvidencia(b.dataset.clave, b.files); b.value = ''; }
   });
   document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
     const t = document.getElementById(b.dataset.toggle); t.hidden = !t.hidden; b.textContent = t.hidden ? 'Ver tabla' : 'Ocultar tabla';
@@ -6118,7 +6262,10 @@
       if (esGeneral) { f.reset(); f.hidden = true; }
       guardar(); render(); toast('Publicación programada para el ' + fmtFecha(dia) + '.');
     } else if (f.id === 'form-evidencia') {
-      const r = registroDia(planFecha, f.dataset.clave); r.evidencia = Object.assign({}, r.evidencia || {}, { texto: v('evi-texto') }); evAbierta = null;
+      const r = registroDia(planFecha, f.dataset.clave);
+      r.evidencia = Object.assign({ archivos: [] }, r.evidencia || {}, { texto: v('evi-texto') });
+      if (!r.evidencia.texto && !(r.evidencia.archivos || []).length) r.evidencia = null;
+      evAbierta = null;
       guardar(); render(); toast('Evidencia guardada.');
     } else if (f.id === 'form-embudo-nuevo') {
       const id = 'e' + Date.now().toString(36);

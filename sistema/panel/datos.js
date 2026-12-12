@@ -393,7 +393,8 @@ window.Datos = (function () {
               fila: sinVacios({ fecha: f, clave: k, hecho_en: it.hora ? marca(f, it.hora) : null,
                       hecho_por: txt(it.por),
                       evidencia_texto: txt((it.evidencia || {}).texto),
-                      evidencia_url: txt((it.evidencia || {}).url) }),
+                      evidencia_url: txt((it.evidencia || {}).url),
+                      evidencia_archivos: ((it.evidencia || {}).archivos || []) }),
               extra: { hecho: bool(it.hecho) } });
           });
         });
@@ -831,8 +832,10 @@ window.Datos = (function () {
       const f = String(p.fecha).slice(0, 10);
       (dias[f] = dias[f] || { items: {} }).items[p.clave] = {
         hecho: !!p.hecho, hora: horaDe(p.hecho_en), por: p.hecho_por || '',
-        evidencia: (p.evidencia_texto || p.evidencia_url)
-          ? { texto: p.evidencia_texto || '', url: p.evidencia_url || '' } : null };
+        evidencia: (p.evidencia_texto || p.evidencia_url ||
+                    (Array.isArray(p.evidencia_archivos) && p.evidencia_archivos.length))
+          ? { texto: p.evidencia_texto || '', url: p.evidencia_url || '',
+              archivos: Array.isArray(p.evidencia_archivos) ? p.evidencia_archivos : [] } : null };
     });
 
     const PERMISOS = ['leads', 'reservas', 'dinero', 'eventos', 'metas', 'embudos', 'catalogos', 'borrar'];
@@ -1219,6 +1222,71 @@ window.Datos = (function () {
   }
 
   // Ver el comprobante: el cajón es privado, así que se pide una liga temporal.
+  // --- Evidencias del Plan del día -----------------------------------------
+  // Van a su propio cajón, PRIVADO: una evidencia puede ser la foto de una
+  // identificación. Se guarda la ruta, no una dirección pública, y para verla
+  // se pide un enlace que caduca.
+  const TIPOS_EVIDENCIA = {
+    'application/pdf': 'pdf',
+    'application/msword': 'word',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'word',
+    'application/vnd.ms-excel': 'excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'excel',
+    'text/plain': 'texto', 'text/csv': 'texto'
+  };
+  function tipoEvidencia(mime, nombre) {
+    const m = String(mime || '').toLowerCase();
+    if (m.indexOf('image/') === 0) return 'foto';
+    if (TIPOS_EVIDENCIA[m]) return TIPOS_EVIDENCIA[m];
+    const n = String(nombre || '').toLowerCase();
+    if (/\.pdf$/.test(n)) return 'pdf';
+    if (/\.(docx?|rtf)$/.test(n)) return 'word';
+    if (/\.(xlsx?|csv)$/.test(n)) return 'excel';
+    if (/\.(jpe?g|png|webp|heic|heif|gif)$/.test(n)) return 'foto';
+    if (/\.txt$/.test(n)) return 'texto';
+    return 'otro';
+  }
+
+  async function subirEvidencia(file, clave) {
+    if (!file) throw new Error('No se escogió ningún archivo.');
+    if (file.size > LIMITE_ARCHIVO)
+      throw new Error('"' + file.name + '" pesa ' + (file.size / 1048576).toFixed(1) +
+                      ' MB y el máximo son 25 MB.');
+    const tipo = tipoEvidencia(file.type, file.name);
+    if (tipo === 'otro')
+      throw new Error('"' + file.name + '" no se puede subir. Se aceptan fotos, PDF, ' +
+                      'Word, Excel y archivos de texto.');
+    const sello = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    const ruta = 'plan/' + nombreSeguro(String(clave || 'tarea')) + '/' + sello + '-' + nombreSeguro(file.name);
+    const sub = await cliente().storage.from('evidencias').upload(ruta, file, {
+      cacheControl: '60', upsert: false, contentType: file.type || undefined });
+    if (sub.error) {
+      const m = String(sub.error.message || '');
+      if (/bucket.*not found/i.test(m))
+        throw new Error('Falta crear el cajón de evidencias en Supabase (migración 025).');
+      if (/policy|unauthorized|403/i.test(m))
+        throw new Error('No tienes permiso para subir evidencias.');
+      if (/mime|content.?type/i.test(m))
+        throw new Error('Ese tipo de archivo no se acepta. Prueba con foto, PDF, Word o Excel.');
+      throw new Error('No se pudo subir "' + file.name + '": ' + m);
+    }
+    return { nombre: file.name, ruta: ruta, tipo: tipo, tamano: file.size };
+  }
+
+  async function verEvidencia(ruta, segundos) {
+    const { data, error } = await cliente().storage
+      .from('evidencias').createSignedUrl(ruta, segundos || 300);
+    if (error) throw new Error('No se pudo abrir el archivo: ' + error.message);
+    return data.signedUrl;
+  }
+
+  async function borrarEvidencia(ruta) {
+    const { error } = await cliente().storage.from('evidencias').remove([ruta]);
+    if (error && !/not found/i.test(String(error.message || ''))) {
+      throw new Error('No se pudo quitar el archivo: ' + error.message);
+    }
+  }
+
   async function verComprobante(ruta, segundos) {
     const { data, error } = await cliente().storage
       .from('comprobantes').createSignedUrl(ruta, segundos || 300);
@@ -1423,6 +1491,9 @@ window.Datos = (function () {
     avisoDelDia: avisoDelDia,
     marcarAvisoEnviado: marcarAvisoEnviado,
     verComprobante: verComprobante,
+    subirEvidencia: subirEvidencia,
+    verEvidencia: verEvidencia,
+    borrarEvidencia: borrarEvidencia,
     // Fotos y PDFs: se suben y se borran al momento, no por diferencias.
     subirArchivo: subirArchivo,
     borrarArchivo: borrarArchivo,
