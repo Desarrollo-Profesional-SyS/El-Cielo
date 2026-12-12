@@ -109,6 +109,14 @@ window.Datos = (function () {
 
   /* ---------- listas cerradas de la base ---------- */
   const DESTINOS = ['San José', 'Gómez Farías', 'Camping', 'Tours', 'Evento', 'Sin definir'];
+  // San José y el camping están arriba; Gómez Farías abajo. Lo demás no tiene
+  // zona, que quiere decir "cualquier experiencia le aplica".
+  const zonaDe = u => {
+    const s = String(u || '').toLowerCase();
+    if (s.indexOf('san jos') >= 0 || s.indexOf('camping') >= 0) return 'alta';
+    if (s.indexOf('g') === 0 && s.indexOf('far') > 0) return 'baja';
+    return null;
+  };
   const ORIGENES = ['Anuncio Meta', 'Facebook / Instagram', 'Sitio web', 'Google', 'Recomendación', 'Airbnb', 'Otro'];
   const ESTADOS_LEAD = ['activo', 'reservo', 'cancelado', 'archivado'];
   const TIPOS_SEG = ['envio', 'respuesta', 'nota', 'cambio', 'migracion'];
@@ -163,6 +171,11 @@ window.Datos = (function () {
                 precio_base: num(c.precioNoche), extra_persona: num(c.extraPersona),
                 es_propia: c.esPropia !== false,
                 propietario_id: c.propietarioId ? ref('proveedores', c.propietarioId) : null,
+                // La zona sale de la ubicación, siempre. Antes no se escribía
+                // nunca: se podía mover una cabaña a San José y la zona seguía
+                // diciendo 'baja', así que las experiencias de la zona alta no
+                // se le mostraban a ese huésped y nadie entendía por qué.
+                zona: zonaDe(c.ubicacion),
                 activa: c.activa !== false } })) },
 
     { tabla: 'temporadas', conflicto: 'clave',
@@ -546,20 +559,44 @@ window.Datos = (function () {
     return { tabla: spec.tabla, escritas: escritas, borradas: aBorrar.length, esperando: esperando };
   }
 
+  // Guardar NO se detiene en el primer problema.
+  //
+  // Antes, si una sola tabla fallaba, el error cortaba todo el guardado y lo
+  // de después ni se intentaba. Bastaba una reservación encimada desde el
+  // Excel —que ni siquiera se estaba editando— para que un precio cambiado en
+  // Ajustes tampoco se guardara. Desde afuera: "el sistema no guarda nada".
+  //
+  // Ahora cada tabla se intenta por su cuenta. Lo que se pueda guardar, se
+  // guarda. Al final se avisa qué falló y por qué, con nombre y apellido.
   async function guardar(S) {
-    const resumen = []; let faltan = 0;
+    const resumen = [], problemas = []; let faltan = 0;
     for (const spec of MAPA) {
-      const r = await guardarTabla(spec, S);
-      if (r.escritas || r.borradas) resumen.push(r);
-      faltan += r.esperando;
+      try {
+        const r = await guardarTabla(spec, S);
+        if (r.escritas || r.borradas) resumen.push(r);
+        faltan += r.esperando;
+      } catch (e) {
+        problemas.push({ tabla: spec.tabla, mensaje: String(e.message || e) });
+      }
     }
     // Segunda vuelta solo si quedó algo esperando el id de su padre.
     if (faltan > 0) {
       for (const spec of MAPA) {
-        if (!spec.filas(S).some(x => (x.requiere || []).length)) continue;
-        const r = await guardarTabla(spec, S);
-        if (r.escritas || r.borradas) resumen.push(r);
+        try {
+          if (!spec.filas(S).some(x => (x.requiere || []).length)) continue;
+          const r = await guardarTabla(spec, S);
+          if (r.escritas || r.borradas) resumen.push(r);
+        } catch (e) {
+          if (!problemas.some(p => p.tabla === spec.tabla))
+            problemas.push({ tabla: spec.tabla, mensaje: String(e.message || e) });
+        }
       }
+    }
+    if (problemas.length) {
+      const e = new Error(problemas.map(p => p.mensaje).join(' · '));
+      e.problemas = problemas;         // para que el panel diga QUÉ no se guardó
+      e.loDemasSeGuardo = true;        // y que no asuste de más
+      throw e;
     }
     return resumen;
   }

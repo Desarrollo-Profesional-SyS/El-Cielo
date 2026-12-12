@@ -1412,7 +1412,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 12 · 12 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 13 · 12 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -1812,6 +1812,29 @@
   // en silencio.
   let guardando = false, hayPendiente = false, reloj = null;
 
+  // De nombre de tabla a algo que se entienda al leerlo.
+  const COMO_SE_LLAMA = {
+    reservaciones: 'las reservaciones', pagos: 'los pagos', leads: 'los leads',
+    cabanas: 'las cabañas', temporadas: 'las temporadas', servicios: 'las actividades',
+    proveedores: 'los proveedores', metas: 'las metas', eventos: 'los eventos',
+    inscripciones: 'los inscritos', gastos_evento: 'los gastos del evento',
+    gastos_reserva: 'los gastos de la reservación', incidencias: 'las incidencias',
+    publicaciones: 'las publicaciones', plan_dia: 'el plan del día',
+    rutina_tareas: 'la rutina', agenda_actividades: 'la agenda', bloqueos: 'los bloqueos',
+    blog_entradas: 'el blog', ajustes: 'los ajustes', equipo: 'el equipo',
+    embudos: 'los embudos', pasos_embudo: 'los pasos del embudo',
+    seguimientos: 'los seguimientos', checklist_reserva: 'los pendientes de la estancia',
+    cotizaciones: 'las cotizaciones', evento_tareas: 'las tareas del evento'
+  };
+  // Un problema puntual en una tabla no es "no se guardó nada": lo demás sí.
+  function explicaProblemas(e) {
+    const ps = (e && e.problemas) || [];
+    if (!ps.length) return e && e.message ? e.message : 'revisa tu conexión';
+    const nombres = ps.map(p => COMO_SE_LLAMA[p.tabla] || p.tabla);
+    return 'lo demás sí, pero ' + nombres.join(' y ') + ' no: ' +
+           ps[0].mensaje.replace(/^[a-z_]+: /, '');
+  }
+
   // La hora del último guardado bueno. Verla da más tranquilidad que
   // cualquier palabra: "Guardado 9:20" se entiende solo.
   let ultimoGuardado = null;
@@ -1830,7 +1853,7 @@
     if (el) {
       el.dataset.estado = estado === 'pendiente' ? 'guardando' : estado;
       el.textContent = estado === 'error'
-        ? ('Sin guardar: ' + (detalle || 'revisa tu conexión')) : texto;
+        ? ('No se guardó todo: ' + (detalle || 'revisa tu conexión')) : texto;
     }
     const caja = document.getElementById('guardar-flota');
     const btn = document.getElementById('btn-guardar-txt');
@@ -1859,23 +1882,34 @@
     while (guardando) await new Promise(r => setTimeout(r, 120));
     guardando = true; hayPendiente = false;
     avisoGuardado('guardando');
-    try { await Datos.guardar(S); avisoGuardado('guardado'); }
-    catch (e) { hayPendiente = true; avisoGuardado('error', e.message); throw e; }
+    try { await Datos.guardar(S); reintentos = 0; avisoGuardado('guardado'); }
+    catch (e) { hayPendiente = true; avisoGuardado('error', explicaProblemas(e)); throw e; }
     finally { guardando = false; }
   }
 
+  let reintentos = 0;
   async function enviarCambios() {
     if (guardando) { clearTimeout(reloj); reloj = setTimeout(enviarCambios, 400); return; }
     if (!hayPendiente) return;
     guardando = true; hayPendiente = false;
     try {
       await Datos.guardar(S);
+      reintentos = 0;
       if (!hayPendiente) avisoGuardado('guardado');
     } catch (e) {
       hayPendiente = true;
-      avisoGuardado('error', e.message);
+      avisoGuardado('error', explicaProblemas(e));
       clearTimeout(reloj);
-      reloj = setTimeout(enviarCambios, 4000);   // reintentar solo
+      // Si el problema es de una tabla en concreto (una reservación encimada,
+      // por ejemplo) reintentar mil veces no lo arregla: sólo machaca la base.
+      // Se reintenta tres veces por si fue la señal, y luego se queda en manos
+      // del botón de guardar.
+      reintentos++;
+      if (reintentos <= 3) reloj = setTimeout(enviarCambios, 4000);
+      else if (e && e.problemas) {
+        toast('No se pudo guardar ' + (COMO_SE_LLAMA[e.problemas[0].tabla] || e.problemas[0].tabla) +
+              '. Lo demás quedó guardado.');
+      }
     } finally {
       guardando = false;
       if (hayPendiente) { clearTimeout(reloj); reloj = setTimeout(enviarCambios, 1200); }
@@ -3111,6 +3145,7 @@
       valor = String(valor).trim() === '' ? null : valor;
     }
     if (sv) sv[campo] = valor;                       // para que el aviso de abajo sea el de ahorita
+    espejoEnPrecios(sv, campo, valor);               // y que Precios no lo pise después
     const fila = {}; fila[COLUMNA_EXP[campo] || campo] = valor;
 
     clearTimeout(relojExp);
@@ -3121,6 +3156,27 @@
 
     // La zona decide quién la ve: hay que volver a dibujar para decirlo.
     if (campo === 'zona') renderPortalEd();
+  }
+
+  // Una actividad se edita en dos lados: Ajustes › Precios (nombre, precio,
+  // cómo se cobra) y Ajustes › Portal (eso y más). Es el MISMO renglón de la
+  // base. Si cada pantalla guarda por su cuenta, la última en escribir borra
+  // lo de la otra. Estas dos funciones las mantienen iguales al instante.
+  const MISMO_CAMPO = { nombre: 'nombre', precio: 'precio', cobro: 'por' };
+  function espejoEnPrecios(sv, campo, valor) {
+    if (!sv || !MISMO_CAMPO[campo]) return;
+    [(S.catalogo || {}).actividades || [], (S.catalogo || {}).transporte || []].forEach(l => {
+      const o = l.find(x => String(x.id) === String(sv.clave));
+      if (o) o[MISMO_CAMPO[campo]] = valor;
+    });
+  }
+  function espejoEnPortal(cat, o, campo) {
+    if (['actividades', 'transporte'].indexOf(cat) < 0) return;
+    const sv = (S.serviciosCrudos || []).find(x => String(x.clave) === String(o.id));
+    if (!sv) return;
+    if (campo === 'nombre') sv.nombre = o.nombre;
+    else if (campo === 'precio') sv.precio = o.precio;
+    else if (campo === 'por') sv.cobro = o.por;
   }
 
   // A quién le va a aparecer esta experiencia, dicho sin rodeos. Es lo que
@@ -3493,6 +3549,17 @@
     });
     document.querySelectorAll('#aj-nav button').forEach(b =>
       b.setAttribute('aria-pressed', b.dataset.aj === cual ? 'true' : 'false'));
+    // Volver a dibujar lo que se abre. Una actividad se puede editar desde
+    // Precios y desde Portal: si la pantalla no se repinta al entrar, enseña
+    // el valor viejo y parece que no se guardó, aunque sí se haya guardado.
+    if (cual === 'precios') renderCatalogo();
+    else if (cual === 'portal') renderPortalEd();
+    else if (cual === 'proveedores') renderProveedores();
+    else if (cual === 'faq') renderFaq();
+    else if (cual === 'avisos') renderAvisos();
+    else if (cual === 'historial') renderHistorial();
+    else if (cual === 'equipo') renderEquipo();
+    else if (cual === 'fotos') renderArchivos();
   }
 
   // Lo que se le debe a cada proveedor, sumando gastos de reservas, de eventos
@@ -6095,6 +6162,7 @@
           // confirme nada; y si dices de quién es, deja de ser tuya.
           if (k === 'esPropia' && o.esPropia) o.propietarioId = null;
           if (k === 'propietarioId' && o.propietarioId) o.esPropia = false;
+          espejoEnPortal(cat, o, k);
         }
       }
       cot.mensajeEditado = null; cot.enlace = null; cot.enlaceError = null;
@@ -6316,6 +6384,65 @@
   $('#form-cot').addEventListener('input', leerCot);
   $('#form-cot').addEventListener('change', leerCot);
   document.addEventListener('input', e => { if (e.target.id === 'c-mensaje') cot.mensajeEditado = e.target.value; });
+  /* =========================================================================
+     Todo lo que se edita en el acto se anota en cuanto se teclea
+     -------------------------------------------------------------------------
+     El navegador sólo avisa del 'change' cuando la casilla PIERDE EL FOCO. Un
+     editor que se guarda solo (sin botón) y que escucha nada más el 'change'
+     pierde lo último que escribiste si recargas o cierras sin salirte de ahí.
+     Eso fue lo que borró precios durante días.
+
+     Aquí se anota el valor en cuanto se teclea y se deja que el guardado
+     automático haga lo suyo. A propósito NO se vuelve a dibujar: redibujar
+     mientras alguien escribe le quita el cursor de las manos. El dibujo se
+     hace igual que antes, al salirse de la casilla.
+     ========================================================================= */
+  const EDITA_AL_TECLEAR = {
+    'res-campo': d => {
+      const r = resId(d.dataset.id); if (!r) return false;
+      r[d.dataset.campo] = d.type === 'number' ? (d.value === '' ? null : +d.value) : d.value;
+      return true;
+    },
+    'act-edit': d => {
+      const a = (S.agenda || []).find(x => x.id === d.dataset.id); if (!a) return false;
+      a[d.dataset.campo] = d.dataset.campo === 'personas' ? (+d.value || 1) : d.value;
+      return true;
+    },
+    'faq-campo': d => {
+      const q = (S.faq || [])[+d.dataset.i]; if (!q) return false;
+      q[d.dataset.campo] = d.value; return true;
+    },
+    'prov-campo': d => {
+      const x = (S.proveedores || []).find(y => String(y.id) === d.dataset.id); if (!x) return false;
+      x[d.dataset.campo] = d.value; return true;
+    },
+    'aviso-campo': d => {
+      const a = (S.avisos || [])[+d.dataset.i]; if (!a) return false;
+      a[d.dataset.campo] = d.value || null; return true;
+    }
+  };
+  // Las condiciones no viven en el estado del panel: van directo a la base.
+  // Por eso llevan freno, para no mandar una consulta por cada tecla.
+  let relojPol = null;
+  document.addEventListener('input', e => {
+    const d = e.target;
+    if (!d || !d.dataset) return;
+    const act = d.dataset.act;
+    if (act === 'pol-campo') {
+      const id = Number(d.dataset.id), campo = {};
+      campo[d.dataset.campo] = d.value;
+      clearTimeout(relojPol);
+      relojPol = setTimeout(() => {
+        Datos.guardarPolitica(id, campo).catch(() => { /* al salirse se reintenta */ });
+      }, 800);
+      return;
+    }
+    const anota = EDITA_AL_TECLEAR[act];
+    if (!anota) return;
+    if (d.tagName === 'SELECT' || d.type === 'checkbox') return;   // esos ya avisan solos
+    if (anota(d)) guardar();
+  });
+
   // Las experiencias se guardan mientras se escriben, igual que los precios.
   document.addEventListener('input', e => {
     const d = e.target;
@@ -6341,6 +6468,7 @@
          : (k === 'propietarioId' ? (destino.value || null) : destino.value);
     if (k === 'esPropia' && o.esPropia) o.propietarioId = null;
     if (k === 'propietarioId' && o.propietarioId) o.esPropia = false;
+    espejoEnPortal(cat, o, k);
     return true;
   }
   document.addEventListener('input', e => {
