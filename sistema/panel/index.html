@@ -776,6 +776,35 @@
   .ayuda-nada { font-size: 13px; color: var(--ink-2); line-height: 1.6; padding: 4px 0 0; }
   .ayuda-nada a { display: inline-block; margin-top: 8px; }
 
+  /* ---------- equipo: nombre editable y lo que hizo cada quien ---------- */
+  .eq-nombre { font: inherit; font-size: 14.5px; font-weight: 700; color: var(--ink);
+      background: transparent; border: 1px solid transparent; border-radius: 7px;
+      padding: 3px 6px; width: 100%; max-width: 190px; }
+  .eq-nombre:hover { border-color: var(--line); }
+  .eq-nombre:focus { border-color: var(--accent-ink); background: var(--panel); outline: none; }
+
+  .equipo-hizo { margin-bottom: 18px; }
+  .equipo-hizo .quien { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+      margin: 14px 0 7px; }
+  .equipo-hizo .quien b { font-family: var(--titulo); font-size: 15px; }
+  .equipo-hizo .quien .yo { font-size: 11px; font-weight: 700; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--accent-ink); background: var(--accent-soft);
+      padding: 2px 8px; border-radius: 99px; }
+  .equipo-hizo .quien small { color: var(--ink-2); font-size: 12.5px; }
+  .equipo-hizo .mov { display: grid; grid-template-columns: 48px 1fr; gap: 2px 10px;
+      padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .equipo-hizo .mov .h { color: var(--ink-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .equipo-hizo .mov .q { color: var(--ink); }
+  .equipo-hizo .mov .q small { color: var(--ink-2); }
+  .equipo-hizo .nadie { font-size: 13.5px; color: var(--ink-2); }
+
+  /* aviso de que el otro cambió algo */
+  .avisito { position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; z-index: 75;
+      display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 99px;
+      background: var(--bar); color: #fff; font-size: 13.5px; box-shadow: var(--shadow); }
+  .avisito button { font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+      border: 0; border-radius: 99px; padding: 6px 14px; background: #fff; color: var(--bar); }
+
   /* ---------- botón de guardar, visible en todas las pantallas ---------- */
   .guardar-flota { position: fixed; left: 20px; bottom: 20px; z-index: 70; }
   .guardar-flota button { display: flex; align-items: center; gap: 9px;
@@ -1005,6 +1034,7 @@
       <button class="btn primary" id="btn-nuevo" type="button">+ Registrar lead</button>
     </div>
     <div class="resumen-dia" id="resumen-dia" hidden></div>
+    <div class="card equipo-hizo" id="equipo-hizo" hidden></div>
     <div class="anuncios" id="anuncios" hidden></div>
     <div class="panel" id="registro" hidden>
       <form id="form-lead" class="grid" autocomplete="off">
@@ -1412,7 +1442,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 13 · 12 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 14 · 15 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -1469,6 +1499,11 @@
   <header><h3>Lo que te está esperando</h3>
     <button type="button" class="x" id="bandeja-cerrar" aria-label="Cerrar">✕</button></header>
   <div id="bandeja-cuerpo"></div>
+</div>
+
+<div class="avisito" id="avisito" hidden>
+  <span id="avisito-txt"></span>
+  <button type="button" id="avisito-ok">Ver lo nuevo</button>
 </div>
 
 <div class="backdrop" id="backdrop" hidden></div>
@@ -4834,7 +4869,10 @@
       (S.equipo || []).map(x => {
         const apagado = !x.activo && !x.es_dueno;
         return '<tr class="' + (apagado ? 'inactivo' : '') + '">' +
-          '<td class="eq-persona"><b>' + h(x.nombre || x.correo.split('@')[0]) + '</b>' +
+          '<td class="eq-persona">' +
+            '<input class="eq-nombre" data-act="eq-nombre" data-correo="' + h(x.correo) + '"' +
+            ' value="' + h(x.nombre || '') + '" placeholder="' + h(x.correo.split('@')[0]) + '"' +
+            ' aria-label="Nombre de ' + h(x.correo) + '">' +
           '<small>' + h(x.correo) + '</small>' +
           (x.es_dueno ? '<span class="eq-dueno">dueño</span>' : '') + '</td>' +
           COLUMNAS_PERMISO.map(c => {
@@ -4878,7 +4916,7 @@
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
     renderReservas(); renderDisponibilidad(); renderBandeja(); renderAnuncios(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
     renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
-    renderPedidos(); renderPortalEd(); renderBlog(); acomodarPorPermisos();
+    renderPedidos(); renderPortalEd(); renderBlog(); renderEquipoHizo(); acomodarPorPermisos();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
       if (f.dataset.tipo === 'reserva') renderReserva(f.dataset.id);
@@ -5200,6 +5238,123 @@
   // ---------- plan del día ----------
   let planFecha = HOY, evAbierta = null;
   const wdDe = f => parse(f).getDay();
+  /* =========================================================================
+     El equipo trabaja sobre lo mismo
+     -------------------------------------------------------------------------
+     Los dos entran a la misma base: no hay "mi plan" y "su plan", hay uno.
+     Lo que faltaba era verlo: saber qué hizo la otra persona y enterarse sin
+     tener que recargar la página.
+     ========================================================================= */
+  const NOMBRE_DE = correo => {
+    const x = (S.equipo || []).find(e => e.correo === correo);
+    return (x && x.nombre) || String(correo || '').split('@')[0];
+  };
+  const COMO_SE_DICE = {
+    reservaciones: 'una reservación', pagos: 'un pago', leads: 'un lead',
+    cabanas: 'una cabaña', temporadas: 'una temporada', servicios: 'una actividad',
+    proveedores: 'un proveedor', metas: 'una meta', eventos: 'un evento',
+    inscripciones: 'un inscrito', incidencias: 'una incidencia',
+    publicaciones: 'una publicación', plan_dia: 'un pendiente del día',
+    rutina_tareas: 'la rutina', agenda_actividades: 'la agenda',
+    bloqueos: 'un bloqueo del calendario', blog_entradas: 'una entrada del blog',
+    politicas: 'una condición del portal', checklist_reserva: 'un pendiente de una estancia',
+    equipo: 'el equipo', gastos_reserva: 'un gasto', gastos_evento: 'un gasto del evento',
+    seguimientos: 'un seguimiento', solicitudes_servicio: 'una solicitud de tour',
+    evento_tareas: 'una tarea de un evento', cotizaciones: 'una cotización'
+  };
+  const COMO_LO_HIZO = { 'creó': 'creó', 'cambió': 'cambió', 'borró': 'borró' };
+
+  function loQueHizoElEquipo(desdeHoras) {
+    const corte = new Date(Date.now() - (desdeHoras || 24) * 3600 * 1000).toISOString();
+    const por = {};
+    (S.historial || []).forEach(m => {
+      if (!m.cuando || m.cuando < corte) return;
+      if (m.quien === 'sistema' || !m.quien) return;
+      (por[m.quien] = por[m.quien] || []).push(m);
+    });
+    return Object.keys(por)
+      .map(q => ({ correo: q, movs: por[q] }))
+      .sort((a, b) => b.movs.length - a.movs.length);
+  }
+
+  function renderEquipoHizo() {
+    const caja = $('#equipo-hizo'); if (!caja) return;
+    const gente = loQueHizoElEquipo(24);
+    const yo = Datos.correo();
+    if (!gente.length) { caja.hidden = true; return; }
+    caja.hidden = false;
+    caja.innerHTML = '<h3>Lo que hizo el equipo</h3>' +
+      '<p class="sub" style="margin:2px 0 0">Las últimas 24 horas. Los dos trabajan sobre lo mismo: ' +
+      'lo que cambia uno lo ve el otro.</p>' +
+      gente.map(g => {
+        const esYo = g.correo === yo;
+        const ultimo = g.movs[0];
+        return '<div class="quien"><b>' + h(NOMBRE_DE(g.correo)) + '</b>' +
+          (esYo ? '<span class="yo">tú</span>' : '') +
+          '<small>' + g.movs.length + (g.movs.length === 1 ? ' movimiento' : ' movimientos') +
+          (ultimo ? ' · el último a las ' + h(horaCorta(new Date(ultimo.cuando))) : '') + '</small></div>' +
+          g.movs.slice(0, 6).map(m =>
+            '<div class="mov"><span class="h">' + h(horaCorta(new Date(m.cuando))) + '</span>' +
+            '<span class="q">' + h((COMO_LO_HIZO[m.operacion] || m.operacion) + ' ' +
+              (COMO_SE_DICE[m.tabla] || m.tabla)) +
+            (m.resumen ? ' <small>· ' + h(String(m.resumen).replace(/\s+/g, ' ').slice(0, 54)) + '</small>' : '') +
+            '</span></div>').join('') +
+          (g.movs.length > 6
+            ? '<div class="mov"><span class="h"></span><span class="q"><small>y ' +
+              (g.movs.length - 6) + ' más · están todos en Ajustes › Historial</small></span></div>'
+            : '');
+      }).join('');
+  }
+
+  // ---------- enterarse de lo que hace el otro, sin recargar ----------
+  // Cada 40 segundos se pregunta lo más barato posible: ¿hay algo nuevo en el
+  // historial? Si lo hay y aquí no se está escribiendo ni queda nada por
+  // guardar, se trae todo y se redibuja. Si SÍ se está escribiendo, no se le
+  // quita el teclado a nadie: aparece un avisito y la persona decide cuándo.
+  let selloUltimo = null, revisando = false, hayNovedad = null;
+
+  function escribiendoAhora() {
+    const e = document.activeElement;
+    if (!e) return false;
+    const et = (e.tagName || '').toLowerCase();
+    return et === 'input' || et === 'textarea' || et === 'select';
+  }
+
+  async function traerLoNuevo(avisar) {
+    try {
+      const nuevo = await Datos.leerTodo();
+      if (!nuevo) return;
+      S = nuevo;
+      render();
+      $('#avisito').hidden = true;
+      hayNovedad = null;
+      if (avisar) toast(avisar);
+    } catch (e) { /* si falla, se vuelve a intentar en la siguiente vuelta */ }
+  }
+
+  async function revisarSiElOtroCambioAlgo() {
+    if (revisando || document.hidden) return;
+    if (!window.Datos || !Datos.yo()) return;
+    revisando = true;
+    try {
+      const m = await Datos.ultimoMovimiento();
+      if (!m || !m.cuando) return;
+      if (selloUltimo === null) { selloUltimo = m.cuando; return; }   // primera vuelta: sólo anotar
+      if (m.cuando === selloUltimo) return;
+      selloUltimo = m.cuando;
+      if (m.quien === Datos.correo()) return;                        // fui yo, ya lo tengo
+      const quien = NOMBRE_DE(m.quien);
+      if (hayPendiente || guardando || escribiendoAhora()) {
+        hayNovedad = quien;
+        $('#avisito-txt').textContent = quien + ' acaba de cambiar algo.';
+        $('#avisito').hidden = false;
+      } else {
+        await traerLoNuevo(quien + ' cambió algo. Ya lo tienes a la vista.');
+      }
+    } catch (e) { /* ni modo */ }
+    finally { revisando = false; }
+  }
+
   // ---------- evidencias ----------
   // Antes esto sólo abría la cámara, y la foto se quedaba dentro del
   // navegador: al recargar se perdía. Ahora sube de verdad —fotos, PDF, Word,
@@ -5918,6 +6073,7 @@
     else if (act === 'resumen-refrescar') { cargarResumenDia(); toast('Actualizando\u2026'); return; }
     else if (act === 'faq-tab') { verPestanaFaq(b.dataset.t); return; }
     else if (act === 'asi-idea') { preguntar(b.dataset.q); return; }
+    else if (act === 'avisito-ver') { traerLoNuevo('Listo, ya tienes lo último.'); return; }
     else if (act === 'foto-nueva') {
       S.fotos = S.fotos || [];
       S.fotos.push({ archivo: '', pie: '' });
@@ -6481,6 +6637,13 @@
     }
   });
 
+  // El nombre de cada persona del equipo
+  document.addEventListener('input', e => {
+    if (!e.target.dataset || e.target.dataset.act !== 'eq-nombre') return;
+    const x = (S.equipo || []).find(y => y.correo === e.target.dataset.correo);
+    if (x) { x.nombre = e.target.value; guardar(); }
+  });
+
   // Los campos de las fotos del carrusel
   document.addEventListener('input', e => {
     const c = e.target.closest ? e.target.closest('[data-act="foto-campo"]') : null;
@@ -6644,6 +6807,22 @@
     ver('fq-p').value = ''; ver('fq-r').value = '';
     guardar(); renderFaq(); toast('Pregunta agregada.');
   });
+
+  // Enterarse de lo que hace la otra persona
+  const btnAvisito = ver('avisito-ok');
+  if (btnAvisito) btnAvisito.addEventListener('click', () => traerLoNuevo('Listo, ya tienes lo último.'));
+  setInterval(revisarSiElOtroCambioAlgo, 40000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) revisarSiElOtroCambioAlgo();   // al volver a la pestaña, revisar ya
+  });
+
+  // Un asa para revisar esto desde fuera sin tener que esperar los 40 segundos.
+  // No abre nada: son las mismas funciones que ya corren solas, y quien las
+  // llame ya tuvo que entrar con su correo y su contraseña.
+  window.ElCielo = {
+    revisarEquipo: () => revisarSiElOtroCambioAlgo(),
+    traerLoNuevo: () => traerLoNuevo('Listo, ya tienes lo último.')
+  };
 
   // El botón de guardar. Antes de guardar le quita el foco a la casilla en la
   // que estés: así lo que acabas de teclear entra en la cuenta.

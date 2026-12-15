@@ -1324,6 +1324,16 @@ window.Datos = (function () {
     }
   }
 
+  // Lo más barato que se puede preguntar: ¿hay algo nuevo en el historial?
+  // Una sola fila. Sirve para que el panel se entere de lo que hizo la otra
+  // persona sin traerse toda la base cada rato.
+  async function ultimoMovimiento() {
+    const { data, error } = await cliente().from('auditoria')
+      .select('cuando, quien').order('cuando', { ascending: false }).limit(1);
+    if (error || !data || !data.length) return null;
+    return data[0];
+  }
+
   async function verComprobante(ruta, segundos) {
     const { data, error } = await cliente().storage
       .from('comprobantes').createSignedUrl(ruta, segundos || 300);
@@ -1528,6 +1538,7 @@ window.Datos = (function () {
     avisoDelDia: avisoDelDia,
     marcarAvisoEnviado: marcarAvisoEnviado,
     verComprobante: verComprobante,
+    ultimoMovimiento: ultimoMovimiento,
     subirEvidencia: subirEvidencia,
     verEvidencia: verEvidencia,
     borrarEvidencia: borrarEvidencia,
