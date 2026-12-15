@@ -783,6 +783,31 @@
   .eq-nombre:hover { border-color: var(--line); }
   .eq-nombre:focus { border-color: var(--accent-ink); background: var(--panel); outline: none; }
 
+  .recordar { margin-bottom: 18px; }
+  .recordar .rec { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px;
+    align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .recordar .rec:first-of-type { border-top: 0; }
+  .recordar .rec.hecho { opacity: .58; }
+  .recordar .rec-quien b { font-family: var(--titulo); font-size: 15px; display: block; }
+  .recordar .rec-quien small { color: var(--ink-2); font-size: 12.5px; }
+  .recordar .rec-bot { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .recordar .rec-sin { font-size: 12.5px; color: var(--sun-ink); background: var(--sun-soft);
+    padding: 3px 8px; border-radius: 8px; }
+  .recordar .rec-txt { grid-column: 1 / -1; margin: 2px 0 6px; padding: 10px 12px;
+    background: var(--panel-2); border-radius: 10px; font: 13px/1.5 var(--texto);
+    white-space: pre-wrap; word-break: break-word; }
+  .recordar .cuantos { display: inline-block; font-size: 11px; font-weight: 700;
+    letter-spacing: .04em; text-transform: uppercase; color: var(--accent-ink);
+    background: var(--accent-soft); padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
+  @media (max-width: 620px) {
+    .recordar .rec { grid-template-columns: 1fr; }
+    .recordar .rec-bot { justify-content: flex-start; }
+  }
+  .rec-ed label.f { display: block; margin-bottom: 14px; }
+  .rec-ed textarea { width: 100%; min-height: 190px; font: 13.5px/1.55 var(--texto); }
+  .rec-ed .claves { font-size: 12.5px; color: var(--ink-2); line-height: 1.7; }
+  .rec-ed .claves code { background: var(--panel-2); padding: 1px 5px; border-radius: 6px;
+    font-size: 12px; }
   .equipo-hizo { margin-bottom: 18px; }
   .equipo-hizo .quien { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
       margin: 14px 0 7px; }
@@ -1034,6 +1059,7 @@
       <button class="btn primary" id="btn-nuevo" type="button">+ Registrar lead</button>
     </div>
     <div class="resumen-dia" id="resumen-dia" hidden></div>
+    <div class="card recordar" id="recordatorios" hidden></div>
     <div class="card equipo-hizo" id="equipo-hizo" hidden></div>
     <div class="anuncios" id="anuncios" hidden></div>
     <div class="panel" id="registro" hidden>
@@ -1295,6 +1321,7 @@
       <button type="button" data-aj="proveedores" aria-pressed="false">Proveedores</button>
       <button type="button" data-aj="avisos" aria-pressed="false">Franja de avisos</button>
       <button type="button" data-aj="faq" aria-pressed="false">Preguntas frecuentes</button>
+      <button type="button" data-aj="recordatorios" aria-pressed="false">Recordatorios</button>
       <button type="button" data-aj="fotos" aria-pressed="false">Fotos y PDFs</button>
       <button type="button" data-aj="portal" aria-pressed="false">Portal del huésped</button>
       <button type="button" data-aj="historial" aria-pressed="false">Historial</button>
@@ -1407,6 +1434,10 @@
       <div id="hist-lista"></div>
     </div>
 
+    <div class="aj-panel" id="aj-recordatorios" hidden>
+      <div class="rec-ed" id="rec-ed"></div>
+    </div>
+
     <div class="aj-panel" id="aj-equipo" hidden>
     <h2>Equipo</h2>
     <p class="sub">Decide qué puede hacer cada persona. Los cambios se guardan solos y
@@ -1442,7 +1473,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 14 · 15 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 15 · 15 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -3579,7 +3610,7 @@
   let ajActivo = 'precios';
   function verAjuste(cual) {
     ajActivo = cual;
-    ['precios', 'proveedores', 'avisos', 'faq', 'fotos', 'portal', 'historial', 'equipo'].forEach(k => {
+    ['precios', 'proveedores', 'avisos', 'faq', 'recordatorios', 'fotos', 'portal', 'historial', 'equipo'].forEach(k => {
       const panel = $('#aj-' + k); if (panel) panel.hidden = k !== cual;
     });
     document.querySelectorAll('#aj-nav button').forEach(b =>
@@ -3594,6 +3625,7 @@
     else if (cual === 'avisos') renderAvisos();
     else if (cual === 'historial') renderHistorial();
     else if (cual === 'equipo') renderEquipo();
+    else if (cual === 'recordatorios') renderRecordatoriosEd();
     else if (cual === 'fotos') renderArchivos();
   }
 
@@ -4916,7 +4948,8 @@
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
     renderReservas(); renderDisponibilidad(); renderBandeja(); renderAnuncios(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
     renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
-    renderPedidos(); renderPortalEd(); renderBlog(); renderEquipoHizo(); acomodarPorPermisos();
+    renderPedidos(); renderPortalEd(); renderBlog(); renderEquipoHizo();
+    renderRecordatorios(); renderRecordatoriosEd(); acomodarPorPermisos();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
       if (f.dataset.tipo === 'reserva') renderReserva(f.dataset.id);
@@ -5306,6 +5339,162 @@
       }).join('');
   }
 
+
+  // ---------- recordatorios al huésped ----------
+  // Todavía no hay un número de WhatsApp conectado a la API de Meta, así que
+  // esto NO manda nada solo: arma el texto con los datos de la reservación y
+  // abre WhatsApp con el mensaje ya escrito. La persona nada más le da enviar.
+  // El día que el número esté conectado, el mismo texto se manda solo.
+  const RECORDATORIOS = {
+    salida: { titulo: 'El día de la salida', cuando: 'se van hoy', dias: 0, campo: 'salida' },
+    uno:    { titulo: 'Un día antes',        cuando: 'llegan mañana', dias: 1, campo: 'llegada' },
+    tres:   { titulo: 'Tres días antes',     cuando: 'llegan en 3 días', dias: 3, campo: 'llegada' }
+  };
+  const TEXTO_RECORDATORIO = { tres: "¡Hola {nombre}! 👋 Les escribimos de Glamping El Cielo Adventures.\n\nYa falta poquito: los esperamos el {llegada} 🌿\n\n🏡 {cabana}\n📍 {lugar}\n👥 {personas} personas\n🌙 {noches} noches\n\nPara que vengan preparados:\n• Ropa abrigadora, en la sierra refresca de noche\n• Zapato cerrado y cómodo para caminar\n• Repelente, lámpara de mano y sus cosas de aseo\n• La señal de celular es poquita, avísenle a su familia\n\n{saldoLinea}\n\nCualquier duda por aquí andamos. ¡Los esperamos! 🐆", uno: "¡Hola {nombre}! 👋 Mañana los esperamos en El Cielo 🌿\n\n🏡 {cabana}\n📍 {lugar}\n🕒 Llegada: {hora}\n\nTips para el camino:\n• Carguen gasolina antes de subir, allá arriba no hay\n• Traigan efectivo: no hay cajero y a veces no entra la señal\n• Si viene lloviendo, márquennos antes de subir y les decimos cómo está el camino\n\n{saldoLinea}\n\nManejen con cuidado. ¡Mañana nos vemos! 🐆", salida: "¡Hola {nombre}! 👋 Hoy es su día de salida.\n\nOjalá la hayan pasado bonito en El Cielo 🌿\nLa salida es a las 12:00 del día. Si necesitan un ratito más, nomás nos dicen.\n\nAntes de irse, denle una revisada al clóset y a los enchufes, que no se les quede nada.\n\nSi nos quieren echar la mano, una reseñita suya nos ayuda muchísimo a que más gente conozca este lugar:\n{resenas}\n\n¡Gracias por venir! Aquí tienen su casa. 🐆" };
+
+  const recordatorioTexto = tipo => {
+    const g = (S.recordatorios || {})[tipo];
+    return (typeof g === 'string' && g.trim()) ? g : (TEXTO_RECORDATORIO[tipo] || '');
+  };
+  const primerNombre = n => {
+    const p = String(n || '').trim().split(/\s+/)[0] || '';
+    return p ? p.charAt(0).toUpperCase() + p.slice(1) : '';
+  };
+
+  function valoresDeReserva(r) {
+    const cab = S.catalogo.cabanas.find(c => mismoId(c.id, r.cabana)) || {};
+    const saldo = Math.max(0, Number(r.total || 0) - Number(r.pagado || 0));
+    const n = dias(r.salida, r.llegada) || 1;
+    const dl = s => { const d = parse(s); return d ? fmtLargo(d) : ''; };
+    return {
+      nombre: primerNombre(r.nombre), cabana: cab.nombre || '', lugar: cab.ubicacion || '',
+      llegada: dl(r.llegada), salida: dl(r.salida),
+      personas: r.personas ? String(r.personas) : '', noches: String(n),
+      hora: r.hora || '', total: fmtMonto(r.total), pagado: fmtMonto(r.pagado),
+      saldo: saldo ? fmtMonto(saldo) : '',
+      saldoLinea: saldo
+        ? '💵 Les falta por pagar ' + fmtMonto(saldo) + '. Lo pueden liquidar al llegar o antes por transferencia.'
+        : '✅ Su pago ya está completo, no deben nada.',
+      resenas: String((S.recordatorios || {}).liga || '').trim()
+    };
+  }
+
+  // Si una clave viene vacía (no hay hora, no hay liga de reseñas), se cae el
+  // renglón entero en vez de mandarle al huésped un mensaje con huecos.
+  function armarRecordatorio(r, tipo) {
+    const v = valoresDeReserva(r);
+    return recordatorioTexto(tipo).split('\n').map(linea => {
+      let hueco = false;
+      const puesta = linea.replace(/\{(\w+)\}/g, (m, k) => {
+        if (!(k in v)) return m;
+        if (!String(v[k]).trim()) { hueco = true; return ''; }
+        return v[k];
+      });
+      return hueco ? null : puesta;
+    }).filter(l => l !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  const claveRec = (r, tipo) => String(r.id) + '|' + tipo;
+  const yaMandado = (r, tipo) => (S.recordatoriosHechos || []).indexOf(claveRec(r, tipo)) >= 0;
+
+  function marcarMandado(r, tipo, si) {
+    const k = claveRec(r, tipo);
+    let l = (S.recordatoriosHechos || []).filter(x => x !== k);
+    if (si) l.push(k);
+    // No dejamos que la lista crezca para siempre: se van las de hace más de
+    // dos meses y las de reservaciones que ya no existen.
+    const vivas = {};
+    (S.reservas || []).forEach(x => {
+      const d = dias(HOY, x.salida);
+      if (d === null || d <= 60) vivas[String(x.id)] = true;
+    });
+    S.recordatoriosHechos = l.filter(x => vivas[String(x).split('|')[0]]);
+    guardar();
+  }
+
+  function recordatoriosDeHoy() {
+    const salen = [];
+    (S.reservas || []).forEach(r => {
+      if (r.borrador || r.estado === 'cancelada') return;
+      Object.keys(RECORDATORIOS).forEach(tipo => {
+        const d = RECORDATORIOS[tipo];
+        const falta = dias(d.campo === 'salida' ? r.salida : r.llegada, HOY);
+        if (falta === null) return;
+        // El de 3 días aguanta un día de retraso: si ayer no se abrió el panel,
+        // hoy sigue sirviendo porque el texto dice la fecha, no "faltan 3 días".
+        const toca = falta === d.dias || (tipo === 'tres' && falta === 2 && !yaMandado(r, tipo));
+        if (toca) salen.push({ r: r, tipo: tipo });
+      });
+    });
+    return salen.sort((a, b) => (RECORDATORIOS[a.tipo].dias - RECORDATORIOS[b.tipo].dias) ||
+                                cmp(a.r.nombre, b.r.nombre));
+  }
+
+  function bloqueRecordatorio(x) {
+    const r = x.r, d = RECORDATORIOS[x.tipo], hecho = yaMandado(r, x.tipo);
+    const tel = String(r.celular || '').replace(/\D/g, '');
+    const cab = S.catalogo.cabanas.find(c => mismoId(c.id, r.cabana)) || {};
+    const k = h(claveRec(r, x.tipo));
+    return '<article class="rec' + (hecho ? ' hecho' : '') + '">' +
+      '<div class="rec-quien"><b>' + h(r.nombre || 'Huésped') + (hecho ? ' ✅' : '') + '</b>' +
+        '<small>' + h(cab.nombre || 'Sin cabaña') + ' · ' + h(d.cuando) + '</small></div>' +
+      (tel
+        ? '<div class="rec-bot">' +
+            '<button class="btn small primary" data-act="rec-wa" data-k="' + k + '">' +
+              (hecho ? 'Mandar otra vez' : 'Mandar por WhatsApp') + '</button>' +
+            '<button class="btn small ghost" data-act="rec-ver" data-k="' + k + '">Ver</button>' +
+            '<button class="btn small ghost" data-act="rec-copiar" data-k="' + k + '">Copiar</button>' +
+            '<button class="btn small ghost" data-act="rec-hecho" data-k="' + k + '">' +
+              (hecho ? '↩ No lo mandé' : '✓ Ya lo mandé') + '</button>' +
+          '</div>'
+        : '<div class="rec-bot"><span class="rec-sin">Sin celular anotado · agrégaselo en Reservas</span></div>') +
+      '<pre class="rec-txt" hidden>' + h(armarRecordatorio(r, x.tipo)) + '</pre>' +
+      '</article>';
+  }
+
+  function renderRecordatorios() {
+    const caja = $('#recordatorios'); if (!caja) return;
+    if (!Datos.puedo('reservas')) { caja.hidden = true; return; }
+    const lista = recordatoriosDeHoy();
+    if (!lista.length) { caja.hidden = true; return; }
+    const faltan = lista.filter(x => !yaMandado(x.r, x.tipo)).length;
+    caja.hidden = false;
+    caja.innerHTML = '<h3>Recordatorios de hoy' +
+        (faltan ? '<span class="cuantos">' + faltan + ' por mandar</span>' : '') + '</h3>' +
+      '<p class="sub" style="margin:2px 0 8px">' +
+        (faltan
+          ? 'Le das al botón y se abre WhatsApp con el mensaje ya escrito; tú nomás le das enviar. El texto se cambia en Ajustes › Recordatorios.'
+          : 'Todos mandados por hoy. ✅') + '</p>' +
+      lista.map(bloqueRecordatorio).join('');
+  }
+
+  function renderRecordatoriosEd() {
+    const caja = $('#rec-ed'); if (!caja) return;
+    const puede = Datos.puedo('catalogos');
+    const g = S.recordatorios || {};
+    const campo = (tipo, titulo, pie) =>
+      '<label class="f"><b>' + h(titulo) + '</b>' +
+        '<small style="display:block;color:var(--ink-2);margin:2px 0 6px">' + h(pie) + '</small>' +
+        '<textarea data-act="rec-campo" data-t="' + tipo + '"' + (puede ? '' : ' disabled') + '>' +
+          h(recordatorioTexto(tipo)) + '</textarea></label>';
+    caja.innerHTML =
+      '<p class="sub" style="margin:0 0 14px">Éstos son los tres mensajes que le llegan al huésped. ' +
+        'Cámbiales lo que quieras: se guardan solos. Lo que va entre llaves se rellena con los datos ' +
+        'de cada reservación.</p>' +
+      '<p class="claves">Puedes usar: <code>{nombre}</code> <code>{cabana}</code> <code>{lugar}</code> ' +
+        '<code>{llegada}</code> <code>{salida}</code> <code>{personas}</code> <code>{noches}</code> ' +
+        '<code>{hora}</code> <code>{total}</code> <code>{saldo}</code> <code>{saldoLinea}</code> ' +
+        '<code>{resenas}</code><br>Si un dato está vacío, ese renglón no se manda.</p><br>' +
+      campo('tres', 'Tres días antes de llegar', 'Para que preparen maleta.') +
+      campo('uno', 'Un día antes de llegar', 'Los tips del camino.') +
+      campo('salida', 'El día de la salida', 'Despedida y reseña.') +
+      '<label class="f"><b>Liga para pedir reseñas</b>' +
+        '<small style="display:block;color:var(--ink-2);margin:2px 0 6px">Búscate en Google Maps, ' +
+        'dale a Compartir y pega aquí la liga. Si lo dejas vacío, ese renglón no se manda.</small>' +
+        '<input data-act="rec-campo" data-t="liga" placeholder="https://maps.app.goo.gl/..." value="' +
+          h(g.liga || '') + '"' + (puede ? '' : ' disabled') + '></label>';
+  }
+
   // ---------- enterarse de lo que hace el otro, sin recargar ----------
   // Cada 40 segundos se pregunta lo más barato posible: ¿hay algo nuevo en el
   // historial? Si lo hay y aquí no se está escribiendo ni queda nada por
@@ -5621,6 +5810,31 @@
     if (b.tagName === 'INPUT' || b.tagName === 'SELECT') return; // los checkbox y select se atienden en "change"
     const act = b.dataset.act, l = b.dataset.id ? porId(b.dataset.id) : null, ev = b.dataset.id ? evId(b.dataset.id) : null;
     // confirmaciones de borrado
+    if (act === 'rec-wa' || act === 'rec-copiar' || act === 'rec-ver' || act === 'rec-hecho') {
+      const parte = String(b.dataset.k || '').split('|');
+      const r = (S.reservas || []).find(y => String(y.id) === parte[0]), tipo = parte[1];
+      if (!r || !RECORDATORIOS[tipo]) return;
+      if (act === 'rec-ver') {
+        const pre = b.closest('article').querySelector('.rec-txt');
+        if (pre) { pre.hidden = !pre.hidden; b.textContent = pre.hidden ? 'Ver' : 'Ocultar'; }
+        return;
+      }
+      if (act === 'rec-hecho') {
+        marcarMandado(r, tipo, !yaMandado(r, tipo)); renderRecordatorios();
+        toast(yaMandado(r, tipo) ? 'Marcado como mandado.' : 'Ya no cuenta como mandado.');
+        return;
+      }
+      const texto = armarRecordatorio(r, tipo);
+      if (act === 'rec-copiar') {
+        copiar(texto).then(() => toast('Mensaje copiado. Pégalo en WhatsApp.'),
+                           () => toast('No se pudo copiar. Toca "Ver" y cópialo a mano.'));
+        return;
+      }
+      window.open(waLink(String(r.lada || '52'), String(r.celular || '').replace(/\D/g, ''), texto),
+                  '_blank', 'noopener');
+      marcarMandado(r, tipo, true); renderRecordatorios();
+      return;
+    }
     if (act === 'res-filtro') { filtroRes = b.dataset.f; renderReservas(); return; }
     if (act === 'inc-filtro') { filtroInc = b.dataset.f; renderIncidencias(); return; }
     if (act === 'hist-filtro') { filtroHist = b.dataset.f; renderHistorial(); return; }
@@ -6575,6 +6789,12 @@
     'aviso-campo': d => {
       const a = (S.avisos || [])[+d.dataset.i]; if (!a) return false;
       a[d.dataset.campo] = d.value || null; return true;
+    },
+    'rec-campo': d => {
+      if (!d.dataset.t) return false;
+      S.recordatorios = S.recordatorios || {};
+      S.recordatorios[d.dataset.t] = d.value;
+      return true;
     }
   };
   // Las condiciones no viven en el estado del panel: van directo a la base.

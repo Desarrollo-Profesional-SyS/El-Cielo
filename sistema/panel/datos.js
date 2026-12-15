@@ -467,7 +467,13 @@ window.Datos = (function () {
               valor: String(S.fotosBase || 'https://elcielotamaulipas.org/fotos/') } },
           { clave: 'avisos_franja', fila: { clave: 'avisos_franja',
               valor: (S.avisos || []).filter(a => String(a.texto || '').trim())
-                       .map(a => ({ texto: String(a.texto).trim(), hasta: a.hasta || null })) } }
+                       .map(a => ({ texto: String(a.texto).trim(), hasta: a.hasta || null })) } },
+          // Los tres recordatorios del huésped y la lista de los ya mandados.
+          // Viven en ajustes a propósito: así no hizo falta tocar la base.
+          { clave: 'recordatorios_texto', fila: { clave: 'recordatorios_texto',
+              valor: (S.recordatorios && typeof S.recordatorios === 'object') ? S.recordatorios : {} } },
+          { clave: 'recordatorios_enviados', fila: { clave: 'recordatorios_enviados',
+              valor: Array.isArray(S.recordatoriosHechos) ? S.recordatoriosHechos.map(String) : [] } }
         ];
       } }
   ];
@@ -942,6 +948,14 @@ window.Datos = (function () {
 
     const S = { avisos: avisos, blog: blog, fotos: fotos,
                 fotosBase: ajuste('fotos_base', 'https://elcielotamaulipas.org/fotos/'),
+                recordatorios: (function () {
+                  const v = ajuste('recordatorios_texto', null);
+                  return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+                })(),
+                recordatoriosHechos: (function () {
+                  const v = ajuste('recordatorios_enviados', null);
+                  return Array.isArray(v) ? v.map(String) : [];
+                })(),
                 equipo: equipo, proveedores: proveedores, checklistCatalogo: checklistCatalogo,
                 leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
                 bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
