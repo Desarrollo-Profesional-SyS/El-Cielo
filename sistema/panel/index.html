@@ -783,6 +783,11 @@
   .eq-nombre:hover { border-color: var(--line); }
   .eq-nombre:focus { border-color: var(--accent-ink); background: var(--panel); outline: none; }
 
+  #rn-aviso { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+  .rn-ok, .rn-mal, .rn-dato { padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .rn-ok  { background: var(--accent-soft); color: var(--accent-ink); }
+  .rn-mal { background: var(--rojo-soft); color: var(--rojo); }
+  .rn-dato { background: var(--panel-2); color: var(--ink-2); font-weight: 500; }
   .recordar { margin-bottom: 18px; }
   .recordar .rec { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px;
     align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -1287,9 +1292,33 @@
   </section>
   <!-- ================= RESERVAS ================= -->
   <section class="vista" id="vista-reservas" role="tabpanel" aria-labelledby="tab-reservas" hidden>
-    <h2>Reservas</h2>
-    <p class="sub">Todo lo de cada estancia en un solo lugar: quién llega, qué debe,
-      el 4x4, la limpieza y los pasos que no se pueden olvidar.</p>
+    <div class="head">
+      <div><h2>Reservas</h2><div class="sub">Todo lo de cada estancia en un solo lugar: quién llega,
+        qué debe, el 4x4, la limpieza y los pasos que no se pueden olvidar.</div></div>
+      <button class="btn primary" id="btn-nueva-res" type="button">+ Nueva reservación</button>
+    </div>
+    <div class="panel" id="res-nueva" hidden>
+      <form id="form-res-rapida" class="grid" autocomplete="off">
+        <label class="f">Nombre del huésped<input id="rn-nombre" placeholder="Carlos Ramírez"></label>
+        <label class="f">Celular (WhatsApp)<input id="rn-cel" required placeholder="834 123 4567" inputmode="tel"></label>
+        <label class="f full">Cabaña<select id="rn-cabana"></select></label>
+        <label class="f">Llegada<input type="date" id="rn-llegada" required></label>
+        <label class="f">Salida<input type="date" id="rn-salida" required></label>
+        <label class="f">Personas<input type="number" id="rn-personas" min="1" value="2"></label>
+        <label class="f">¿De dónde salió?<select id="rn-origen">
+          <option>Directa</option><option>Anuncio Meta</option><option>Facebook / Instagram</option>
+          <option>Sitio web</option><option>Google</option><option>Recomendación</option>
+          <option>Airbnb</option><option>Otro</option>
+        </select></label>
+        <label class="f">Total<input type="number" id="rn-total" min="0" required></label>
+        <label class="f">Anticipo que YA pagó<input type="number" id="rn-anticipo" min="0" value="0"></label>
+        <div class="full" id="rn-aviso"></div>
+        <div class="botones">
+          <button class="btn primary" type="submit">Apartar la cabaña</button>
+          <button class="btn ghost" type="button" id="rn-cancelar">Cerrar</button>
+        </div>
+      </form>
+    </div>
     <div id="comprobantes" hidden></div>
     <div id="pedidos" hidden></div>
     <div id="disponibilidad" hidden></div>
@@ -1473,7 +1502,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 15 · 15 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 16 · 15 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -3321,6 +3350,9 @@
   function renderReservas() {
     const tab = $('#res-tablero'), lista = $('#res-lista');
     if (!tab) return;
+    // Apartar crea también el lead, así que hacen falta los dos permisos.
+    const bn = $('#btn-nueva-res');
+    if (bn) bn.hidden = !(Datos.puedo('reservas') && Datos.puedo('leads'));
     const todas = (S.reservas || []).map(r => ({ r: r, q: pendientesDe(r) }));
     const botones = [
       ['proximas',   'Por llegar',        false],
@@ -3721,7 +3753,7 @@
   // No manda nada a ningún servidor: son respuestas escritas aquí mismo, que
   // se buscan por palabras. Si no encuentra nada, ofrece preguntarle a quien
   // administra el sistema por WhatsApp.
-  const AYUDA = [{"p": "¿Cómo le mando a un cliente su enlace de pago?","k": "pago enlace link liga portal cobrar transferencia comprobante mandar enviar whatsapp","r": "Hay dos caminos:\n\n1) Si ya es reservación: entra a Reservas, toca la reservación y arriba, junto a \"Escribirle por WhatsApp\", está el botón Enlace de pago. Al tocarlo se copia solo; pégalo en WhatsApp.\n\n2) Si apenas le cotizaste: ve al Cotizador, arma la cotización y hasta abajo toca \"Generar el enlace para compartir\".\n\nEn ese enlace el cliente ve su saldo, a dónde transferir, las políticas y puede subirte su comprobante."},{"p": "¿Para qué sirve el Cotizador?","k": "cotizador cotizar precio presupuesto cotizacion para que sirve","r": "Para sacar el precio bien hecho sin cuentas a mano: toma el precio de la cabaña, las personas de más, las noches, la temporada, el transporte y las actividades.\n\nY de ahí salen tres cosas:\n• El mensaje listo para pegar en WhatsApp.\n• El enlace con la página del cliente (botón \"Generar el enlace para compartir\").\n• Si eliges un lead arriba, puedes guardarle la cotización en su ficha."},{"p": "Generé un enlace de cotización. ¿Ya aparté la cabaña?","k": "cotizacion borrador aparta bloquea ocupa cabana disponibilidad","r": "No. Una cotización NO aparta la cabaña: aparece en Reservas con la etiqueta \"cotización\" y puedes seguir cotizando esas mismas fechas a otra persona.\n\nLa cabaña se aparta cuando abres esa cotización y tocas \"Convertir en reservación\"."},{"p": "¿Qué quiere decir \"Con saldo\"?","k": "con saldo deben dinero debe cuanto falta numero casilla filtro reservas","r": "Son las reservaciones a las que todavía les falta dinero por cobrar: el total no está cubierto, hayan pagado algo o nada.\n\nEl número de arriba es cuántas son. Tócalo y abajo salen cuáles, con cuánto debe cada una.\n\nDebajo de las casillas siempre hay un renglón que explica la que tienes elegida."},{"p": "¿Cómo borro una reservación?","k": "borrar eliminar quitar reservacion reserva cancelar","r": "Abre la reservación en Reservas y baja hasta el final: ahí está \"Borrar esta reservación\". Te pregunta si estás seguro.\n\nOjo: borrarla la quita para siempre, con sus pagos y su checklist. Si el cliente sólo se echó para atrás, es mejor ponerle Estado = Cancelada: así queda el registro de lo que pasó.\n\nSi no te aparece el botón, es que tu usuario no tiene el permiso de borrar."},{"p": "¿Cómo subo las reseñas de Google?","k": "resenas reviews google metas calificaciones estrellas subir capturar","r": "Google todavía no nos las manda solas, se anotan a mano.\n\nVe a Metas. Arriba, debajo del trimestre, está la tarjeta \"Reseñas de Google\" con un campo por mes. Abre tu ficha de Google (busca \"Glamping El Cielo Adventures\" en Google Maps), cuenta cuántas reseñas nuevas te dejaron ese mes, escríbelo y toca \"Guardar las reseñas\".\n\nLa barra del trimestre se actualiza sola con lo que anotes."},{"p": "Cambié una meta y no se guardó","k": "metas no se guarda guardar editar cambiar meta valor","r": "Las metas se editan en Metas, en la tabla \"Todas las metas\" (ya viene abierta), con el botón Editar de cada renglón. Cambia lo que quieras y toca Guardar.\n\nAbajo a la izquierda del panel siempre dice cómo va el guardado: \"Guardando…\" y luego \"Todo guardado\". Si dice otra cosa, avísale a quien administra el sistema."},{"p": "¿Cómo agrego un lead?","k": "lead nuevo agregar registrar cliente prospecto contacto","r": "Desde dos lados, es el mismo formulario:\n• En Hoy, botón \"+ Registrar lead\".\n• En Leads, botón \"+ Agregar lead\".\n\nCon el celular basta. Todo lo demás (nombre, personas, noches, mes) se puede llenar después desde su ficha."},{"p": "¿Para qué es la franja verde de arriba?","k": "franja anuncios avisos barra arriba movimiento letrero recordatorio","r": "Es para que no se olvide lo importante. Va pasando sola en todas las pantallas.\n\nTrae dos cosas: los avisos que tú escribes (Ajustes › Franja de avisos › + Agregar aviso) y lo que el sistema detecta solo ese día: quién llega hoy, qué falta limpiar, el 4x4 sin confirmar y los saldos.\n\nSi le pones fecha a un aviso tuyo, se quita solo al día siguiente. El botón de la derecha la pausa."},{"p": "¿Dónde veo quién cambió algo?","k": "historial cambios quien modifico auditoria registro movimientos","r": "En dos lugares:\n• Ajustes › Historial: todo, con quién lo hizo, a qué hora y qué cambió exactamente.\n• Calendario: toca cualquier día y abajo sale \"Lo que se modificó este día\".\n\nEso lo escribe la base de datos sola, nadie lo puede editar ni borrar desde el panel."},{"p": "¿Dónde veo los pendientes del día?","k": "pendientes tareas plan del dia rutina checklist calendario que hacer","r": "En Plan del día está la lista completa: la rutina diaria, lo que toca ese día de la semana, las tareas de eventos, las publicaciones y el checklist de las estancias.\n\nEn el Calendario, cada día de la semana que viene trae una marca roja con cuántos pendientes quedan; al tocar el día los ves todos y puedes saltar al Plan del día."},{"p": "Llegó un comprobante, ¿dónde lo valido?","k": "comprobante pago validar rechazar bandeja deposito transferencia foto","r": "En Reservas, arriba, aparece la bandeja de comprobantes cuando hay alguno esperando. Ahí ves la foto que subió el cliente, el monto y de qué reservación es.\n\nAl validarlo, el saldo se actualiza solo. Si está mal, lo rechazas y tienes que escribir el motivo: el cliente lo ve en su página."},{"p": "¿Cómo cambio los precios?","k": "precios tarifas cambiar cabaña costo temporada transporte actividades anticipo","r": "En Ajustes › Precios. Ahí están las cabañas, las temporadas, el transporte, las actividades, el porcentaje de anticipo y la plantilla del mensaje de cotización.\n\nLo que cambies se aplica de inmediato al Cotizador. No hay que tocar nada más."},{"p": "¿Cómo subo fotos o un PDF de una cabaña?","k": "fotos pdf archivos subir imagenes cabaña tarifario documento","r": "En Ajustes › Fotos y PDFs. Eliges la cabaña, subes el archivo y te queda un enlace para pegar en WhatsApp.\n\nSe aceptan fotos (JPG, PNG, WEBP, HEIC) y PDF, hasta 25 MB cada uno. La primera foto de cada cabaña es la que ve el cliente en su página de pago.\n\nAhí sólo van cosas que puede ver cualquiera: nunca identificaciones ni comprobantes."},{"p": "¿Qué ve el cliente en su página?","k": "portal cliente huesped pagina pago que ve politicas tours","r": "Su folio, la cabaña, las fechas, cuánto va pagado y cuánto falta, a dónde transferir con botón de copiar, las políticas para aceptar, los tours que tengas encendidos y un botón para subirte su comprobante.\n\nNunca ve tus costos, tu ganancia ni tus notas internas. Y sólo ve SU reservación, ninguna otra."},{"p": "¿Cómo cambio las políticas o enciendo un tour?","k": "politicas tours experiencias portal encender apagar reglas","r": "En Ajustes › Portal del huésped. Arriba están las políticas (la de no devoluciones, la luz solar, el agua del manantial, las mascotas y la de pagar lo que se rompa) y abajo las experiencias.\n\nUna experiencia sólo aparece en la página del cliente si la enciendes ahí."},{"p": "¿Qué hago si alguien del equipo no debe ver el dinero?","k": "permisos equipo usuarios accesos dinero borrar quien puede","r": "En Ajustes › Equipo (sólo lo ve el dueño). Cada persona tiene sus palomitas: leads, reservas, dinero, eventos, metas, embudos, catálogos y borrar.\n\nQuitarle una palomita le esconde esa parte del panel, y además la base de datos se lo impide aunque intente entrar por otro lado."},{"p": "Trabajé desde el celular, ¿se guardó?","k": "celular telefono movil guardar no se guarda internet","r": "Sí. El panel guarda solo unos segundos después de cada cambio y lo avisa abajo a la izquierda: \"Guardando…\" y luego \"Todo guardado\".\n\nSi te cambias de aplicación, igual guarda antes de irse. Lo único importante: espera a ver \"Todo guardado\" antes de cerrar, sobre todo si tienes mala señal."},{"p": "¿Cómo cambio mi contraseña?","k": "contrasena password clave cambiar entrar acceso","r": "Hasta abajo del panel, junto a tu correo, está \"Cambiar mi contraseña\".\n\nSi se te olvidó y no puedes entrar, pídele a quien administra el sistema que te la reponga."},{"p": "¿Cómo anoto a un proveedor y lo que hace?","k": "proveedor proveedores camioneta 4x4 guia limpieza que hace anotar","r": "En Ajustes › Proveedores. En el primer renglón escribes su nombre y debajo, en letra chica, \"qué hace\" (por ejemplo: lleva gente en 4x4 a San José). Los dos se editan ahí mismo.\n\nEn esa misma tabla ves cuántos trabajos lleva, cuánto le has pagado y cuánto se le debe."}];
+  const AYUDA = [{"p": "¿Cómo le mando a un cliente su enlace de pago?","k": "pago enlace link liga portal cobrar transferencia comprobante mandar enviar whatsapp","r": "Hay dos caminos:\n\n1) Si ya es reservación: entra a Reservas, toca la reservación y arriba, junto a \"Escribirle por WhatsApp\", está el botón Enlace de pago. Al tocarlo se copia solo; pégalo en WhatsApp.\n\n2) Si apenas le cotizaste: ve al Cotizador, arma la cotización y hasta abajo toca \"Generar el enlace para compartir\".\n\nEn ese enlace el cliente ve su saldo, a dónde transferir, las políticas y puede subirte su comprobante."},{"p": "¿Para qué sirve el Cotizador?","k": "cotizador cotizar precio presupuesto cotizacion para que sirve","r": "Para sacar el precio bien hecho sin cuentas a mano: toma el precio de la cabaña, las personas de más, las noches, la temporada, el transporte y las actividades.\n\nY de ahí salen tres cosas:\n• El mensaje listo para pegar en WhatsApp.\n• El enlace con la página del cliente (botón \"Generar el enlace para compartir\").\n• Si eliges un lead arriba, puedes guardarle la cotización en su ficha."},{"p": "Generé un enlace de cotización. ¿Ya aparté la cabaña?","k": "cotizacion borrador aparta bloquea ocupa cabana disponibilidad","r": "No. Una cotización NO aparta la cabaña: aparece en Reservas con la etiqueta \"cotización\" y puedes seguir cotizando esas mismas fechas a otra persona.\n\nLa cabaña se aparta cuando abres esa cotización y tocas \"Convertir en reservación\"."},{"p": "¿Qué quiere decir \"Con saldo\"?","k": "con saldo deben dinero debe cuanto falta numero casilla filtro reservas","r": "Son las reservaciones a las que todavía les falta dinero por cobrar: el total no está cubierto, hayan pagado algo o nada.\n\nEl número de arriba es cuántas son. Tócalo y abajo salen cuáles, con cuánto debe cada una.\n\nDebajo de las casillas siempre hay un renglón que explica la que tienes elegida."},{"p": "¿Cómo hago una reservación nueva?", "k": "reservacion nueva crear apartar cabana registrar reservar huesped como hago", "r": "En Reservas, arriba a la derecha: \"+ Nueva reservación\".\n\nSe abre un formulario cortito: nombre, celular, cabaña, fechas y personas. El total se calcula solo (cabaña, noches, personas de más y temporada) y lo puedes corregir a mano.\n\nMientras llenas te va diciendo si la cabaña está libre esas fechas y si te pasas del cupo. Al darle \"Apartar la cabaña\" se crea la reservación con su checklist, y si ese celular todavía no estaba en el embudo también se registra como lead, para no perder de dónde salió.\n\nEl \"Anticipo que YA pagó\" déjalo en 0 si todavía no te deposita: no es lo que debe, es lo que ya tienes en la mano.\n\nEl otro camino sigue estando: desde el Cotizador, o desde la ficha de un lead con \"Convertir en reservación\"."},{"p": "¿Cómo borro una reservación?","k": "borrar eliminar quitar reservacion reserva cancelar","r": "Abre la reservación en Reservas y baja hasta el final: ahí está \"Borrar esta reservación\". Te pregunta si estás seguro.\n\nOjo: borrarla la quita para siempre, con sus pagos y su checklist. Si el cliente sólo se echó para atrás, es mejor ponerle Estado = Cancelada: así queda el registro de lo que pasó.\n\nSi no te aparece el botón, es que tu usuario no tiene el permiso de borrar."},{"p": "¿Cómo subo las reseñas de Google?","k": "resenas reviews google metas calificaciones estrellas subir capturar","r": "Google todavía no nos las manda solas, se anotan a mano.\n\nVe a Metas. Arriba, debajo del trimestre, está la tarjeta \"Reseñas de Google\" con un campo por mes. Abre tu ficha de Google (busca \"Glamping El Cielo Adventures\" en Google Maps), cuenta cuántas reseñas nuevas te dejaron ese mes, escríbelo y toca \"Guardar las reseñas\".\n\nLa barra del trimestre se actualiza sola con lo que anotes."},{"p": "Cambié una meta y no se guardó","k": "metas no se guarda guardar editar cambiar meta valor","r": "Las metas se editan en Metas, en la tabla \"Todas las metas\" (ya viene abierta), con el botón Editar de cada renglón. Cambia lo que quieras y toca Guardar.\n\nAbajo a la izquierda del panel siempre dice cómo va el guardado: \"Guardando…\" y luego \"Todo guardado\". Si dice otra cosa, avísale a quien administra el sistema."},{"p": "¿Cómo agrego un lead?","k": "lead nuevo agregar registrar cliente prospecto contacto","r": "Desde dos lados, es el mismo formulario:\n• En Hoy, botón \"+ Registrar lead\".\n• En Leads, botón \"+ Agregar lead\".\n\nCon el celular basta. Todo lo demás (nombre, personas, noches, mes) se puede llenar después desde su ficha."},{"p": "¿Para qué es la franja verde de arriba?","k": "franja anuncios avisos barra arriba movimiento letrero recordatorio","r": "Es para que no se olvide lo importante. Va pasando sola en todas las pantallas.\n\nTrae dos cosas: los avisos que tú escribes (Ajustes › Franja de avisos › + Agregar aviso) y lo que el sistema detecta solo ese día: quién llega hoy, qué falta limpiar, el 4x4 sin confirmar y los saldos.\n\nSi le pones fecha a un aviso tuyo, se quita solo al día siguiente. El botón de la derecha la pausa."},{"p": "¿Dónde veo quién cambió algo?","k": "historial cambios quien modifico auditoria registro movimientos","r": "En dos lugares:\n• Ajustes › Historial: todo, con quién lo hizo, a qué hora y qué cambió exactamente.\n• Calendario: toca cualquier día y abajo sale \"Lo que se modificó este día\".\n\nEso lo escribe la base de datos sola, nadie lo puede editar ni borrar desde el panel."},{"p": "¿Dónde veo los pendientes del día?","k": "pendientes tareas plan del dia rutina checklist calendario que hacer","r": "En Plan del día está la lista completa: la rutina diaria, lo que toca ese día de la semana, las tareas de eventos, las publicaciones y el checklist de las estancias.\n\nEn el Calendario, cada día de la semana que viene trae una marca roja con cuántos pendientes quedan; al tocar el día los ves todos y puedes saltar al Plan del día."},{"p": "Llegó un comprobante, ¿dónde lo valido?","k": "comprobante pago validar rechazar bandeja deposito transferencia foto","r": "En Reservas, arriba, aparece la bandeja de comprobantes cuando hay alguno esperando. Ahí ves la foto que subió el cliente, el monto y de qué reservación es.\n\nAl validarlo, el saldo se actualiza solo. Si está mal, lo rechazas y tienes que escribir el motivo: el cliente lo ve en su página."},{"p": "¿Cómo cambio los precios?","k": "precios tarifas cambiar cabaña costo temporada transporte actividades anticipo","r": "En Ajustes › Precios. Ahí están las cabañas, las temporadas, el transporte, las actividades, el porcentaje de anticipo y la plantilla del mensaje de cotización.\n\nLo que cambies se aplica de inmediato al Cotizador. No hay que tocar nada más."},{"p": "¿Cómo subo fotos o un PDF de una cabaña?","k": "fotos pdf archivos subir imagenes cabaña tarifario documento","r": "En Ajustes › Fotos y PDFs. Eliges la cabaña, subes el archivo y te queda un enlace para pegar en WhatsApp.\n\nSe aceptan fotos (JPG, PNG, WEBP, HEIC) y PDF, hasta 25 MB cada uno. La primera foto de cada cabaña es la que ve el cliente en su página de pago.\n\nAhí sólo van cosas que puede ver cualquiera: nunca identificaciones ni comprobantes."},{"p": "¿Qué ve el cliente en su página?","k": "portal cliente huesped pagina pago que ve politicas tours","r": "Su folio, la cabaña, las fechas, cuánto va pagado y cuánto falta, a dónde transferir con botón de copiar, las políticas para aceptar, los tours que tengas encendidos y un botón para subirte su comprobante.\n\nNunca ve tus costos, tu ganancia ni tus notas internas. Y sólo ve SU reservación, ninguna otra."},{"p": "¿Cómo cambio las políticas o enciendo un tour?","k": "politicas tours experiencias portal encender apagar reglas","r": "En Ajustes › Portal del huésped. Arriba están las políticas (la de no devoluciones, la luz solar, el agua del manantial, las mascotas y la de pagar lo que se rompa) y abajo las experiencias.\n\nUna experiencia sólo aparece en la página del cliente si la enciendes ahí."},{"p": "¿Qué hago si alguien del equipo no debe ver el dinero?","k": "permisos equipo usuarios accesos dinero borrar quien puede","r": "En Ajustes › Equipo (sólo lo ve el dueño). Cada persona tiene sus palomitas: leads, reservas, dinero, eventos, metas, embudos, catálogos y borrar.\n\nQuitarle una palomita le esconde esa parte del panel, y además la base de datos se lo impide aunque intente entrar por otro lado."},{"p": "Trabajé desde el celular, ¿se guardó?","k": "celular telefono movil guardar no se guarda internet","r": "Sí. El panel guarda solo unos segundos después de cada cambio y lo avisa abajo a la izquierda: \"Guardando…\" y luego \"Todo guardado\".\n\nSi te cambias de aplicación, igual guarda antes de irse. Lo único importante: espera a ver \"Todo guardado\" antes de cerrar, sobre todo si tienes mala señal."},{"p": "¿Cómo cambio mi contraseña?","k": "contrasena password clave cambiar entrar acceso","r": "Hasta abajo del panel, junto a tu correo, está \"Cambiar mi contraseña\".\n\nSi se te olvidó y no puedes entrar, pídele a quien administra el sistema que te la reponga."},{"p": "¿Cómo anoto a un proveedor y lo que hace?","k": "proveedor proveedores camioneta 4x4 guia limpieza que hace anotar","r": "En Ajustes › Proveedores. En el primer renglón escribes su nombre y debajo, en letra chica, \"qué hace\" (por ejemplo: lleva gente en 4x4 a San José). Los dos se editan ahí mismo.\n\nEn esa misma tabla ves cuántos trabajos lleva, cuánto le has pagado y cuánto se le debe."}];
   /* =========================================================================
      Pregúntale al sistema
      -------------------------------------------------------------------------
@@ -5340,6 +5372,63 @@
   }
 
 
+  // ---------- apartar una cabaña en un solo paso ----------
+  // Antes había que registrar el lead, abrir su ficha y de ahí convertirlo.
+  // Aquí es un solo formulario: si el celular ya existe se reutiliza su lead,
+  // si no, se crea; y el precio se calcula solo con el mismo motor del
+  // cotizador, pero se puede corregir a mano.
+  let rnTocado = { total: false };
+
+  function llenarCabanasRapida() {
+    const s = $('#rn-cabana'); if (!s) return;
+    const antes = s.value;
+    s.innerHTML = (S.catalogo.cabanas || []).map(c =>
+      '<option value="' + h(String(c.id)) + '">' + h(c.nombre) +
+      (c.ubicacion ? ' · ' + h(c.ubicacion) : '') + '</option>').join('');
+    if (antes) { const o = [].slice.call(s.options).find(x => x.value === antes); if (o) s.value = antes; }
+  }
+
+  function cuentaRapida() {
+    const ll = $('#rn-llegada').value, sa = $('#rn-salida').value;
+    if (!ll || !sa || sa <= ll) return null;
+    return cotizar({ cabana: $('#rn-cabana').value, llegada: ll, salida: sa,
+                     personas: +$('#rn-personas').value || 1,
+                     transporte: null, actividades: [], descuento: 0 });
+  }
+
+  function refrescarRapida() {
+    const av = $('#rn-aviso'); if (!av) return;
+    const q = cuentaRapida();
+    if (!q) {
+      av.innerHTML = '<span class="rn-mal">Revisa las fechas: la salida va después de la llegada</span>';
+      return;
+    }
+    if (!rnTocado.total) $('#rn-total').value = q.total;
+    const datos = [q.noches + (q.noches === 1 ? ' noche' : ' noches')];
+    if (q.temp) datos.push('temporada ' + q.temp.nombre);
+    datos.push('anticipo sugerido ' + fmtMonto(q.anticipo));
+    av.innerHTML =
+      (q.libre ? '<span class="rn-ok">✓ libre esas fechas</span>'
+               : '<span class="rn-mal">✗ esa cabaña ya está ocupada</span>') +
+      (q.sobrecupo ? '<span class="rn-mal">✗ se pasa del cupo (máximo ' + q.cab.capacidad + ')</span>' : '') +
+      '<span class="rn-dato">' + h(datos.join(' · ')) + '</span>';
+  }
+
+  function abrirResRapida(abrir) {
+    const caja = $('#res-nueva'); if (!caja) return;
+    caja.hidden = !abrir;
+    if (!abrir) return;
+    rnTocado = { total: false };
+    llenarCabanasRapida();
+    $('#rn-llegada').value = iso(addDays(hoy(), 7));
+    $('#rn-salida').value = iso(addDays(hoy(), 8));
+    const cab = S.catalogo.cabanas.find(c => mismoId(c.id, $('#rn-cabana').value));
+    $('#rn-personas').value = (cab && cab.incluidas) || 2;
+    $('#rn-anticipo').value = 0;
+    refrescarRapida();
+    $('#rn-nombre').focus();
+  }
+
   // ---------- recordatorios al huésped ----------
   // Todavía no hay un número de WhatsApp conectado a la API de Meta, así que
   // esto NO manda nada solo: arma el texto con los datos de la reservación y
@@ -6578,6 +6667,21 @@
     $('#franja-pausa').title = quieta ? 'Seguir' : 'Pausar';
   });
 
+  $('#btn-nueva-res').addEventListener('click', () => abrirResRapida($('#res-nueva').hidden));
+  $('#rn-cancelar').addEventListener('click', () => abrirResRapida(false));
+  document.addEventListener('input', e => {
+    const d = e.target; if (!d || !d.id) return;
+    if (d.id === 'rn-total') { rnTocado.total = true; return; }
+    if (['rn-llegada', 'rn-salida', 'rn-personas'].indexOf(d.id) >= 0) refrescarRapida();
+  });
+  document.addEventListener('change', e => {
+    if (!e.target || e.target.id !== 'rn-cabana') return;
+    const cab = S.catalogo.cabanas.find(c => mismoId(c.id, e.target.value));
+    if (cab) $('#rn-personas').value = cab.incluidas || 2;
+    rnTocado.total = false;
+    refrescarRapida();
+  });
+
   togglePanel('#btn-nuevo', '#registro', '#f-cel', '#btn-cancelar-reg');
   // El formulario de registro es uno solo: se MUEVE a la pantalla desde la que
   // se pidió, para no tener dos formularios iguales con los mismos nombres.
@@ -6622,6 +6726,27 @@
       if (editarLead(l, { nombre: v('le-nombre'), celular: v('le-celular'), destino: v('le-destino'), origen: v('le-origen'), personas: n('le-personas'), noches: n('le-noches'), mes: v('le-mes'), monto: n('le-monto'), comentarios: v('le-comentarios') })) { fichaEdit = false; render(); }
     } else if (f.id === 'form-nota') {
       log(l, { tipo: 'nota', nota: v('nota-txt') }); guardar(); render(); toast('Nota guardada.');
+    } else if (f.id === 'form-res-rapida') {
+      const tel = normalizar(v('rn-cel'));
+      if (!tel) { toast('El celular debe tener 10 dígitos.'); return; }
+      const ll = v('rn-llegada'), sa = v('rn-salida');
+      if (!ll || !sa || sa <= ll) { toast('La salida debe ser después de la llegada.'); return; }
+      const cabId = v('rn-cabana');
+      // Se revisa ANTES de crear el lead: si no, quedaba un lead suelto cuando
+      // la cabaña estaba ocupada.
+      if (!cabanaLibre(cabId, ll, sa)) { toast('Esa cabaña ya está reservada o bloqueada en esas fechas.'); return; }
+      const cab = S.catalogo.cabanas.find(c => mismoId(c.id, cabId));
+      const personas = n('rn-personas') || 1;
+      const lead = registrar({ celular: v('rn-cel'), nombre: v('rn-nombre'),
+        destino: (cab && cab.ubicacion) || 'Sin definir', personas: personas,
+        noches: Math.max(1, dias(sa, ll) || 1), mes: '', origen: v('rn-origen') });
+      if (!lead) return;
+      if (v('rn-nombre')) lead.nombre = v('rn-nombre');
+      lead.personas = personas;
+      if (reservar(lead, { cabana: cabId, llegada: ll, salida: sa,
+                           total: n('rn-total') || 0, anticipo: n('rn-anticipo') || 0 })) {
+        f.reset(); abrirResRapida(false);
+      }
     } else if (f.id === 'form-reserva') {
       const ll = v('r-llegada'), sa = v('r-salida');
       if (!ll || !sa || sa <= ll) { toast('La salida debe ser después de la llegada.'); return; }
