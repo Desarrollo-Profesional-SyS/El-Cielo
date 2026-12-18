@@ -570,6 +570,54 @@
   .bandeja-pie { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px;
                  font-size: 12px; color: var(--ink-2); line-height: 1.55; }
 
+
+  /* ---------- tablero de números y finanzas ---------- */
+  .fz-titulo { font-family: var(--titulo); font-size: 17px; margin: 22px 0 10px; }
+  .fz-aviso { border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; border: 1px solid var(--line); background: var(--panel); }
+  .fz-aviso.bien { background: var(--accent-soft); border-color: transparent; }
+  .fz-aviso.ojo  { background: var(--sun-soft); border-color: transparent; }
+  .fz-aviso.mal  { background: var(--rojo-soft); border-color: transparent; }
+  .fz-aviso h3 { font-family: var(--titulo); font-size: 21px; margin: 6px 0 6px; line-height: 1.25; }
+  .fz-aviso p { margin: 0; font-size: 14px; line-height: 1.55; }
+  .fz-aviso-top { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+  .fz-etapa { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+  .fz-nivel { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .fz-ideas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .fz-ideas h4 { margin: 0 0 2px; font-size: 13px; }
+  .fz-tono { font-size: 12.5px !important; color: var(--ink-2); margin: 0 0 8px !important; }
+  .fz-idea { background: var(--panel); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: grid; gap: 3px; }
+  .fz-idea b { font-size: 14px; }
+  .fz-idea span { font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+  .fz-linea { position: relative; display: flex; gap: 4px; margin: 0 0 16px; }
+  .fz-tramo { background: var(--panel-2); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+  .fz-tramo b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fz-tramo small { font-size: 11.5px; color: var(--ink-2); }
+  .fz-tramo.pasado { opacity: .55; }
+  .fz-tramo.actual { background: var(--accent-soft); outline: 2px solid var(--accent); }
+  .fz-hoy { position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 2px; background: var(--ink); }
+  .fz-metas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .fz-meta { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; border-top: 4px solid var(--accent); }
+  .fz-meta.ojo { border-top-color: var(--sun); }
+  .fz-meta.mal { border-top-color: var(--rojo); }
+  .fz-meta-top { display: flex; justify-content: space-between; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .fz-meta-num { margin-top: 4px; font-size: 13px; color: var(--ink-2); }
+  .fz-meta-num b { font-family: var(--titulo); font-size: 26px; color: var(--ink); }
+  .fz-barra { position: relative; height: 10px; border-radius: 99px; background: var(--panel-2); margin: 10px 0 6px; overflow: visible; }
+  .fz-barra b { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+  .fz-meta.ojo .fz-barra b { background: var(--sun); }
+  .fz-meta.mal .fz-barra b { background: var(--rojo); }
+  .fz-barra i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+  .fz-meta-pie { font-size: 12px; color: var(--ink-2); }
+  .fz-tiles { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .fz-tiles .fz-val { font-size: 24px; }
+  .fz-semana tr.hoy td, .fz-hist tr.hoy td { background: var(--accent-soft); font-weight: 600; }
+  .fz-semana tfoot td { font-weight: 700; border-top: 2px solid var(--line-2); }
+  .fz-semana small.sube { color: var(--accent-ink); } .fz-semana small.baja { color: var(--rojo); } .fz-semana small.igual { color: var(--ink-2); }
+  .fz-semana td small { color: var(--ink-2); font-weight: 400; }
+  .fz-conv { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--ink-2); margin-top: 10px; }
+  .fz-conv b { color: var(--ink); }
+  @media (max-width: 760px) { .fz-ideas { grid-template-columns: 1fr; } .fz-tramo small { display: none; } }
+
   /* ---------- resumen del día para el grupo ---------- */
   .resumen-dia { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px;
                  background: var(--panel); margin: 0 0 18px; }
@@ -1176,7 +1224,9 @@
 
   <!-- ================= TABLERO ================= -->
   <section class="vista" id="vista-tablero" role="tabpanel" aria-labelledby="tab-tablero" hidden>
-    <div class="head"><div><h2>Tablero</h2><div class="sub">Lo que antes se tecleaba en "Feedback Diario de Leads" sale solo del historial.</div></div></div>
+    <div class="head"><div><h2>Tablero</h2><div class="sub">Números del mes, alertas por etapa y la semana de lunes a domingo. Sale solo del historial: nadie tiene que teclear el "Feedback Diario de Leads".</div></div></div>
+    <div id="tablero-finanzas" class="fz"></div>
+    <h3 class="fz-titulo">Embudo y operación</h3>
     <div class="tiles" id="tiles"></div>
     <div class="charts">
       <div class="chart">
@@ -2195,8 +2245,9 @@
     const { desde, hasta } = rangoMeta(m);
     const dentro = f => { if (!f) return false; const k = f.slice(0, 7); return k >= desde && k < hasta; };
     switch (m.indicador) {
-      case 'reservas': return S.reservas.filter(r => dentro(r.llegada)).length;
-      case 'ingresos': return S.reservas.filter(r => dentro(r.llegada)).reduce((a, r) => a + (r.total || 0), 0) + S.eventos.filter(e => dentro(e.fecha) && e.estado !== 'cancelado').reduce((a, e) => a + ingresosEv(e), 0);
+      // Una cotización (borrador) o una cancelada no es una reservación: no suma a la meta.
+      case 'reservas': return S.reservas.filter(r => !r.borrador && r.estado !== 'cancelada' && dentro(r.llegada)).length;
+      case 'ingresos': return S.reservas.filter(r => !r.borrador && r.estado !== 'cancelada' && dentro(r.llegada)).reduce((a, r) => a + (r.total || 0), 0) + S.eventos.filter(e => dentro(e.fecha) && e.estado !== 'cancelado').reduce((a, e) => a + ingresosEv(e), 0);
       case 'leads': return S.leads.filter(l => dentro(l.creado)).length;
       case 'eventos': return S.eventos.filter(e => dentro(e.fecha) && e.estado === 'realizado').length;
       default:
@@ -2538,7 +2589,270 @@
       'final del mensaje. El cliente las abre con un toque y ve la foto o el PDF.</p>';
   }
 
+  // =====================================================================
+  //  NÚMEROS DEL DÍA Y FINANZAS
+  //  Las mismas reglas que usa el resumen de las 7:30 (migración 028):
+  //  · Lead       = un lead registrado ese día.
+  //  · Cotización = un lead al que ese día se le mandó el paso 5 o 6 del
+  //                 embudo de Cabañas, o al que se le guardó una cotización
+  //                 o un enlace de cotización. Cada lead cuenta una vez al día.
+  //  · Venta      = una reservación de verdad (no cotización, no cancelada)
+  //                 el día que entró su PRIMER pago validado. Apartar sin
+  //                 anticipo todavía no es venta.
+  // =====================================================================
+  const pagoValido = p => !p.estado || p.estado === 'validado';
+  const reservaReal = r => !r.borrador && r.estado !== 'cancelada';
+  function fechaVenta(r) {
+    if (!reservaReal(r)) return null;
+    const f = (r.pagos || []).filter(pagoValido).map(p => String(p.fecha || '').slice(0, 10)).filter(Boolean).sort();
+    return f[0] || null;
+  }
+  function numerosDelDia(f) {
+    const leads = S.leads.filter(l => l.creado === f).length;
+    const cot = new Set();
+    S.leads.forEach(l => {
+      if ((l.embudo || 'cabanas') !== 'cabanas') return;
+      if ((l.seguimientos || []).some(s => s.tipo === 'envio' && (s.paso === '5' || s.paso === '6') && s.fecha === f)) cot.add('l' + l.id);
+    });
+    (S.cotizaciones || []).forEach(c => { if (c.fecha === f) cot.add(c.leadId ? 'l' + c.leadId : 'c' + c.id); });
+    S.reservas.forEach(r => { if (r.borrador && r.creado === f) cot.add(r.leadId ? 'l' + r.leadId : 'r' + r.id); });
+    const ventas = S.reservas.filter(r => fechaVenta(r) === f);
+    return { f, leads, cot: cot.size, ventas: ventas.length, vendido: ventas.reduce((a, r) => a + (r.total || 0), 0) };
+  }
+  // Lunes a domingo de la semana que contiene la fecha f.
+  function semanaDe(f) {
+    const d = parse(f), lunes = addDays(d, -((d.getDay() + 6) % 7));
+    const dias = [0, 1, 2, 3, 4, 5, 6].map(i => numerosDelDia(iso(addDays(lunes, i))));
+    const tot = dias.reduce((a, x) => ({ leads: a.leads + x.leads, cot: a.cot + x.cot, ventas: a.ventas + x.ventas, vendido: a.vendido + x.vendido }),
+      { leads: 0, cot: 0, ventas: 0, vendido: 0 });
+    return { lunes: iso(lunes), domingo: iso(addDays(lunes, 6)), dias, tot };
+  }
+  const pctTxt = (a, b) => b ? Math.round(100 * a / b) + ' %' : '—';
+  const DIA_CORTO = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  // Tabla en letra de máquina: en WhatsApp, lo que va entre ``` se ve como tabla alineada.
+  function tablaSemanaTexto(sem, resaltar) {
+    const col = (s, n) => String(s).padStart(n);
+    const fila = (a, b, c, d) => a.padEnd(6) + col(b, 6) + col(c, 6) + col(d, 7);
+    const lineas = [fila('Día', 'Leads', 'Cotiz', 'Ventas'), '-'.repeat(25)];
+    sem.dias.forEach(x => {
+      const futuro = x.f > HOY;
+      lineas.push(fila(DIA_CORTO[parse(x.f).getDay()] + (x.f === resaltar ? ' ◀' : ''),
+        futuro ? '·' : x.leads, futuro ? '·' : x.cot, futuro ? '·' : x.ventas));
+    });
+    lineas.push('-'.repeat(25), fila('Total', sem.tot.leads, sem.tot.cot, sem.tot.ventas));
+    return '```\n' + lineas.join('\n') + '\n```';
+  }
+
+  // ---------- el mes: dinero y metas ----------
+  function diasDelMes(ym) { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); }
+  function finanzasMes(ym) {
+    const en = f => !!f && String(f).slice(0, 7) === ym;
+    const estancias = S.reservas.filter(r => reservaReal(r) && en(r.llegada));
+    const evs = S.eventos.filter(e => e.estado !== 'cancelado' && en(e.fecha));
+    const ingresos = estancias.reduce((a, r) => a + (r.total || 0), 0) + evs.reduce((a, e) => a + ingresosEv(e), 0);
+    const gastos = estancias.reduce((a, r) => a + (r.gastos || []).reduce((b, g) => b + (g.monto || 0), 0), 0) + evs.reduce((a, e) => a + gastosEv(e), 0);
+    let cobrado = 0;
+    S.reservas.filter(reservaReal).forEach(r => (r.pagos || []).forEach(p => { if (pagoValido(p) && en(p.fecha)) cobrado += p.monto || 0; }));
+    S.eventos.forEach(e => (e.inscritos || []).forEach(i => (i.pagos || []).forEach(p => { if (en(p.fecha)) cobrado += p.monto || 0; })));
+    const porCobrar = estancias.reduce((a, r) => a + Math.max(0, (r.total || 0) - (r.pagos || []).filter(pagoValido).reduce((b, p) => b + (p.monto || 0), 0)), 0);
+    const ventas = S.reservas.filter(r => en(fechaVenta(r)));
+    return { ym, ingresos, gastos, ganancia: ingresos - gastos, cobrado, porCobrar,
+      reservas: estancias.length, ticket: estancias.length ? Math.round(estancias.reduce((a, r) => a + (r.total || 0), 0) / estancias.length) : 0,
+      vendidoMes: ventas.reduce((a, r) => a + (r.total || 0), 0), ventasMes: ventas.length,
+      leads: S.leads.filter(l => en(l.creado)).length };
+  }
+  // Conversión de los últimos 60 días, para decir cuánto hay que cotizar.
+  function conversion60() {
+    let leads = 0, cot = 0, ventas = 0;
+    for (let i = 1; i <= 60; i++) { const x = numerosDelDia(iso(addDays(hoy(), -i))); leads += x.leads; cot += x.cot; ventas += x.ventas; }
+    return { leads, cot, ventas, leadCot: leads ? cot / leads : 0, cotVenta: cot ? ventas / cot : 0 };
+  }
+
+  // ---------- etapas del mes ----------
+  // Cortes: día 10, día 18, día 23 y los últimos 3 días. En cada corte se
+  // compara lo logrado contra lo que tocaba llevar a esa altura del mes.
+  function etapasDelMes(ym) {
+    const L = diasDelMes(ym);
+    return [
+      { n: 1, clave: 'arranque', nombre: 'Arranque', desde: 1, hasta: 10, corte: 10 },
+      { n: 2, clave: 'empuje', nombre: 'Empuje', desde: 11, hasta: 18, corte: 18 },
+      { n: 3, clave: 'rescate', nombre: 'Rescate', desde: 19, hasta: L - 3, corte: Math.min(23, L - 3) },
+      { n: 4, clave: 'ultima', nombre: 'Última llamada', desde: L - 2, hasta: L, corte: L }
+    ];
+  }
+  // Banco de ideas. Cada mes se toman otras (giran con el número del mes),
+  // para no lanzar lo mismo dos meses seguidos.
+  const ESTRATEGIAS = {
+    arranque: { tono: 'Sin descuento: llenar el embudo y mover a los que ya conocen El Cielo.', ideas: [
+      ['Calendario de fechas libres', 'Publica en estados, comunidad de WhatsApp e historias una imagen con los fines de semana que quedan libres del mes. Ver “se están llenando” mueve más que un descuento.'],
+      ['Reactivar cotizaciones viejas', 'Escríbele a quien cotizó en los últimos 60 días y no reservó, con una foto nueva y una pregunta corta: “¿sigues pensando en venir?”.'],
+      ['Trae a tu amigo', 'Huésped que recomienda y su amigo reserva: los dos ganan leña o bicis en su próxima visita.'],
+      ['Experiencia del mes', 'Anuncia una noche temática (estrellas, aves, fogata con bombones) para un fin de semana concreto. Da una razón para venir ESTE mes.'],
+      ['Regresa a El Cielo', 'Lista de difusión a huéspedes pasados con un beneficio de cliente frecuente (salida tarde o leña gratis).'],
+      ['Prueba social', 'Pide 3 reseñas de Google a los que salieron este mes y convierte la mejor en reel con fotos del huésped.'],
+      ['Sorteo con aliado', 'Sorteo de una noche con un negocio de Victoria, Monterrey o Tampico (café, club de ciclismo, fotógrafo). Ellos ponen la audiencia.'],
+      ['Escapada en pareja', 'Paquete “sorpresa” para Gómez Farías: decoración, vino y fogata lista. Mismo precio de cabaña, se cobra el paquete.']] },
+    empuje: { tono: 'Dar MÁS sin bajar el precio: bonos y facilidades que cuestan poco.', ideas: [
+      ['Bono por reservar hoy', 'Rota el regalo: bicis, leña, tour a caballo para 2 o desayuno. Solo si aparta en 24 horas.'],
+      ['Noche extra a mitad de precio', 'Para 2 noches o más de domingo a jueves: la segunda noche a mitad de precio.'],
+      ['4x4 sin costo en San José', 'Para grupos de 6: el transporte va incluido si reservan esta semana.'],
+      ['Anticipo más bajo', 'Solo esta semana: aparta con 30 % en vez de 50 %. Quita la barrera del dinero de golpe.'],
+      ['El séptimo no paga', 'En San José, grupos de 7 pagan como 6.'],
+      ['Paquete experiencia', 'Cabaña + recorrido guiado + 10 fotos profesionales. Se vende como algo nuevo, no como descuento.'],
+      ['Precio congelado', 'Reserva hoy cualquier fecha de los próximos 3 meses al precio de hoy (antes de temporada alta).'],
+      ['Kit mascota y fogata', 'Bienvenida para la mascota y kit de fogata incluido. Atrae a quien viaja con perro.']] },
+    rescate: { tono: 'Urgencia real por 5 días: fechas concretas y contacto directo.', ideas: [
+      ['Fin de semana más vacío', '10–15 % solo para las dos fechas más vacías del mes, y solo 5 días para reservar.'],
+      ['Anuncio a los que ya escribieron', 'Campaña de Meta Ads de remarketing a quien escribió y no reservó, con presupuesto extra acotado a 5 días.'],
+      ['Llamada a los 20 mejores', 'El asesor llama (o manda audio) a los 20 leads abiertos con fecha y personas definidas.'],
+      ['Tarifa entre semana', 'Domingo a jueves con 20 % menos. No toca el precio del fin de semana.'],
+      ['Salida de grupo', 'Ofrece a una empresa, escuela o club una salida grupal a San José con precio de grupo.'],
+      ['Reserva y participa', 'Quien reserve en estos 5 días entra a la rifa de una noche gratis. Se anuncia en vivo.'],
+      ['Fechas sueltas en Airbnb', 'Publica las noches libres en Airbnb con precio competitivo para atrapar a otro público.'],
+      ['Noches de regalo', 'Vende certificados de regalo (ideal en fechas especiales). Entra dinero hoy aunque el viaje sea después.']] },
+    ultima: { tono: 'Más arriesgado, solo 72 horas. Entra dinero hoy aunque el margen baje.', ideas: [
+      ['Venta relámpago 48 h', '25 % menos en fechas vacías de los próximos 14 días. Contador en historias.'],
+      ['Segunda noche 2x1', 'En Gómez Farías: pagas una noche y te quedas dos, solo fechas de este mes.'],
+      ['Precio de último minuto', 'Cada mañana se publica la noche libre más próxima con precio especial hasta mediodía.'],
+      ['La noche al mejor postor', 'Subasta en Instagram o WhatsApp de una noche libre, con precio mínimo para no perder.'],
+      ['Preventa del mes que sigue', '20 % menos pagando completo hoy una fecha del próximo mes. Asegura caja.'],
+      ['Todo incluido para grupo', 'San José con transporte, tour y comida armado con proveedores, con descuento fuerte.'],
+      ['Oferta en vivo', 'Transmisión desde la cabaña; la oferta solo vale para quien escriba durante el en vivo.'],
+      ['Paga 2, quédate 3', 'Para la base de huéspedes pasados: la tercera noche es cortesía.']] }
+  };
+  function ideasDe(clave, ym, cuantas) {
+    const lista = ESTRATEGIAS[clave].ideas, [y, m] = ym.split('-').map(Number);
+    const ini = ((y * 12 + m) * cuantas) % lista.length;
+    return Array.from({ length: cuantas }, (_, i) => lista[(ini + i) % lista.length]);
+  }
+  // Estado del mes en curso: dónde vamos, qué etapa es y qué tan atrás.
+  function semaforoMes(ym) {
+    const L = diasDelMes(ym), dia = ym === MES_ACTUAL ? hoy().getDate() : (ym < MES_ACTUAL ? L : 0);
+    const etapas = etapasDelMes(ym), etapa = etapas.find(e => dia >= e.desde && dia <= e.hasta) || etapas[0];
+    const ritmo = dia / L;
+    const metas = ['ingresos', 'reservas', 'leads'].map(ind => S.metas.find(m => m.periodo === 'mes' && m.indicador === ind && m.desde === ym)).filter(Boolean)
+      .map(m => { const av = avanceMeta(m), pct = av / m.meta, esperado = m.meta * ritmo, proy = dia ? av / dia * L : 0;
+        const nivel = pct >= 1 || pct >= ritmo * 0.9 ? 'bien' : pct >= ritmo * 0.6 ? 'ojo' : 'mal';
+        return { m, av, pct, esperado, proy, falta: Math.max(0, m.meta - av), nivel }; });
+    // Manda el dinero (ingresos y reservas); los leads sólo si no hay otra meta.
+    const base = metas.some(x => x.m.indicador !== 'leads') ? metas.filter(x => x.m.indicador !== 'leads') : metas;
+    const ORDEN = ['bien', 'ojo', 'mal'];
+    const nivel = base.length ? base.reduce((a, x) => ORDEN.indexOf(x.nivel) > ORDEN.indexOf(a) ? x.nivel : a, 'bien') : null;
+    return { ym, L, dia, ritmo, etapa, etapas, metas, nivel,
+      siguiente: etapas.find(e => e.n === etapa.n + 1) || null };
+  }
+  const NIVEL_TXT = { bien: '🟢 A ritmo', ojo: '🟡 Va lento', mal: '🔴 Atrasado' };
+
+  // ---------- pinta el tablero de números ----------
+  function renderFinanzas() {
+    const caja = $('#tablero-finanzas'); if (!caja) return;
+    const sm = semaforoMes(MES_ACTUAL), fz = finanzasMes(MES_ACTUAL), cv = conversion60();
+    const sem = semanaDe(HOY), semAnt = semanaDe(iso(addDays(hoy(), -7)));
+    const nombreMes = parse(MES_ACTUAL + '-01').toLocaleDateString('es-MX', { month: 'long' });
+
+    // 1. Aviso de la etapa
+    let aviso;
+    if (!sm.metas.length) {
+      aviso = '<div class="fz-aviso ojo"><b>No hay metas para ' + h(nombreMes) + '.</b> Ve a <b>Metas</b> y ponle meta mensual a Ingresos y Reservas: con eso el tablero te avisa en el día 10, 18, 23 y en los últimos 3 días si hay que lanzar algo.</div>';
+    } else {
+      const ing = sm.metas.find(x => x.m.indicador === 'ingresos') || sm.metas[0];
+      const ideasAhora = ideasDe(sm.etapa.clave, MES_ACTUAL, 2);
+      const proxima = sm.siguiente ? ideasDe(sm.siguiente.clave, MES_ACTUAL, 2) : [];
+      const ticket = fz.ticket || 0, faltaRes = ticket && ing.m.indicador === 'ingresos' ? Math.ceil(ing.falta / ticket) : null;
+      const cotNec = faltaRes && cv.cotVenta ? Math.ceil(faltaRes / cv.cotVenta) : null;
+      aviso = '<div class="fz-aviso ' + sm.nivel + '">' +
+        '<div class="fz-aviso-top"><span class="fz-etapa">Etapa ' + sm.etapa.n + ' de 4 · ' + h(sm.etapa.nombre) + ' · días ' + sm.etapa.desde + '–' + sm.etapa.hasta + '</span>' +
+        '<span class="fz-nivel">' + NIVEL_TXT[sm.nivel] + '</span></div>' +
+        '<h3>' + (sm.nivel === 'bien' ? 'Vamos bien en ' + h(nombreMes) + '. No regales margen.' : sm.nivel === 'ojo' ? 'Vamos lentos: hay que lanzar algo en esta etapa.' : 'Vamos atrasados: toca una estrategia fuerte ya.') + '</h3>' +
+        '<p>Día ' + sm.dia + ' de ' + sm.L + ' (' + Math.round(100 * sm.ritmo) + ' % del mes). ' +
+        (ing.m.indicador === 'ingresos'
+          ? 'Llevas ' + fmtMonto(Math.round(ing.av)) + ' de ' + fmtMonto(ing.m.meta) + ' (' + Math.round(100 * ing.pct) + ' %). A este ritmo cierras en <b>' + fmtMonto(Math.round(ing.proy)) + '</b>.'
+          : 'Llevas ' + Math.round(ing.av) + ' de ' + ing.m.meta + ' ' + INDICADORES[ing.m.indicador].toLowerCase() + '.') +
+        (faltaRes ? ' Faltan ' + fmtMonto(Math.round(ing.falta)) + ': unas <b>' + faltaRes + ' reservas</b> con tu ticket de ' + fmtMonto(ticket) + (cotNec ? ', o sea <b>~' + cotNec + ' cotizaciones</b> con tu cierre de ' + Math.round(100 * cv.cotVenta) + ' %' : '') + '.' : '') + '</p>' +
+        '<div class="fz-ideas"><div><h4>' + (sm.nivel === 'bien' ? 'Para mantener el paso' : 'Lánzalo en esta etapa') + '</h4><p class="fz-tono">' + h(ESTRATEGIAS[sm.etapa.clave].tono) + '</p>' +
+        ideasAhora.map(i => '<div class="fz-idea"><b>' + h(i[0]) + '</b><span>' + h(i[1]) + '</span></div>').join('') + '</div>' +
+        (sm.siguiente ? '<div><h4>Si en el día ' + sm.etapa.corte + ' seguimos abajo · etapa ' + sm.siguiente.n + ' (' + h(sm.siguiente.nombre) + ')</h4><p class="fz-tono">' + h(ESTRATEGIAS[sm.siguiente.clave].tono) + '</p>' +
+          proxima.map(i => '<div class="fz-idea"><b>' + h(i[0]) + '</b><span>' + h(i[1]) + '</span></div>').join('') + '</div>' : '') +
+        '</div></div>';
+    }
+
+    // 2. Línea de tiempo del mes con los cortes
+    const linea = '<div class="fz-linea" aria-label="Etapas del mes">' + sm.etapas.map(e =>
+      '<div class="fz-tramo' + (e.n === sm.etapa.n ? ' actual' : e.hasta < sm.dia ? ' pasado' : '') + '" style="flex:' + (e.hasta - e.desde + 1) + '">' +
+      '<b>' + e.n + '. ' + h(e.nombre) + '</b><small>días ' + e.desde + '–' + e.hasta + '</small></div>').join('') +
+      '<i class="fz-hoy" style="left:' + (100 * (sm.dia - 0.5) / sm.L) + '%" title="Hoy"></i></div>';
+
+    // 3. Metas del mes con ritmo
+    const metas = sm.metas.map(x => {
+      const ind = x.m.indicador, pct = Math.min(100, 100 * x.pct);
+      return '<div class="fz-meta ' + x.nivel + '"><div class="fz-meta-top"><span>' + INDICADORES[ind] + '</span><span class="fz-nivel">' + NIVEL_TXT[x.nivel] + '</span></div>' +
+        '<div class="fz-meta-num"><b class="num">' + fmtValor(ind, x.av) + '</b> de ' + fmtValor(ind, x.m.meta) + '</div>' +
+        '<div class="fz-barra"><b style="width:' + pct + '%"></b><i style="left:' + (100 * sm.ritmo) + '%" title="Lo que tocaba llevar hoy"></i></div>' +
+        '<div class="fz-meta-pie">Hoy tocaba ' + fmtValor(ind, x.esperado) + ' · a este ritmo cierras en ' + fmtValor(ind, x.proy) + '</div></div>';
+    }).join('');
+
+    // 4. Dinero del mes
+    const tiles = [
+      ['Ingresos del mes', fmtMonto(fz.ingresos), fz.reservas + ' estancias que llegan en ' + nombreMes],
+      ['Cobrado en el mes', fmtMonto(fz.cobrado), 'pagos validados con fecha de este mes'],
+      ['Por cobrar', fmtMonto(fz.porCobrar), 'saldo de quien llega este mes'],
+      ['Gastos', fmtMonto(fz.gastos), 'de las estancias y eventos del mes'],
+      ['Ganancia', fmtMonto(fz.ganancia), fz.ingresos ? Math.round(100 * fz.ganancia / fz.ingresos) + ' % de margen' : 'sin ingresos aún'],
+      ['Ticket promedio', fmtMonto(fz.ticket), 'por estancia'],
+      ['Vendido este mes', fmtMonto(fz.vendidoMes), fz.ventasMes + ' ventas cerradas (cualquier fecha de viaje)']
+    ].map(t => '<div class="tile"><div class="lbl">' + h(t[0]) + '</div><div class="val num fz-val">' + h(t[1]) + '</div><div class="sub">' + h(t[2]) + '</div></div>').join('');
+
+    // 5. La semana, lunes a domingo
+    const filaSem = x => { const fut = x.f > HOY;
+      return '<tr' + (x.f === HOY ? ' class="hoy"' : '') + '><td>' + DIAS_SEMANA[parse(x.f).getDay()] + ' <small>' + fmtFecha(x.f) + '</small></td>' +
+        '<td class="r num">' + (fut ? '·' : x.leads) + '</td><td class="r num">' + (fut ? '·' : x.cot) + '</td><td class="r num">' + (fut ? '·' : x.ventas) + '</td>' +
+        '<td class="r num">' + (fut ? '·' : (x.vendido ? fmtMonto(x.vendido) : '—')) + '</td></tr>'; };
+    const dif = (a, b) => { const d = a - b; return d === 0 ? '<small class="igual">=</small>' : '<small class="' + (d > 0 ? 'sube' : 'baja') + '">' + (d > 0 ? '▲' : '▼') + Math.abs(d) + '</small>'; };
+    const semana = '<div class="chart fz-semana"><header><h3>Semana del ' + fmtFecha(sem.lunes) + ' al ' + fmtFecha(sem.domingo) + '</h3></header>' +
+      '<div class="fuente">Leads que llegaron, cotizaciones hechas y ventas cerradas (con su primer pago). Las flechas comparan con la semana pasada.</div>' +
+      '<div class="tabla-wrap"><table><thead><tr><th>Día</th><th class="r">Leads</th><th class="r">Cotizaciones</th><th class="r">Ventas</th><th class="r">Vendido</th></tr></thead><tbody>' +
+      sem.dias.map(filaSem).join('') + '</tbody><tfoot><tr><td>Total</td>' +
+      '<td class="r num">' + sem.tot.leads + ' ' + dif(sem.tot.leads, semAnt.tot.leads) + '</td>' +
+      '<td class="r num">' + sem.tot.cot + ' ' + dif(sem.tot.cot, semAnt.tot.cot) + '</td>' +
+      '<td class="r num">' + sem.tot.ventas + ' ' + dif(sem.tot.ventas, semAnt.tot.ventas) + '</td>' +
+      '<td class="r num">' + fmtMonto(sem.tot.vendido) + '</td></tr></tfoot></table></div>' +
+      '<div class="fz-conv"><span>De lead a cotización <b>' + pctTxt(sem.tot.cot, sem.tot.leads) + '</b></span><span>De cotización a venta <b>' + pctTxt(sem.tot.ventas, sem.tot.cot) + '</b></span>' +
+      '<span>Últimos 60 días: <b>' + pctTxt(cv.cot, cv.leads) + '</b> y <b>' + pctTxt(cv.ventas, cv.cot) + '</b></span></div></div>';
+
+    // 6. Últimos 6 meses
+    const meses = [5, 4, 3, 2, 1, 0].map(k => { const d = parse(MES_ACTUAL + '-01'); d.setMonth(d.getMonth() - k); return iso(d).slice(0, 7); });
+    const hist = '<div class="chart fz-hist"><header><h3>Últimos 6 meses</h3></header><div class="fuente">Por mes de llegada. La meta es la de Ingresos de cada mes.</div>' +
+      '<div class="tabla-wrap"><table><thead><tr><th>Mes</th><th class="r">Ingresos</th><th class="r">Gastos</th><th class="r">Ganancia</th><th class="r">Meta</th><th class="r">Cumplido</th></tr></thead><tbody>' +
+      meses.map(ym => { const f = finanzasMes(ym), m = S.metas.find(x => x.periodo === 'mes' && x.indicador === 'ingresos' && x.desde === ym);
+        const c = m ? f.ingresos / m.meta : null;
+        return '<tr' + (ym === MES_ACTUAL ? ' class="hoy"' : '') + '><td>' + h(parse(ym + '-01').toLocaleDateString('es-MX', { month: 'short', year: '2-digit' })) + '</td>' +
+          '<td class="r num">' + fmtMonto(f.ingresos) + '</td><td class="r num">' + fmtMonto(f.gastos) + '</td><td class="r num">' + fmtMonto(f.ganancia) + '</td>' +
+          '<td class="r num">' + (m ? fmtMonto(m.meta) : '—') + '</td><td class="r num">' + (c === null ? '—' : '<span class="estado ' + (c >= 1 ? 'bien' : c >= 0.9 ? 'ojo' : 'mal') + '">' + Math.round(100 * c) + ' %</span>') + '</td></tr>'; }).join('') +
+      '</tbody></table></div></div>';
+
+    caja.innerHTML = aviso + linea + (metas ? '<div class="fz-metas">' + metas + '</div>' : '') +
+      '<h3 class="fz-titulo">Dinero de ' + h(nombreMes) + '</h3><div class="tiles fz-tiles">' + tiles + '</div>' +
+      '<div class="charts">' + semana + hist + '</div>';
+  }
+
+  // Bloque de números para pegar en el grupo (lo usa "Enviar resumen al grupo").
+  function textoNumerosGrupo(f) {
+    const sem = semanaDe(f), x = sem.dias.find(d => d.f === f) || numerosDelDia(f);
+    const t = ['📊 *NÚMEROS · ' + DIA_CORTO[parse(f).getDay()].toUpperCase() + ' ' + fmtFecha(f) + '*',
+      '🙋 Leads: *' + x.leads + '*   🧾 Cotizaciones: *' + x.cot + '*   ✅ Ventas: *' + x.ventas + '*' + (x.vendido ? ' (' + fmtMonto(x.vendido) + ')' : ''),
+      '', '*Semana del ' + fmtFecha(sem.lunes) + ' al ' + fmtFecha(sem.domingo) + '*', tablaSemanaTexto(sem, f),
+      'Lead → cotización: ' + pctTxt(sem.tot.cot, sem.tot.leads) + ' · Cotización → venta: ' + pctTxt(sem.tot.ventas, sem.tot.cot)];
+    const sm = semaforoMes(f.slice(0, 7));
+    const ing = sm.metas.find(m => m.m.indicador === 'ingresos');
+    if (ing) {
+      t.push('', '💰 *MES* · día ' + sm.dia + ' de ' + sm.L + ' · etapa ' + sm.etapa.n + ' (' + sm.etapa.nombre + ')',
+        'Ingresos ' + fmtMonto(Math.round(ing.av)) + ' de ' + fmtMonto(ing.m.meta) + ' (' + Math.round(100 * ing.pct) + ' %, tocaba ' + Math.round(100 * sm.ritmo) + ' %) ' + NIVEL_TXT[ing.nivel]);
+    }
+    return t.join('\n');
+  }
+
   function renderTablero() {
+    renderFinanzas();
     const activos = S.leads.filter(l => l.estado === 'activo');
     const desde = iso(addDays(hoy(), -30));
     const reservaron = S.leads.filter(l => l.estado === 'reservo' && l.fechaPaso >= desde).length;
@@ -5849,10 +6163,12 @@
   }
   function resumenDia() {
     const f = planFecha, items = itemsDelDia(f), hechas = items.filter(i => i.hecho), pend = items.filter(i => !i.hecho);
-    const t = ['📋 Plan del día · ' + fmtLargo(parse(f)), '✅ ' + hechas.length + ' de ' + items.length + ' tareas',
+    const t = ['🌲 *EL CIELO · ' + fmtLargo(parse(f)).toUpperCase() + '*', '',
+      textoNumerosGrupo(f), '',
+      '📋 *PLAN DEL DÍA* · ' + hechas.length + ' de ' + items.length + ' tareas hechas',
       ...hechas.map(i => '✔ ' + i.texto + (i.hora ? ' (' + i.hora + ')' : '')),
-      ...(pend.length ? ['⏳ Pendientes:', ...pend.map(i => '• ' + i.texto)] : []),
-      '📲 Leads por atender: ' + pendientesHoy().length, '— ' + USUARIO].join('\n');
+      ...(pend.length ? ['', '⏳ *PENDIENTES*', ...pend.map(i => '• ' + i.texto)] : []),
+      '', '📲 Leads por atender hoy: *' + pendientesHoy().length + '*', '— ' + USUARIO].join('\n');
     window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
   }
   function renderRutina() {

@@ -715,10 +715,20 @@ window.Datos = (function () {
     };
 
     /* ---- leads con su historial ---- */
+    // La base guarda la hora en UTC. Para contar "qué pasó hoy" se usa el día
+    // de aquí (Tamaulipas): un lead de las 8 de la noche es de hoy, no de mañana.
+    const fechaLocal = v => {
+      if (!v) return '';
+      const s = String(v);
+      if (s.length <= 10) return s;
+      const d = new Date(s);
+      if (isNaN(d)) return s.slice(0, 10);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    };
     const segPorLead = {};
     t.seguimientos.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).forEach(s => {
       (segPorLead[s.lead_id] = segPorLead[s.lead_id] || []).push({
-        fecha: String(s.fecha).slice(0, 10), tipo: s.tipo, paso: s.paso,
+        fecha: fechaLocal(s.fecha), tipo: s.tipo, paso: s.paso,
         contesto: s.contesto, nota: s.nota || '', usuario: s.usuario || '', embudo: s.embudo });
     });
     const leads = t.leads.map(l => ({
@@ -728,7 +738,7 @@ window.Datos = (function () {
       monto: l.monto_cotizado === null ? 0 : Number(l.monto_cotizado), origen: l.origen,
       paso: l.paso_actual, enviado: !!l.enviado,
       fechaPaso: l.fecha_paso, proxima: l.proxima_fecha, estado: l.estado,
-      creado: String(l.creado_en || '').slice(0, 10), comentarios: l.comentarios || '',
+      creado: fechaLocal(l.creado_en), comentarios: l.comentarios || '',
       atiende: l.atiende || '', seguimientos: segPorLead[l.id] || [], reserva: null
     }));
 
@@ -736,7 +746,9 @@ window.Datos = (function () {
     const pagosPorInscripcion = {}, pagosPorReserva = {};
     t.pagos.forEach(p => {
       const g = { id: idDe(p), monto: Number(p.monto || 0), tipo: p.tipo || 'otro',
-                  fecha: p.fecha, metodo: p.metodo || '', nota: p.nota || '' };
+                  fecha: p.fecha, metodo: p.metodo || '', nota: p.nota || '',
+                  // Sólo lo validado cuenta como dinero en el tablero; un comprobante por revisar, no.
+                  estado: p.estado || 'validado' };
       if (p.reservacion_id) (pagosPorReserva[p.reservacion_id] = pagosPorReserva[p.reservacion_id] || []).push(g);
       else if (p.inscripcion_id) (pagosPorInscripcion[p.inscripcion_id] = pagosPorInscripcion[p.inscripcion_id] || []).push(g);
     });
@@ -813,6 +825,7 @@ window.Datos = (function () {
         estado: r.estado || 'apartada',
         folio: r.folio || '',
         borrador: !!r.borrador,
+        creado: fechaLocal(r.creado_en),
         // transporte 4x4
         ocupaTransporte: !!r.ocupa_transporte,
         transporteEstado: r.estado_transporte || '',
@@ -858,7 +871,7 @@ window.Datos = (function () {
       eventoId: (porId.eventos[p.evento_id] ? idDe(porId.eventos[p.evento_id]) : null) }));
 
     const cotizaciones = t.cotizaciones.map(c => ({
-      id: idDe(c), fecha: String(c.creada_en || '').slice(0, 10),
+      id: idDe(c), fecha: fechaLocal(c.creada_en),
       leadId: (porId.leads[c.lead_id] ? idDe(porId.leads[c.lead_id]) : null),
       cabana: (porId.cabanas[c.cabana_id] ? idDe(porId.cabanas[c.cabana_id]) : null),
       llegada: c.llegada, salida: c.salida, personas: c.personas,
