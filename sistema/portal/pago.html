@@ -5,7 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<title>Información de pago · El Cielo Adventures</title>
+<title>Tu estancia · El Cielo Adventures</title>
+<!-- Lo que enseña WhatsApp al pegar el enlace. Es igual para todos: aquí no
+     va ningún dato del cliente. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El Cielo Adventures">
+<meta property="og:title" content="Tu escapada a El Cielo, Tamaulipas">
+<meta property="og:description" content="Abre tu página personal: fechas, precio, fotos y cómo apartar.">
+<meta property="og:image" content="https://elcielotamaulipas.org/portal/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -52,13 +62,9 @@
     border-bottom: 1px solid var(--linea);
   }
   header.marca .hoja {
-    display: flex; align-items: center; gap: 10px; padding-top: 12px; padding-bottom: 12px;
+    display: flex; align-items: center; gap: 10px; padding-top: 7px; padding-bottom: 7px;
   }
-  .jaguar { width: 30px; height: 30px; flex: none; color: var(--verde); }
-  .marca b { font-family: var(--titulo); font-size: 15px; font-weight: 700;
-             letter-spacing: .01em; line-height: 1.1; display: block; }
-  .marca small { font-size: 11px; color: var(--tinta-2); letter-spacing: .09em;
-                 text-transform: uppercase; }
+  .logo { height: 52px; width: auto; flex: none; display: block; }
   .folio {
     margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--verde);
     background: var(--verde-claro); border-radius: 99px; padding: 4px 11px;
@@ -296,25 +302,132 @@
   .puntos { display: flex; justify-content: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
   .puntos i { width: 6px; height: 6px; border-radius: 50%; background: var(--linea); display: block; }
   .puntos i.hoy { background: var(--verde); width: 18px; border-radius: 99px; }
+
+  /* =====================================================================
+     La cotización, versión de venta. Todo cuelga de .venta: la página de
+     quien ya reservó se queda como estaba.
+     ===================================================================== */
+  :root { --naranja: #EE9B2B; }
+  .venta-on { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .venta .tarjeta { margin-bottom: 18px; }
+  .venta h2 + p { margin-top: 0 !important; }
+  .venta h2 + .cuenta, .venta h2 + .pol, .venta h2 + .res-cab, .venta h2 + .mov { margin-top: 12px; }
+  .venta h2, .conoce h2.grande {
+    font-size: 21px; font-weight: 700; text-transform: none; letter-spacing: -.01em;
+    color: var(--tinta); margin: 0 0 4px; line-height: 1.2; }
+  .bajo { margin: 0 0 15px; font-size: 13.5px; color: var(--tinta-2); }
+
+  .portada { position: relative; margin: 0 -16px 18px; min-height: 330px; display: flex;
+             align-items: flex-end; overflow: hidden; color: #fff;
+             background: linear-gradient(160deg, #3B571C, #779E32); }
+  .portada > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .portada::after { content: ''; position: absolute; inset: 0;
+             background: linear-gradient(180deg, rgba(20,28,12,.08) 25%, rgba(20,28,12,.82)); }
+  .portada .txt { position: relative; z-index: 1; padding: 22px 18px 24px; }
+  .portada h1 { font-size: 30px; line-height: 1.1; margin: 0 0 8px; text-wrap: balance; }
+  .portada p { margin: 0; font-size: 14.5px; }
+  .nota-g { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 12px;
+            background: rgba(255,255,255,.95); color: var(--tinta); border-radius: 99px;
+            padding: 7px 13px; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+  .estrellas { color: #E08A12; letter-spacing: 1px; white-space: nowrap; }
+
+  .precio-c .n { font-family: var(--titulo); font-size: 38px; font-weight: 700;
+                 line-height: 1.05; letter-spacing: -.02em; }
+  .precio-c .et { font-size: 13px; color: var(--tinta-2); }
+  .aparta { background: var(--verde-claro); border-radius: 13px; padding: 13px 15px;
+            margin: 14px 0; font-size: 13.5px; line-height: 1.5; color: #3C5A11; }
+  .aparta b { display: block; font-family: var(--titulo); font-size: 18px; color: #2F480C; }
+  .precio-c .btn + .btn { margin-top: 9px; }
+  .chico { font-size: 12.5px; color: var(--tinta-2); margin: 12px 0 0; text-align: center; }
+
+  .res-cab { display: flex; align-items: center; gap: 13px; margin: 0 0 15px; }
+  .res-cab .cal { font-family: var(--titulo); font-size: 40px; font-weight: 700; line-height: 1; }
+  .res-cab .estrellas { font-size: 17px; display: block; line-height: 1.3; }
+  .res-cab small { font-size: 13px; color: var(--tinta-2); }
+  .tira blockquote { flex: 0 0 calc(100% - 52px); margin: 0; scroll-snap-align: center;
+            background: var(--crema); border-radius: 14px; padding: 16px;
+            display: flex; flex-direction: column; }
+  .tira blockquote p { margin: 6px 0 0; font-size: 14px; line-height: 1.55; white-space: pre-line;
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+  .tira blockquote.abierta p { display: block; }
+  .leer { align-self: flex-start; border: 0; background: none; padding: 6px 0; font: inherit;
+          font-size: 13px; font-weight: 600; color: var(--verde); cursor: pointer; }
+  .tira blockquote footer { margin-top: auto; padding-top: 12px; font-size: 13.5px; font-weight: 600; }
+  .tira blockquote footer small { display: block; font-weight: 400; color: var(--tinta-2); }
+  #resenas .flecha { top: auto; bottom: -15px; }
+  #resenas .flecha.izq { left: 18px; } #resenas .flecha.der { right: 18px; }
+  #resenas .carrusel + .btn { margin-top: 30px; }
+  .carrusel.sin-flechas .flecha { display: none; }
+  .carrusel + .btn { margin-top: 16px; }
+
+  /* ---------- web, blog y redes ---------- */
+  .conoce .lectura { display: flex; gap: 13px; align-items: center; padding: 12px 0;
+            border-top: 1px solid var(--linea); text-decoration: none; color: var(--tinta); }
+  .conoce .lectura img { width: 74px; height: 62px; object-fit: cover; border-radius: 10px; flex: none; }
+  .conoce .lectura b { display: block; font-family: var(--titulo); font-size: 15px;
+            font-weight: 600; line-height: 1.3; }
+  .conoce .lectura span { font-size: 12.5px; font-weight: 600; color: var(--verde); }
+  .enlaces { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 6px; }
+  .enlaces .btn { font-size: 14px; padding: 12px 10px; }
+
+  .cierre { background: #2F480C; color: #fff; border-radius: 18px; padding: 28px 20px;
+            text-align: center; margin: 4px 0 0; }
+  .venta .cierre h2 { font-size: 23px; font-weight: 700; text-transform: none; letter-spacing: -.01em;
+               color: #fff; margin: 0 0 6px; line-height: 1.2; }
+  .cierre p { margin: 0 0 18px; font-size: 14px; color: #E3EDD0; }
+  .btn.claro { background: #fff; color: #2F480C; }
+  .btn.linea { border-color: rgba(255,255,255,.45); color: #fff; margin-top: 9px; }
+
+  .fija { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff;
+          border-top: 1px solid var(--linea); box-shadow: 0 -8px 24px -16px rgba(30,38,22,.4);
+          padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); transition: transform .25s; }
+  .fija.fuera { transform: translateY(110%); visibility: hidden; }
+  .fija > div { max-width: 460px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+  .fija .cuanto { flex: 1; font-size: 11.5px; line-height: 1.25; color: var(--tinta-2); }
+  .fija .cuanto b { display: block; font-family: var(--titulo); font-size: 19px; color: var(--tinta); }
+  .fija .btn { width: auto; padding: 13px 18px; white-space: nowrap; }
+  .fija .btn.wa { padding: 13px; }
+  .btn:focus-visible, .leer:focus-visible, .flecha:focus-visible, .conoce a:focus-visible {
+    outline: 3px solid var(--naranja); outline-offset: 2px; }
+  #pagar, #resenas { scroll-margin-top: 78px; }
+
+  @media (min-width: 900px) {
+    .venta-on { padding-bottom: 56px; }
+    .venta-on header .hoja { max-width: 1010px; }
+    .hoja.venta { max-width: 1010px; display: grid; grid-template-columns: minmax(0,1fr) 340px;
+                  column-gap: 26px; align-items: start; }
+    .venta > * { grid-column: 1; min-width: 0; }
+    .venta > .portada { grid-column: 1 / -1; margin: 20px 0 24px; border-radius: 20px; min-height: 400px; }
+    .venta .portada .txt { padding: 34px; max-width: 620px; }
+    .venta .portada h1 { font-size: 42px; }
+    .venta > .precio-c { grid-column: 2; grid-row: 2 / span 30; position: sticky; top: 86px; }
+    .venta .tira figure { flex-basis: calc(72% - 10px); }
+    .venta .tira figure img { height: 320px; }
+    .venta .tira blockquote { flex-basis: calc(50% - 23px); scroll-snap-align: start; }
+    .venta .tira { scroll-padding: 0 18px; }
+    .venta .exp { grid-template-columns: 1fr 1fr; }
+    .venta > .cierre, .venta > .fin { grid-column: 1 / -1; }
+    .cierre .btn { display: inline-flex; width: auto; padding: 14px 26px; margin: 0 5px; vertical-align: middle; }
+    .fija { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tira { scroll-behavior: auto; } .fija { transition: none; }
+  }
+  @media print {
+    .fija, .flecha, .puntos, .leer { display: none !important; }
+    header.marca { position: static; }
+    .tira { flex-wrap: wrap; } .tira figure { flex-basis: 45%; } .tira blockquote { flex-basis: 100%; }
+    .tira blockquote p { display: block; }
+    .tarjeta, .cierre { break-inside: avoid; box-shadow: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
 <body>
 
 <header class="marca">
   <div class="hoja">
-    <svg class="jaguar" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M8 16c0-5 3-9 7-9l3 4h12l3-4c4 0 7 4 7 9 0 3-1 5-1 7 2 3 3 6 3 9 0 7-7 12-18 12S6 39 6 32c0-3 1-6 3-9 0-2-1-4-1-7z" fill="currentColor"/>
-      <ellipse cx="18" cy="27" rx="2.6" ry="3.1" fill="#FAF8EF"/>
-      <ellipse cx="30" cy="27" rx="2.6" ry="3.1" fill="#FAF8EF"/>
-      <circle cx="18" cy="27.6" r="1.3" fill="#1E2616"/>
-      <circle cx="30" cy="27.6" r="1.3" fill="#1E2616"/>
-      <path d="M24 33.5l-2.2 1.8h4.4L24 33.5z" fill="#FAF8EF"/>
-      <path d="M24 36v2M21 38.5c1 .8 2 1.2 3 1.2s2-.4 3-1.2" stroke="#FAF8EF" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-    <div>
-      <small>El Cielo</small>
-      <b>Adventures</b>
-    </div>
+    <img class="logo" src="logo.png" width="206" height="113" alt="El Cielo Adventures · Diversión Xtrema">
     <span class="folio" id="folio" hidden></span>
   </div>
 </header>
@@ -379,6 +492,14 @@
     wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1012 2zm5.8 14.2c-.2.7-1.2 1.3-2 1.4-.5.1-1.2.1-3.6-.8-3-1.3-5-4.4-5.1-4.6-.2-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .7.5l.9 2.2c.1.2.1.4 0 .6l-.4.6-.3.3c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1c.2-.2.4-.2.6-.1l2.1 1c.3.1.4.2.5.3.1.2.1.8-.1 1.5z"/></svg>'
   };
 
+  IC.ig = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17.2 6.8v.1" stroke-linecap="round"/></svg>';
+  IC.fb = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 22v-8h2.8l.5-3.4H14V8.4c0-1 .4-1.7 1.8-1.7h1.7V3.6c-.3 0-1.4-.1-2.6-.1-2.700 0-4.400 1.600-4.400 4.500v2.600H7.500V14h3V22H14z"/></svg>';
+  IC.web = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>';
+  IC.libro = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg>';
+
+  // Logo, redes, reseñas y blog salen de config.js, no de aquí.
+  var M = CONFIG.marca || {}, G = M.google || {}, blog = [];
+
   /* ---------- pintar ---------- */
   function error(titulo, texto) {
     $('#todo').innerHTML =
@@ -403,20 +524,28 @@
     $('#folio').textContent = D.folio || '';
     $('#folio').hidden = !D.folio;
 
-    var html = '';
+    var html = '', s = {};
+    var corta = function (n) { s[n] = html; html = ''; };
 
     /* ---- saludo ---- */
     // Quien todavía no ha apartado nada ve una COTIZACIÓN, no una reservación.
     var esCotiza = !!D.cotizacion;
+    // La versión "de venta" es solo para quien todavía no ha pagado nada. En
+    // cuanto manda un comprobante, lo que le importa es el estado de su pago.
+    var venta = esCotiza && !D.cancelada && saldo > 0 &&
+                !(Number(d.neto) > 0) && !(Number(d.reportado) > 0);
+    var hayCuentas = (D.cuentas || []).length > 0;
     html += '<h1>' + (esCotiza ? 'Tu cotización' : 'Información de pago') + '</h1>';
     html += '<p class="saluda">Hola, ' + h(String(D.nombre || '').split(' ')[0]) + '. ' +
             (esCotiza
               ? 'Esto es lo que te cotizamos. La fecha todavía no está apartada: se aparta cuando recibimos el anticipo.'
               : 'Aquí está todo lo de tu reservación, siempre al día.') + '</p>';
 
+    corta('saludo');
+
     /* ---- la estancia ---- */
     html += '<div class="tarjeta">';
-    if (D.foto) {
+    if (D.foto && !venta) {
       html += '<img class="foto" src="' + h(CONFIG.url + '/storage/v1/object/public/cabanas/' +
               String(D.foto).split('/').map(encodeURIComponent).join('/')) +
               '" alt="' + h(D.cabana) + '" onerror="this.remove()">';
@@ -425,7 +554,7 @@
       '<div class="nombre">' + h(D.cabana) + '</div>' +
       '<div class="zona">' + (D.zona === 'alta' ? 'Ejido San José · zona alta'
                             : D.zona === 'baja' ? 'Gómez Farías · zona baja' : 'El Cielo, Tamaulipas') +
-      (llegada !== null && llegada > 0 && !D.cancelada ? ' · faltan ' + llegada + ' días' : '') + '</div>' +
+      (llegada !== null && llegada > 0 && !D.cancelada && !venta ? ' · faltan ' + llegada + ' días' : '') + '</div>' +
       '<div class="fechas">' +
         '<div class="f"><div class="et">Llegada</div><div class="d">' + fecha(D.llegada) + '</div>' +
           (D.hora_entrada ? '<div class="h">desde ' + h(D.hora_entrada) + '</div>' : '') + '</div>' +
@@ -437,6 +566,8 @@
         (D.personas === 1 ? ' huésped' : ' huéspedes') +
         (D.folio ? ' · folio ' + h(D.folio) : '') + '</div>' +
     '</div></div>';
+
+    corta('estancia');
 
     /* ---- el saldo, grande ---- */
     var etiqueta = 'Saldo pendiente', pie = '';
@@ -464,6 +595,8 @@
         '<div class="r total"><span class="c">' + (saldo <= 0 ? 'Saldo' : 'Te falta') + '</span>' +
           '<span class="v">' + dinero(Math.max(saldo, 0)) + '</span></div>' +
       '</div></div></div>';
+
+    corta('saldo');
 
     /* ---- avisos según el estado ---- */
     if (D.cancelada) {
@@ -493,6 +626,8 @@
       html += aviso('mal', IC.alerta, '<b>Un comprobante no se pudo confirmar.</b> ' +
         h(rechazado.motivo || '') + ' Puedes mandarnos otro aquí abajo.');
     }
+
+    corta('avisos');
 
     /* ---- a dónde pagar ---- */
     if (saldo > 0 && !D.cancelada && (D.cuentas || []).length) {
@@ -528,6 +663,8 @@
       '</div></div>';
     }
 
+    corta('pagar');
+
     /* ---- historial ---- */
     if ((D.movimientos || []).length) {
       html += '<div class="tarjeta"><div class="cuerpo">' +
@@ -554,6 +691,8 @@
       '</div></div>';
     }
 
+    corta('historial');
+
     /* ---- así es El Cielo ---- */
     if (E && (E.fotos || []).length) {
       var base = String(E.fotos_base || '').replace(/\/*$/, '/');
@@ -561,17 +700,19 @@
         '<h2>Así es El Cielo</h2>' +
         '<p style="margin:-4px 0 14px;font-size:13.5px;color:var(--tinta-2)">' +
           'Fotos de verdad del lugar al que vas a llegar. Desliza para verlas.</p>' +
-        '<div class="carrusel"><div class="tira" id="tira">' +
+        '<div class="carrusel" data-car><div class="tira">' +
         E.fotos.map(function (ft, i) {
           return '<figure><img src="' + h(/^https?:/i.test(ft.archivo) ? ft.archivo : base + ft.archivo) +
             '" alt="' + h(ft.pie || 'El Cielo') + '" loading="' + (i < 2 ? 'eager' : 'lazy') +
             '" onerror="sinFoto(this)">' +
             '<figcaption>' + h(ft.pie || '') + '</figcaption></figure>';
         }).join('') + '</div>' +
-        '<button class="flecha izq" id="car-izq" aria-label="Foto anterior">\u2039</button>' +
-        '<button class="flecha der" id="car-der" aria-label="Foto siguiente">\u203a</button>' +
-        '</div><div class="puntos" id="car-puntos"></div></div></div>';
+        '<button class="flecha izq" aria-label="Foto anterior">\u2039</button>' +
+        '<button class="flecha der" aria-label="Foto siguiente">\u203a</button>' +
+        '<div class="puntos"></div></div></div></div>';
     }
+
+    corta('fotos');
 
     /* ---- experiencias ---- */
     if (E && (E.experiencias || []).length && !D.cancelada) {
@@ -600,6 +741,8 @@
         }).join('') + '</div></div></div>';
     }
 
+    corta('tours');
+
     /* ---- políticas de la casa ---- */
     if (E && (E.politicas || []).length) {
       var yaAcepto = (E.aceptaciones || [])[0];
@@ -622,15 +765,44 @@
         '</div></div></div>';
     }
 
-    /* ---- contacto ---- */
-    if (D.contacto) {
-      html += '<a class="btn suave" href="https://wa.me/52' + h(D.contacto) +
-        '?text=' + encodeURIComponent('Hola, tengo una duda de mi reservación ' + (D.folio || '')) +
-        '" target="_blank" rel="noopener">' + IC.wa + 'Escríbenos por WhatsApp</a>';
-    }
+    corta('politicas');
 
-    html += '<p class="fin">Este enlace es solo tuyo. No lo compartas.<br>' +
+    /* ---- se arma la página ---- */
+    var fin = '<p class="fin">Este enlace es solo tuyo. No lo compartas.<br>' +
       'El Cielo Adventures · Reserva de la Biosfera El Cielo, Tamaulipas</p>';
+    var tel = D.contacto || M.whatsapp;
+
+    if (venta) {
+      var liga = function (txt) {
+        return 'https://wa.me/52' + h(tel) + '?text=' + encodeURIComponent('Hola, vi mi cotización ' +
+          (D.folio ? D.folio + ' ' : '') + 'de ' + D.cabana +
+          (D.llegada && D.salida ? ' (' + fecha(D.llegada) + ' al ' + fecha(D.salida) + ') ' : ' ') + txt);
+      };
+      // Sin cuentas dadas de alta no hay a dónde bajar: se aparta por WhatsApp.
+      var irPagar = hayCuentas ? 'href="#pagar"'
+        : 'href="' + liga('y quiero apartar mi fecha.') + '" target="_blank" rel="noopener"';
+      var duda = 'href="' + liga('y tengo una duda.') + '" target="_blank" rel="noopener"';
+      html = portada() + s.estancia +
+        precio(d, ahora, irPagar, duda) +
+        s.avisos + s.historial + s.fotos + resenas() + s.tours +
+        '<div id="pagar">' + s.pagar + '</div>' + s.politicas + conoce(true) +
+        '<div class="cierre"><h2>¿Nos vemos en El Cielo?</h2>' +
+          '<p>Aparta con ' + dinero(ahora) + ' o escríbenos y resolvemos tus dudas.</p>' +
+          '<a class="btn claro" ' + irPagar + '>Apartar mi fecha</a>' +
+          '<a class="btn linea" ' + duda + '>' + IC.wa + 'Tengo una duda</a></div>' + fin +
+        '<div class="fija" id="fija"><div><span class="cuanto">Aparta con<b>' + dinero(ahora) + '</b></span>' +
+          '<a class="btn suave wa" ' + duda + ' aria-label="Preguntar por WhatsApp">' + IC.wa + '</a>' +
+          '<a class="btn primario" ' + irPagar + '>Apartar mi fecha</a></div></div>';
+    } else {
+      html = s.saludo + s.estancia + s.saldo + s.avisos + s.pagar + s.historial + s.fotos +
+        s.tours + s.politicas +
+        (tel ? '<a class="btn suave" style="margin-bottom:14px" href="https://wa.me/52' + h(tel) +
+          '?text=' + encodeURIComponent('Hola, tengo una duda de mi reservación ' + (D.folio || '')) +
+          '" target="_blank" rel="noopener">' + IC.wa + 'Escríbenos por WhatsApp</a>' : '') +
+        (D.cancelada ? '' : conoce(false)) + fin;
+    }
+    $('#todo').classList.toggle('venta', venta);
+    document.body.classList.toggle('venta-on', venta);
 
     $('#todo').innerHTML = html;
 
@@ -644,7 +816,8 @@
     document.querySelectorAll('.copiar').forEach(function (b) {
       b.addEventListener('click', function () { copiar(b); });
     });
-    moverCarrusel();
+    document.querySelectorAll('[data-car]').forEach(moverCarrusel);
+    animarVenta();
   }
 
   // Si una foto no carga (todavía no se sube, o la borraron de la carpeta)
@@ -660,30 +833,133 @@
   };
 
   // El carrusel se mueve con el dedo solo (scroll-snap). Esto nada más
-  // enciende las flechas y los puntitos de abajo.
-  function moverCarrusel() {
-    var tira = $('#tira'), pts = $('#car-puntos');
-    if (!tira || !pts) return;
+  // enciende las flechas y los puntitos de abajo. Hay dos: fotos y reseñas.
+  function moverCarrusel(car) {
+    var tira = car.querySelector('.tira'), pts = car.querySelector('.puntos');
     var n = tira.children.length;
-    if (!n) { tira.parentNode.parentNode.remove(); return; }
-    pts.innerHTML = new Array(n + 1).join('<i></i>');
-    var izq = $('#car-izq'), der = $('#car-der');
+    if (!n) { var tj = car.closest('.tarjeta'); if (tj) tj.remove(); return; }
+    var izq = car.querySelector('.izq'), der = car.querySelector('.der');
     var paso = function () { return tira.children[0].getBoundingClientRect().width + 10; };
-    var cual = function () { return Math.round(tira.scrollLeft / paso()); };
+    var tope = function () { return tira.scrollWidth - tira.clientWidth; };
     function marcar() {
-      var i = Math.min(n - 1, Math.max(0, cual()));
+      // Con dos tarjetas a la vista hay menos paradas que tarjetas.
+      var paradas = Math.min(n, Math.max(1, Math.round(tope() / paso()) + 1));
+      if (pts.children.length !== paradas) pts.innerHTML = new Array(paradas + 1).join('<i></i>');
+      var fin = tira.scrollLeft >= tope() - 8;
+      var i = fin ? paradas - 1 : Math.min(paradas - 1, Math.max(0, Math.round(tira.scrollLeft / paso())));
       for (var k = 0; k < pts.children.length; k++)
         pts.children[k].className = k === i ? 'hoy' : '';
       izq.disabled = tira.scrollLeft < 8;
-      der.disabled = tira.scrollLeft + tira.clientWidth >= tira.scrollWidth - 8;
+      der.disabled = fin;
+      car.classList.toggle('sin-flechas', tope() < 8);
     }
     izq.addEventListener('click', function () { tira.scrollLeft -= paso(); });
     der.addEventListener('click', function () { tira.scrollLeft += paso(); });
     var reloj = null;
-    tira.addEventListener('scroll', function () {
-      clearTimeout(reloj); reloj = setTimeout(marcar, 60);
-    });
+    var luego = function () { clearTimeout(reloj); reloj = setTimeout(marcar, 60); };
+    tira.addEventListener('scroll', luego);
+    if (window.ResizeObserver) new ResizeObserver(luego).observe(tira);
     marcar();
+  }
+
+  /* ---------- la cotización como página de venta ---------- */
+  var ESTRELLAS = '<span class="estrellas" aria-hidden="true">★★★★★</span>';
+  function hayResenas() { return !!(G.enlace && (G.resenas || []).length); }
+
+  function portada() {
+    var nombre = String(D.nombre || '').trim().split(' ')[0], falta = dias(D.llegada);
+    return '<section class="portada">' +
+      // Solo la foto de SU cabaña. Si no hay, queda el fondo verde: otra foto
+      // aquí le haría creer que es lo que está contratando.
+      (D.foto ? '<img src="' + h(CONFIG.url + '/storage/v1/object/public/cabanas/' +
+        String(D.foto).split('/').map(encodeURIComponent).join('/')) +
+        '" alt="' + h(D.cabana) + '" onerror="this.remove()">' : '') +
+      '<div class="txt">' +
+      (hayResenas() ? '<a class="nota-g" href="#resenas">' + ESTRELLAS + h(G.calificacion) +
+        ' en Google · ' + h(G.total) + ' reseñas</a>' : '') +
+      '<h1>' + (nombre ? h(nombre) + ', esta' : 'Esta') + ' es tu escapada a El Cielo</h1>' +
+      '<p>Tu cotización' + (D.llegada && D.salida ? ' del ' + fecha(D.llegada) + ' al ' + fecha(D.salida) : '') +
+        (falta > 0 ? '. Faltan ' + falta + (falta === 1 ? ' día.' : ' días.') : '.') + '</p>' +
+      '</div></section>';
+  }
+
+  function precio(d, ahora, irPagar, duda) {
+    var resto = Number(d.total) - ahora;
+    var extras = Number(d.servicios) > 0 || Number(d.descuento) > 0;
+    return '<div class="tarjeta precio-c"><div class="cuerpo">' +
+      '<div class="et">Total de tu estancia</div><div class="n">' + dinero(d.total) + '</div>' +
+      (extras ? '<div class="renglones">' +
+        '<div class="r"><span class="c">Hospedaje</span><span class="v">' + dinero(d.hospedaje) + '</span></div>' +
+        (Number(d.servicios) > 0 ? '<div class="r"><span class="c">Servicios adicionales</span><span class="v">' + dinero(d.servicios) + '</span></div>' : '') +
+        (Number(d.descuento) > 0 ? '<div class="r"><span class="c">Descuento</span><span class="v">−' + dinero(d.descuento) + '</span></div>' : '') +
+        '</div>' : '') +
+      '<div class="aparta"><b>Aparta con ' + dinero(ahora) + '</b>' +
+        (resto > 0 ? 'Los otros ' + dinero(resto) + ' los liquidas antes de llegar.' : '') + '</div>' +
+      '<a class="btn primario" ' + irPagar + '>Apartar mi fecha</a>' +
+      '<a class="btn suave" ' + duda + '>' + IC.wa + 'Tengo una duda</a>' +
+      '<p class="chico">La fecha se aparta cuando recibimos tu anticipo.</p></div></div>';
+  }
+
+  function resenas() {
+    if (!hayResenas()) return '';
+    return '<div class="tarjeta" id="resenas"><div class="cuerpo">' +
+      '<h2 class="grande">Lo que cuentan quienes ya vinieron</h2>' +
+      '<div class="res-cab"><span class="cal">' + h(G.calificacion) + '</span><span>' + ESTRELLAS +
+        '<small>' + h(G.total) + ' reseñas en Google' +
+        '</small></span></div>' +
+      '<div class="carrusel" data-car><div class="tira">' + G.resenas.map(function (r) {
+        return '<blockquote>' + ESTRELLAS + '<p>' + h(r.texto) + '</p>' +
+          '<button type="button" class="leer" hidden>Leer completa</button>' +
+          '<footer>' + h(r.nombre) + '<small>' + h(r.cuando) + ' · Google</small></footer></blockquote>';
+      }).join('') + '</div>' +
+      '<button class="flecha izq" aria-label="Reseña anterior">\u2039</button>' +
+      '<button class="flecha der" aria-label="Reseña siguiente">\u203a</button>' +
+      '<div class="puntos"></div></div>' +
+      '<a class="btn suave" href="' + h(G.enlace) + '" target="_blank" rel="noopener">Ver las reseñas en Google</a>' +
+      (G.consultado ? '<p class="chico">Calificación consultada en ' + h(G.consultado) + '.</p>' : '') +
+      '</div></div>';
+  }
+
+  // Web, blog y redes. A quien cotiza le ayuda a decidir; a quien ya reservó
+  // se le deja solo la botonera.
+  function conoce(completo) {
+    var b = function (url, ic, txt) {
+      return url ? '<a class="btn suave" href="' + h(url) + '" target="_blank" rel="noopener">' + ic + txt + '</a>' : '';
+    };
+    var botones = b(M.web, IC.web, 'Página web') + b(M.blog, IC.libro, 'Blog') +
+                  b(M.instagram, IC.ig, 'Instagram') + b(M.facebook, IC.fb, 'Facebook');
+    if (!botones) return '';
+    var fotosBase = String((E && E.fotos_base) || '').replace(/\/*$/, '/');
+    return '<div class="tarjeta conoce"><div class="cuerpo">' +
+      '<h2 class="grande">' + (completo ? 'Conoce más antes de venir' : 'Síguenos') + '</h2>' +
+      '<p class="bajo">' + (completo ? 'Guías del lugar, fotos y nuestras redes.'
+                                     : 'Etiquétanos en tus fotos de El Cielo.') + '</p>' +
+      (completo ? blog.map(function (x) {
+        var fuera = /^(https?:)?\/\//i.test(x.liga) || String(x.liga).charAt(0) === '/';
+        return '<a class="lectura" target="_blank" rel="noopener" href="' +
+          h(fuera ? x.liga : M.blog + '?e=' + encodeURIComponent(x.liga)) + '">' +
+          (x.foto ? '<img src="' + h(/^https?:/i.test(x.foto) ? x.foto : fotosBase + x.foto) +
+            '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+          '<div><b>' + h(x.titulo) + '</b><span>Leer en el blog</span></div></a>';
+      }).join('') : '') +
+      '<div class="enlaces">' + botones + '</div></div></div>';
+  }
+
+  function animarVenta() {
+    document.querySelectorAll('.tira blockquote').forEach(function (q) {
+      var p = q.querySelector('p'), b = q.querySelector('.leer');
+      b.hidden = p.scrollHeight <= p.clientHeight + 4;
+      b.addEventListener('click', function () {
+        b.textContent = q.classList.toggle('abierta') ? 'Leer menos' : 'Leer completa';
+      });
+    });
+    // La barra de abajo se quita cuando ya está viendo a dónde transferir:
+    // ahí estorba y taparía el botón de mandar el comprobante.
+    var fija = $('#fija'), pagar = $('#pagar');
+    if (fija && pagar && pagar.children.length && window.IntersectionObserver)
+      new IntersectionObserver(function (v) {
+        fija.classList.toggle('fuera', v[0].isIntersecting);
+      }, { rootMargin: '0px 0px -25% 0px' }).observe(pagar);
   }
 
   function aviso(clase, icono, texto) {
@@ -891,8 +1167,22 @@
       cliente().rpc('portal_extra', { p_token: token }).then(function (x) {
         E = (x && x.data && !x.data.error) ? x.data : null;
         pintar();
+        traerBlog();
       }, function () { E = null; pintar(); });
     });
+  }
+
+  // Las tres entradas más nuevas del blog. Llegan al final y solo cambian su
+  // tarjeta: volver a pintar todo le borraría lo que esté escribiendo.
+  function traerBlog() {
+    if (!M.blog || !document.querySelector('.venta .conoce')) return;
+    cliente().from('blog_entradas').select('liga,titulo,foto')
+      .eq('estado', 'publicada').order('publicada_en', { ascending: false }).limit(3)
+      .then(function (r) {
+        blog = (r && r.data) || [];
+        var c = document.querySelector('.venta .conoce');
+        if (c && blog.length) c.outerHTML = conoce(true);
+      }, function () { /* sin blog quedan los botones */ });
   }
 
   cargar();
