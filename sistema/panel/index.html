@@ -312,6 +312,34 @@
   footer.pie { max-width: 1160px; margin: 0 auto; padding: 0 20px 30px; font-size: 12px; color: var(--ink-2); display: flex; gap: 14px; flex-wrap: wrap; }
   footer.pie button { border: 0; background: none; color: var(--accent-ink); cursor: pointer; padding: 0; font-weight: 600; }
 
+  #bib-cuerpo { display: grid; gap: 26px 22px; align-items: start;
+                grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+  .bib-tema { min-width: 0; }
+  .bib-tema > header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .bib-tema > header .ico { font-size: 24px; }
+  .bib-tema > header h3 { margin: 0; font-family: var(--titulo); font-size: 19px; }
+  .bib-tema > header .btn { margin-left: auto; }
+  .bib-lista { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+  .bib { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 14px;
+         display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .bib.editando { grid-column: 1 / -1; }
+  .bib h4 { margin: 0; font-size: 15px; }
+  .bib .msj { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; color: var(--ink-2);
+              max-height: 132px; overflow: auto; background: var(--panel-2); border-radius: 10px; padding: 9px 11px; }
+  .bib .medios { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .bib .medio { font-size: 12px; min-width: 0; }
+  .bib .medio video, .bib .medio img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 9px;
+              background: #000; display: block; }
+  .bib .medio .pies { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+  .bib .medio .pies span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+  .bib .falta { font-size: 12.5px; color: var(--sun-ink); background: var(--sun-soft); border-radius: 9px; padding: 7px 10px; }
+  .bib .botones { margin-top: auto; display: flex; flex-wrap: wrap; gap: 7px; }
+  .cont-lead { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 8px; background: var(--panel); }
+  .cont-lead header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .cont-lead header b { flex: 1; min-width: 150px; font-size: 14px; }
+  .cont-lead .det { font-size: 12px; color: var(--ink-2); margin: 3px 0 8px; }
+  .cont-lead .botones { display: flex; gap: 6px; flex-wrap: wrap; }
+
   .adjuntos { display: grid; gap: 10px; margin-top: 6px;
               grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   .adj-grupo { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--panel); }
@@ -1077,6 +1105,7 @@
       <button role="tab" aria-selected="false" data-vista="metas" id="tab-metas">Metas</button>
       <button role="tab" aria-selected="false" data-vista="leads" id="tab-leads">Leads</button>
       <button role="tab" aria-selected="false" data-vista="embudo" id="tab-embudo">Embudo</button>
+      <button role="tab" aria-selected="false" data-vista="contenidos" id="tab-contenidos">Contenidos</button>
       <button role="tab" aria-selected="false" data-vista="reservas" id="tab-reservas">Reservas <span class="cnt" id="cnt-reservas">0</span><span class="cnt urge" id="cnt-reservas-dinero" hidden>0</span></button>
       <button role="tab" aria-selected="false" data-vista="eventos" id="tab-eventos">Eventos <span class="cnt ok" id="cnt-eventos">0</span></button>
       <button role="tab" aria-selected="false" data-vista="cotizador" id="tab-cotizador">Cotizador</button>
@@ -1199,6 +1228,19 @@
     <div class="tarjetas-meta" id="metas-tarjetas"></div>
     <div class="chart" id="metas-chart" style="margin-bottom:22px"></div>
     <details class="panel" id="metas-tabla-det" open style="margin-bottom:0"><summary style="cursor:pointer;font-weight:600">Todas las metas &mdash; aquí se editan y se borran</summary><div id="metas-lista" style="margin-top:12px"></div></details>
+  </section>
+
+  <!-- ================= CONTENIDOS ================= -->
+  <section class="vista" id="vista-contenidos" role="tabpanel" aria-labelledby="tab-contenidos" hidden>
+    <div class="head">
+      <div><h2>Contenidos para recuperar clientes</h2>
+        <div class="sub">Escoge según lo que le interesa a cada prospecto. Para mandarlo, abre su ficha en
+          <b>Hoy</b> o en <b>Leads</b> y baja a <b>Contenidos para recuperarlo</b>.</div></div>
+    </div>
+    <div class="aviso-cajon">Videos y fotos <b>propios</b>, de hasta 50 MB cada uno. Quedan con un link abierto para
+      que el cliente los vea sin cuenta, así que aquí solo va material de promoción. Si grabas con iPhone, pon
+      <b>Ajustes › Cámara › Formatos › Más compatible</b> para que el video abra en cualquier teléfono.</div>
+    <div id="bib-cuerpo" style="margin-top:16px"></div>
   </section>
 
   <!-- ================= EMBUDO ================= -->
@@ -1552,7 +1594,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 16 · 15 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 18 · 22 dic</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -2084,6 +2126,7 @@
   // ---------- acciones sobre leads (espejo de las funciones SQL) ----------
   function log(lead, s) { lead.seguimientos.push(Object.assign({ fecha: HOY, usuario: USUARIO }, s)); }
   const waLink = (lada, cel, texto) => 'https://wa.me/' + lada + cel + (texto ? '?text=' + encodeURIComponent(texto) : '');
+  const icoArchivo = a => a.tipo === 'foto' ? '\ud83d\udcf8' : a.tipo === 'video' ? '\ud83c\udfac' : '\ud83d\udcc4';
   // Las ligas de los archivos que lleva un paso. WhatsApp no deja adjuntar
   // desde un enlace, así que se pegan al final del mensaje: el cliente las
   // abre con un toque y ve la foto o el PDF.
@@ -2092,7 +2135,7 @@
     if (!ids.length) return '';
     const ls = ids.map(id => (S.archivos || []).find(a => String(a.id) === String(id))).filter(Boolean);
     if (!ls.length) return '';
-    return ls.map(a => (a.tipo === 'foto' ? '\ud83d\udcf8 ' : '\ud83d\udcc4 ') +
+    return ls.map(a => icoArchivo(a) + ' ' +
       (a.descripcion || a.nombre) + '\n' + a.url).join('\n\n');
   }
   function textoPaso(p) {
@@ -2335,7 +2378,9 @@
           '<div class="who"><button class="name" data-act="ficha" data-id="' + l.id + '">' + h(nombreDe(l)) + '</button><div class="tel num">' + fmtTel(l.lada, l.celular) + '</div></div>' +
           '<div class="chips">' + chips(l) + '</div>' +
           '<div class="state">' + retrasoBadge(l) + (l.enviado ? '<span>enviado el ' + fmtFecha(l.fechaPaso) + '</span>' : '<span>registrado el ' + fmtFecha(l.creado) + '</span>') + '</div>' +
-          '<div class="actions">' + acciones(l) + '<button class="btn small ghost" data-act="ficha" data-id="' + l.id + '" title="Ver ficha y editar">✎</button></div></article>').join('') + '</section>';
+          '<div class="actions">' + acciones(l) + '<button class="btn small ghost" data-act="ficha" data-id="' + l.id + '" title="Ver ficha y editar">✎</button>' +
+          ((S.contenidos || []).length ? '<button class="btn small ghost" data-act="cont-ir" data-id="' + l.id + '" title="Mandarle un contenido según lo que le interesa">Contenidos</button>' : '') +
+          '</div></article>').join('') + '</section>';
     }).join('');
   }
   function leadsFiltrados() {
@@ -2571,22 +2616,23 @@
     const todos = S.archivos || [];
     if (!todos.length)
       return '<p class="sub" style="margin:4px 0 0">Todav\u00eda no hay archivos. ' +
-        'S\u00fabelos en <b>Ajustes \u203a Fotos y PDFs</b> y aqu\u00ed podr\u00e1s elegirlos.</p>';
+        'Sube videos en <b>Contenidos</b> o fotos en <b>Ajustes \u203a Fotos y PDFs</b> y aqu\u00ed podr\u00e1s elegirlos.</p>';
     const puestos = (p.archivos || []).map(String);
     const grupos = {};
     todos.forEach(a => {
-      const g = a.cabana ? nombreCab(a.cabana) : 'Generales';
+      const cont = a.contenido && (S.contenidos || []).find(c => c.id === a.contenido);
+      const g = cont ? 'Contenidos \u00b7 ' + temaDe(cont.tema).nombre : a.cabana ? nombreCab(a.cabana) : 'Generales';
       (grupos[g] = grupos[g] || []).push(a);
     });
     return '<div class="adjuntos">' + Object.keys(grupos).sort().map(g =>
       '<div class="adj-grupo"><h5>' + h(g) + '</h5>' + grupos[g].map(a =>
         '<label class="adj"><input type="checkbox" name="adj" value="' + h(String(a.id)) + '"' +
         (puestos.indexOf(String(a.id)) >= 0 ? ' checked' : '') + '>' +
-        '<span>' + (a.tipo === 'foto' ? '\ud83d\udcf8' : '\ud83d\udcc4') + ' ' +
+        '<span>' + icoArchivo(a) + ' ' +
         h(a.descripcion || a.nombre) + '</span></label>').join('') + '</div>').join('') +
       '</div><p class="sub" style="margin:6px 0 0;font-size:12px">' +
       'WhatsApp no deja mandar el archivo pegado desde aqu\u00ed, as\u00ed que las ligas se agregan al ' +
-      'final del mensaje. El cliente las abre con un toque y ve la foto o el PDF.</p>';
+      'final del mensaje. El cliente las abre con un toque y ve la foto, el video o el PDF.</p>';
   }
 
   // =====================================================================
@@ -2966,10 +3012,211 @@
       '<select id="mover-sel" aria-label="Mover a paso">' + opciones + '</select><button class="btn" data-act="mover" data-id="' + l.id + '">Mover</button>' +
       (l.estado === 'activo' ? '<button class="btn ghost danger" data-act="cancelar" data-id="' + l.id + '">Cancelar</button><button class="btn ghost" data-act="archivar" data-id="' + l.id + '">Archivar</button>' : '') +
       btnConfirm('lead:' + l.id, 'Borrar', '¿Borrar este lead y su historial?') +
-      '</div></section>' + reserva +
+      '</div></section>' + (fichaEdit ? '' : contenidosDeLead(l)) + reserva +
       '<section><h3>Agregar nota</h3><form id="form-nota" data-id="' + l.id + '" style="display:flex;gap:8px"><input id="nota-txt" placeholder="Llamó, pidió fotos, viaja con mascota…" required><button class="btn" type="submit">Guardar</button></form></section>' +
       '<section><h3>Historial</h3><ul class="hist">' + hist + '</ul></section>';
     abrirSheet('lead', id);
+  }
+
+  // ---------- biblioteca de contenidos ----------
+  // Los temas son fijos (la base los valida). "pistas" son las palabras de los
+  // comentarios del lead que delatan que ese tema le interesa.
+  const TEMAS = [
+    { id: 'biodiversidad', ico: '🦜', nombre: 'Biodiversidad y animales', idea: 'Un clip de aves, venados o del bosque',
+      pistas: /\b(aves?|p[aá]jaros?|animal(es)?|fauna|flora|orqu[ií]deas?|mariposas?|naturaleza)\b/i },
+    { id: 'aventura4x4', ico: '🚙', nombre: 'Aventura 4x4', idea: 'El recorrido de Gómez Farías a San José',
+      pistas: /\b(4x4|aventura|camioneta|traslado|todo terreno|terracer[ií]a|razer|rzr)\b/i },
+    { id: 'romantica', ico: '💑', nombre: 'Escapadas románticas', idea: 'La cabaña, la fogata y un amanecer en pareja',
+      pistas: /\b(pareja|novi[oa]s?|espos[oa]s?|aniversario|luna de miel|rom[aá]ntic[oa]|san valent[ií]n)\b/i },
+    { id: 'familia', ico: '👨‍👩‍👧‍👦', nombre: 'Aventuras familiares', idea: 'Niños a caballo o en la fogata, con permiso de sus papás',
+      pistas: /\b(familias?|familiar|niñ[oa]s?|hij[oa]s?|beb[eé]s?|abuel[oa]s?)\b/i },
+    { id: 'secretos', ico: '🌄', nombre: 'Lugares secretos', idea: 'Miradores, senderos y pozas',
+      pistas: /\b(mirador(es)?|senderos?|senderismo|fotograf[ií]a|cuevas?|pozas?|paisajes?|caminata)\b/i },
+    { id: 'petfriendly', ico: '🐾', nombre: 'Viajes pet friendly', idea: 'Un perro disfrutando la cabaña o el sendero',
+      pistas: /\b(mascotas?|perr[oa]s?|perrit[oa]s?|gat[oa]s?|pet)\b/i }
+  ];
+  const temaDe = id => TEMAS.find(t => t.id === id) || TEMAS[0];
+  const mediosDe = c => (S.archivos || []).filter(a => a.contenido === c.id);
+  let bibEdit = null;        // null, o { id (null = nuevo), tema, titulo, mensaje, enlace }
+  const bibSubiendo = {};    // contenido -> "Subiendo 40 %…"
+
+  function textoContenido(c, lead, sinMedios) {
+    const n = lead && String(lead.nombre || '').trim().split(/\s+/)[0];
+    const base = String(c.mensaje || '').replace(/ ?\{nombre\}/g, m => n ? m.replace('{nombre}', n) : '');
+    return [base.trim(), c.enlace].concat(sinMedios ? [] : mediosDe(c).map(a => icoArchivo(a) + ' ' + a.url)).filter(Boolean).join('\n\n');
+  }
+  // Qué temas le quedan a este prospecto: por lo que escribieron en sus
+  // comentarios y notas; si no hay pistas, por cuántas personas vienen.
+  function temasSugeridos(l) {
+    const texto = [l.comentarios].concat(l.seguimientos.filter(s => s.tipo === 'nota' && !esEnvioContenido(s)).map(s => s.nota)).join(' ');
+    const t = TEMAS.filter(x => x.pistas.test(texto)).map(x => x.id);
+    if (!t.length && l.personas === 2) t.push('romantica');
+    if (!t.length && l.personas > 2) t.push('familia');
+    return t;
+  }
+  const NOTA_CONTENIDO = 'Contenido enviado: ';
+  const esEnvioContenido = s => String(s.nota || '').indexOf(NOTA_CONTENIDO) === 0;
+  const contenidoEnviado = (l, c) => l.seguimientos.filter(s => s.nota === NOTA_CONTENIDO + c.titulo).pop();
+
+  function contenidosDeLead(l) {
+    const todos = S.contenidos || [];
+    if (!todos.length) return '';
+    const sug = temasSugeridos(l);
+    const peso = c => (contenidoEnviado(l, c) ? 2 : 0) + (sug.indexOf(c.tema) >= 0 ? 0 : 1);
+    // Compartir el archivo mismo solo se puede desde el celular.
+    const comparte = !!(navigator.canShare && window.File && navigator.canShare({ files: [new File(['x'], 'x.mp4', { type: 'video/mp4' })] }));
+    return '<section id="ficha-contenidos"><h3>Contenidos para recuperarlo</h3>' +
+      [...todos].sort((a, b) => peso(a) - peso(b)).map(c => {
+        const t = temaDe(c.tema), ya = contenidoEnviado(l, c), m = mediosDe(c), v = m.filter(a => a.tipo === 'video');
+        return '<div class="cont-lead"><header><span aria-hidden="true">' + t.ico + '</span><b>' + h(c.titulo) + '</b>' +
+          (ya ? '<span class="etq bien">Enviado el ' + fmtFecha(ya.fecha) + '</span>'
+              : sug.indexOf(c.tema) >= 0 ? '<span class="etq ojo">Sugerido</span>' : '') + '</header>' +
+          '<div class="det">' + h(t.nombre) + (m.length ? ' · ' + m.map(icoArchivo).join(' ') : '') + '</div>' +
+          '<div class="botones"><button class="btn small wa" data-act="cont-mandar" data-id="' + l.id + '" data-c="' + c.id + '">' + WA_SVG + (ya ? 'Mandar otra vez' : 'Mandar') + '</button>' +
+          (comparte ? v.map(a => '<button class="btn small ghost" data-act="cont-compartir" data-id="' + l.id + '" data-c="' + c.id + '" data-a="' + a.id + '">🎬 Mandar el video adjunto</button>').join('') : '') +
+          '</div></div>';
+      }).join('') + '</section>';
+  }
+
+  // Se anota como nota, no como envío de paso: así no mueve el embudo ni se
+  // cuenta como cotización en el resumen del día. Lo que sí hace es darle al
+  // prospecto los días de espera de su paso antes de volver a salir en Hoy.
+  function anotarContenido(l, c) {
+    log(l, { tipo: 'nota', paso: l.paso, nota: NOTA_CONTENIDO + c.titulo });
+    let cuando = '';
+    if (l.estado === 'activo' && l.enviado) {
+      const p = pasoLead(l) || {};
+      const f = iso(sumarDias(hoy(), Math.max(1, p.dias_espera || 0), p.dias_habiles));
+      if (!l.proxima || l.proxima < f) l.proxima = f;
+      cuando = ' Vuelve a aparecer el ' + fmtFecha(l.proxima) + '.';
+    }
+    guardar(); render();
+    toast('Contenido anotado en su historial.' + cuando);
+  }
+  const videosListos = {};
+  async function compartirVideo(l, c, a, boton) {
+    // El navegador exige que "compartir" salga de un toque. Bajar el video tarda,
+    // así que el primer toque lo baja y el segundo lo manda.
+    if (!videosListos[a.id]) {
+      const antes = boton.textContent;
+      boton.disabled = true; boton.textContent = 'Preparando el video…';
+      try {
+        const r = await fetch(a.url);
+        if (!r.ok) throw new Error();
+        const b = await r.blob();
+        videosListos[a.id] = new File([b], a.nombre, { type: b.type || 'video/mp4' });
+        boton.textContent = '✅ Listo, toca para mandarlo';
+      } catch (e) { boton.textContent = antes; toast('No se pudo bajar el video. Usa "Mandar", que lleva el link.'); }
+      boton.disabled = false;
+      return;
+    }
+    copiar(textoContenido(c, l, true));
+    try {
+      await navigator.share({ files: [videosListos[a.id]] });
+      anotarContenido(l, c);
+      toast('El mensaje quedó copiado: pégalo en el chat junto al video.');
+    } catch (e) { if (e.name !== 'AbortError') toast('Tu teléfono no dejó compartirlo. Usa "Mandar", que lleva el link.'); }
+  }
+
+  function renderContenidos(aFuerza) {
+    const caja = $('#bib-cuerpo'); if (!caja) return;
+    if (!S.contenidos) {
+      caja.innerHTML = '<div class="vacio">Falta un paso para encender la biblioteca: correr la migración 029 en Supabase.</div>';
+      return;
+    }
+    // Si alguien está escribiendo aquí, no se redibuja: perdería lo que lleva.
+    if (!aFuerza && caja.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    if (!aFuerza) guardarBorradorBib();
+    const puede = Datos.puedo('leads'), borra = Datos.puedo('borrar');
+    const formu = e => '<article class="bib editando"><form id="form-contenido" class="grid" autocomplete="off">' +
+      '<label class="f">Título<input id="bc-titulo" required value="' + h(e.titulo) + '" placeholder="Amanecer en el mirador"></label>' +
+      '<label class="f">Tema<select id="bc-tema">' + TEMAS.map(t => '<option value="' + t.id + '"' + (t.id === e.tema ? ' selected' : '') + '>' + h(t.nombre) + '</option>').join('') + '</select></label>' +
+      '<label class="f full">Mensaje de WhatsApp<textarea id="bc-mensaje" style="min-height:190px" placeholder="¡Hola {nombre}! 😊">' + h(e.mensaje) + '</textarea></label>' +
+      '<p class="sub full" style="margin:0">Donde pongas <b>{nombre}</b> sale el nombre del prospecto; si no lo tenemos, simplemente no sale.</p>' +
+      '<label class="f full">Enlace del blog, YouTube o Instagram (opcional)<input id="bc-enlace" type="url" value="' + h(e.enlace) + '" placeholder="https://"></label>' +
+      '<div class="botones full"><button class="btn primary" type="submit">Guardar</button>' +
+      '<button class="btn ghost" type="button" data-act="bib-cancelar">Cancelar</button></div></form></article>';
+    const tarjeta = c => {
+      if (bibEdit && bibEdit.id === c.id) return formu(bibEdit);
+      const m = mediosDe(c);
+      return '<article class="bib"><h4>' + h(c.titulo) + '</h4>' +
+        (m.length ? '<div class="medios">' + m.map(a => '<div class="medio">' +
+          (a.tipo === 'video' ? '<video src="' + h(a.url) + '#t=0.5" controls preload="metadata" playsinline></video>'
+                              : '<img src="' + h(a.url) + '" alt="' + h(a.nombre) + '" loading="lazy">') +
+          '<div class="pies"><span title="' + h(a.nombre) + '">' + h(a.nombre) + ' · ' + h(pesoLegible(a.tamano)) + '</span>' +
+          (borra ? '<button class="btn tiny ghost danger" data-act="bib-quitar" data-a="' + a.id + '" title="Quitar este archivo" aria-label="Quitar ' + h(a.nombre) + '">✕</button>' : '') +
+          '</div></div>').join('') + '</div>'
+          : '<div class="falta">Falta tu video o foto. Idea: ' + h(temaDe(c.tema).idea) + '.</div>') +
+        '<div class="msj">' + h(c.mensaje || '(sin mensaje)') + '</div>' +
+        (c.enlace ? '<a href="' + h(/^https?:\/\//i.test(c.enlace) ? c.enlace : '#') + '" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">🔗 ' + h(c.enlace) + '</a>' : '') +
+        '<div class="botones">' +
+        (puede ? '<label class="btn small primary subir">' + h(bibSubiendo[c.id] || '+ Video o foto') +
+          '<input type="file" multiple accept="video/*,image/jpeg,image/png,image/webp" data-act="bib-subir" data-c="' + c.id + '"' + (bibSubiendo[c.id] ? ' disabled' : '') + '></label>' : '') +
+        '<button class="btn small" data-act="bib-copiar" data-c="' + c.id + '">Copiar mensaje</button>' +
+        (puede ? '<button class="btn small ghost" data-act="bib-editar" data-c="' + c.id + '">Editar</button>' : '') +
+        (borra ? btnConfirm('cont:' + c.id, 'Borrar', '¿Borrar "' + c.titulo + '" con sus videos y fotos?') : '') +
+        '</div></article>';
+    };
+    caja.innerHTML = TEMAS.map(t => {
+      const ls = S.contenidos.filter(c => c.tema === t.id);
+      return '<section class="bib-tema"><header><span class="ico" aria-hidden="true">' + t.ico + '</span><h3>' + h(t.nombre) + '</h3>' +
+        (puede ? '<button class="btn small" data-act="bib-nuevo" data-t="' + t.id + '">+ Contenido</button>' : '') + '</header>' +
+        '<div class="bib-lista">' + (bibEdit && !bibEdit.id && bibEdit.tema0 === t.id ? formu(bibEdit) : '') +
+        (ls.map(tarjeta).join('') || '<div class="vacio">Todavía no hay contenidos de este tema.</div>') + '</div></section>';
+    }).join('');
+  }
+  // Lo que va escrito en el formulario, por si la pantalla se redibuja.
+  function guardarBorradorBib() {
+    if (!bibEdit || !$('#form-contenido')) return;
+    ['titulo', 'tema', 'mensaje', 'enlace'].forEach(k => { bibEdit[k] = $('#bc-' + k).value; });
+  }
+  async function subirAContenido(lista, id) {
+    const fallos = []; let hechos = 0;
+    for (const file of lista) {
+      const pinta = pct => {
+        bibSubiendo[id] = 'Subiendo ' + (lista.length > 1 ? (hechos + fallos.length + 1) + ' de ' + lista.length + ' · ' : '') + pct + ' %';
+        const inp = $('#bib-cuerpo input[data-act="bib-subir"][data-c="' + id + '"]');
+        if (inp) { inp.disabled = true; inp.previousSibling.textContent = bibSubiendo[id]; }
+      };
+      pinta(0);
+      try { S.archivos = (S.archivos || []).concat([await Datos.subirDeContenido(file, id, pinta)]); hechos++; }
+      catch (e) { fallos.push(e.message); }
+    }
+    delete bibSubiendo[id];
+    render();
+    if (hechos) toast(hechos === 1 ? 'Listo, ya se puede mandar.' : 'Listos, ' + hechos + ' archivos subidos.');
+    if (fallos.length) alert('No se pudieron subir ' + fallos.length + ' de ' + lista.length + ':\n\n' + fallos.join('\n\n'));
+  }
+  // Devuelve true si el botón era de la biblioteca.
+  function clicContenidos(act, b) {
+    if (act.indexOf('cont-') !== 0 && act.indexOf('bib-') !== 0) return false;
+    const c = (S.contenidos || []).find(x => String(x.id) === b.dataset.c), l = b.dataset.id && porId(b.dataset.id);
+    if (act === 'cont-ir') {
+      renderFicha(b.dataset.id);
+      const s = $('#ficha-contenidos'); if (s) s.scrollIntoView({ block: 'start' });
+    } else if (act === 'cont-mandar') {
+      window.open(waLink(l.lada, l.celular, textoContenido(c, l)), '_blank', 'noopener');
+      anotarContenido(l, c);
+    } else if (act === 'cont-compartir') {
+      const a = mediosDe(c).find(x => String(x.id) === b.dataset.a);
+      if (a) compartirVideo(l, c, a, b);
+    } else if (act === 'bib-copiar') {
+      copiar(textoContenido(c)).then(ok => toast(ok ? 'Mensaje copiado. Pégalo en WhatsApp.' : 'No se pudo copiar; selecciónalo a mano.'));
+    } else if (act === 'bib-nuevo') {
+      bibEdit = { id: null, tema0: b.dataset.t, tema: b.dataset.t, titulo: '', mensaje: '¡Hola {nombre}! 😊 ', enlace: '' };
+      renderContenidos(true); $('#bc-titulo').focus();
+    } else if (act === 'bib-editar') {
+      bibEdit = Object.assign({}, c); renderContenidos(true); $('#bc-titulo').focus();
+    } else if (act === 'bib-cancelar') {
+      bibEdit = null; renderContenidos(true);
+    } else if (act === 'bib-quitar') {
+      const a = (S.archivos || []).find(x => String(x.id) === b.dataset.a);
+      if (!a || !confirm('¿Quitar "' + a.nombre + '"?\n\nSe borra de verdad. Los links que ya mandaste de este archivo dejan de abrir.')) return true;
+      Datos.borrarArchivo(a).then(() => {
+        S.archivos = S.archivos.filter(x => x.id !== a.id); render(); toast('Archivo quitado.');
+      }).catch(e => alert(e.message));
+    }
+    return true;
   }
 
   // ---------- ficha de evento ----------
@@ -4067,7 +4314,7 @@
   // No manda nada a ningún servidor: son respuestas escritas aquí mismo, que
   // se buscan por palabras. Si no encuentra nada, ofrece preguntarle a quien
   // administra el sistema por WhatsApp.
-  const AYUDA = [{"p": "¿Cómo le mando a un cliente su enlace de pago?","k": "pago enlace link liga portal cobrar transferencia comprobante mandar enviar whatsapp","r": "Hay dos caminos:\n\n1) Si ya es reservación: entra a Reservas, toca la reservación y arriba, junto a \"Escribirle por WhatsApp\", está el botón Enlace de pago. Al tocarlo se copia solo; pégalo en WhatsApp.\n\n2) Si apenas le cotizaste: ve al Cotizador, arma la cotización y hasta abajo toca \"Generar el enlace para compartir\".\n\nEn ese enlace el cliente ve su saldo, a dónde transferir, las políticas y puede subirte su comprobante."},{"p": "¿Para qué sirve el Cotizador?","k": "cotizador cotizar precio presupuesto cotizacion para que sirve","r": "Para sacar el precio bien hecho sin cuentas a mano: toma el precio de la cabaña, las personas de más, las noches, la temporada, el transporte y las actividades.\n\nY de ahí salen tres cosas:\n• El mensaje listo para pegar en WhatsApp.\n• El enlace con la página del cliente (botón \"Generar el enlace para compartir\").\n• Si eliges un lead arriba, puedes guardarle la cotización en su ficha."},{"p": "Generé un enlace de cotización. ¿Ya aparté la cabaña?","k": "cotizacion borrador aparta bloquea ocupa cabana disponibilidad","r": "No. Una cotización NO aparta la cabaña: aparece en Reservas con la etiqueta \"cotización\" y puedes seguir cotizando esas mismas fechas a otra persona.\n\nLa cabaña se aparta cuando abres esa cotización y tocas \"Convertir en reservación\"."},{"p": "¿Qué quiere decir \"Con saldo\"?","k": "con saldo deben dinero debe cuanto falta numero casilla filtro reservas","r": "Son las reservaciones a las que todavía les falta dinero por cobrar: el total no está cubierto, hayan pagado algo o nada.\n\nEl número de arriba es cuántas son. Tócalo y abajo salen cuáles, con cuánto debe cada una.\n\nDebajo de las casillas siempre hay un renglón que explica la que tienes elegida."},{"p": "¿Cómo hago una reservación nueva?", "k": "reservacion nueva crear apartar cabana registrar reservar huesped como hago", "r": "En Reservas, arriba a la derecha: \"+ Nueva reservación\".\n\nSe abre un formulario cortito: nombre, celular, cabaña, fechas y personas. El total se calcula solo (cabaña, noches, personas de más y temporada) y lo puedes corregir a mano.\n\nMientras llenas te va diciendo si la cabaña está libre esas fechas y si te pasas del cupo. Al darle \"Apartar la cabaña\" se crea la reservación con su checklist, y si ese celular todavía no estaba en el embudo también se registra como lead, para no perder de dónde salió.\n\nEl \"Anticipo que YA pagó\" déjalo en 0 si todavía no te deposita: no es lo que debe, es lo que ya tienes en la mano.\n\nEl otro camino sigue estando: desde el Cotizador, o desde la ficha de un lead con \"Convertir en reservación\"."},{"p": "¿Cómo borro una reservación?","k": "borrar eliminar quitar reservacion reserva cancelar","r": "Abre la reservación en Reservas y baja hasta el final: ahí está \"Borrar esta reservación\". Te pregunta si estás seguro.\n\nOjo: borrarla la quita para siempre, con sus pagos y su checklist. Si el cliente sólo se echó para atrás, es mejor ponerle Estado = Cancelada: así queda el registro de lo que pasó.\n\nSi no te aparece el botón, es que tu usuario no tiene el permiso de borrar."},{"p": "¿Cómo subo las reseñas de Google?","k": "resenas reviews google metas calificaciones estrellas subir capturar","r": "Google todavía no nos las manda solas, se anotan a mano.\n\nVe a Metas. Arriba, debajo del trimestre, está la tarjeta \"Reseñas de Google\" con un campo por mes. Abre tu ficha de Google (busca \"Glamping El Cielo Adventures\" en Google Maps), cuenta cuántas reseñas nuevas te dejaron ese mes, escríbelo y toca \"Guardar las reseñas\".\n\nLa barra del trimestre se actualiza sola con lo que anotes."},{"p": "Cambié una meta y no se guardó","k": "metas no se guarda guardar editar cambiar meta valor","r": "Las metas se editan en Metas, en la tabla \"Todas las metas\" (ya viene abierta), con el botón Editar de cada renglón. Cambia lo que quieras y toca Guardar.\n\nAbajo a la izquierda del panel siempre dice cómo va el guardado: \"Guardando…\" y luego \"Todo guardado\". Si dice otra cosa, avísale a quien administra el sistema."},{"p": "¿Cómo agrego un lead?","k": "lead nuevo agregar registrar cliente prospecto contacto","r": "Desde dos lados, es el mismo formulario:\n• En Hoy, botón \"+ Registrar lead\".\n• En Leads, botón \"+ Agregar lead\".\n\nCon el celular basta. Todo lo demás (nombre, personas, noches, mes) se puede llenar después desde su ficha."},{"p": "¿Para qué es la franja verde de arriba?","k": "franja anuncios avisos barra arriba movimiento letrero recordatorio","r": "Es para que no se olvide lo importante. Va pasando sola en todas las pantallas.\n\nTrae dos cosas: los avisos que tú escribes (Ajustes › Franja de avisos › + Agregar aviso) y lo que el sistema detecta solo ese día: quién llega hoy, qué falta limpiar, el 4x4 sin confirmar y los saldos.\n\nSi le pones fecha a un aviso tuyo, se quita solo al día siguiente. El botón de la derecha la pausa."},{"p": "¿Dónde veo quién cambió algo?","k": "historial cambios quien modifico auditoria registro movimientos","r": "En dos lugares:\n• Ajustes › Historial: todo, con quién lo hizo, a qué hora y qué cambió exactamente.\n• Calendario: toca cualquier día y abajo sale \"Lo que se modificó este día\".\n\nEso lo escribe la base de datos sola, nadie lo puede editar ni borrar desde el panel."},{"p": "¿Dónde veo los pendientes del día?","k": "pendientes tareas plan del dia rutina checklist calendario que hacer","r": "En Plan del día está la lista completa: la rutina diaria, lo que toca ese día de la semana, las tareas de eventos, las publicaciones y el checklist de las estancias.\n\nEn el Calendario, cada día de la semana que viene trae una marca roja con cuántos pendientes quedan; al tocar el día los ves todos y puedes saltar al Plan del día."},{"p": "Llegó un comprobante, ¿dónde lo valido?","k": "comprobante pago validar rechazar bandeja deposito transferencia foto","r": "En Reservas, arriba, aparece la bandeja de comprobantes cuando hay alguno esperando. Ahí ves la foto que subió el cliente, el monto y de qué reservación es.\n\nAl validarlo, el saldo se actualiza solo. Si está mal, lo rechazas y tienes que escribir el motivo: el cliente lo ve en su página."},{"p": "¿Cómo cambio los precios?","k": "precios tarifas cambiar cabaña costo temporada transporte actividades anticipo","r": "En Ajustes › Precios. Ahí están las cabañas, las temporadas, el transporte, las actividades, el porcentaje de anticipo y la plantilla del mensaje de cotización.\n\nLo que cambies se aplica de inmediato al Cotizador. No hay que tocar nada más."},{"p": "¿Cómo subo fotos o un PDF de una cabaña?","k": "fotos pdf archivos subir imagenes cabaña tarifario documento","r": "En Ajustes › Fotos y PDFs. Eliges la cabaña, subes el archivo y te queda un enlace para pegar en WhatsApp.\n\nSe aceptan fotos (JPG, PNG, WEBP, HEIC) y PDF, hasta 25 MB cada uno. La primera foto de cada cabaña es la que ve el cliente en su página de pago.\n\nAhí sólo van cosas que puede ver cualquiera: nunca identificaciones ni comprobantes."},{"p": "¿Qué ve el cliente en su página?","k": "portal cliente huesped pagina pago que ve politicas tours","r": "Su folio, la cabaña, las fechas, cuánto va pagado y cuánto falta, a dónde transferir con botón de copiar, las políticas para aceptar, los tours que tengas encendidos y un botón para subirte su comprobante.\n\nNunca ve tus costos, tu ganancia ni tus notas internas. Y sólo ve SU reservación, ninguna otra."},{"p": "¿Cómo cambio las políticas o enciendo un tour?","k": "politicas tours experiencias portal encender apagar reglas","r": "En Ajustes › Portal del huésped. Arriba están las políticas (la de no devoluciones, la luz solar, el agua del manantial, las mascotas y la de pagar lo que se rompa) y abajo las experiencias.\n\nUna experiencia sólo aparece en la página del cliente si la enciendes ahí."},{"p": "¿Qué hago si alguien del equipo no debe ver el dinero?","k": "permisos equipo usuarios accesos dinero borrar quien puede","r": "En Ajustes › Equipo (sólo lo ve el dueño). Cada persona tiene sus palomitas: leads, reservas, dinero, eventos, metas, embudos, catálogos y borrar.\n\nQuitarle una palomita le esconde esa parte del panel, y además la base de datos se lo impide aunque intente entrar por otro lado."},{"p": "Trabajé desde el celular, ¿se guardó?","k": "celular telefono movil guardar no se guarda internet","r": "Sí. El panel guarda solo unos segundos después de cada cambio y lo avisa abajo a la izquierda: \"Guardando…\" y luego \"Todo guardado\".\n\nSi te cambias de aplicación, igual guarda antes de irse. Lo único importante: espera a ver \"Todo guardado\" antes de cerrar, sobre todo si tienes mala señal."},{"p": "¿Cómo cambio mi contraseña?","k": "contrasena password clave cambiar entrar acceso","r": "Hasta abajo del panel, junto a tu correo, está \"Cambiar mi contraseña\".\n\nSi se te olvidó y no puedes entrar, pídele a quien administra el sistema que te la reponga."},{"p": "¿Cómo anoto a un proveedor y lo que hace?","k": "proveedor proveedores camioneta 4x4 guia limpieza que hace anotar","r": "En Ajustes › Proveedores. En el primer renglón escribes su nombre y debajo, en letra chica, \"qué hace\" (por ejemplo: lleva gente en 4x4 a San José). Los dos se editan ahí mismo.\n\nEn esa misma tabla ves cuántos trabajos lleva, cuánto le has pagado y cuánto se le debe."}];
+  const AYUDA = [{"p": "¿Cómo le mando un video a un prospecto?","k": "video videos contenido contenidos biblioteca mandar compartir subir recuperar prospecto","r": "1) Sube el video en la pestaña Contenidos, en el tema que le toque, con el botón + Video o foto (máximo 50 MB).\n\n2) En Hoy toca Contenidos junto al prospecto. Los que dicen Sugerido van con lo que le interesa.\n\n3) Toca Mandar: se abre WhatsApp con el mensaje y el link del video.\n\nPara que un video salga siempre en un paso, ve a Embudo, abre el paso y palomea el video en Fotos y archivos que van con este mensaje."}, {"p": "¿Cómo le mando a un cliente su enlace de pago?","k": "pago enlace link liga portal cobrar transferencia comprobante mandar enviar whatsapp","r": "Hay dos caminos:\n\n1) Si ya es reservación: entra a Reservas, toca la reservación y arriba, junto a \"Escribirle por WhatsApp\", está el botón Enlace de pago. Al tocarlo se copia solo; pégalo en WhatsApp.\n\n2) Si apenas le cotizaste: ve al Cotizador, arma la cotización y hasta abajo toca \"Generar el enlace para compartir\".\n\nEn ese enlace el cliente ve su saldo, a dónde transferir, las políticas y puede subirte su comprobante."},{"p": "¿Para qué sirve el Cotizador?","k": "cotizador cotizar precio presupuesto cotizacion para que sirve","r": "Para sacar el precio bien hecho sin cuentas a mano: toma el precio de la cabaña, las personas de más, las noches, la temporada, el transporte y las actividades.\n\nY de ahí salen tres cosas:\n• El mensaje listo para pegar en WhatsApp.\n• El enlace con la página del cliente (botón \"Generar el enlace para compartir\").\n• Si eliges un lead arriba, puedes guardarle la cotización en su ficha."},{"p": "Generé un enlace de cotización. ¿Ya aparté la cabaña?","k": "cotizacion borrador aparta bloquea ocupa cabana disponibilidad","r": "No. Una cotización NO aparta la cabaña: aparece en Reservas con la etiqueta \"cotización\" y puedes seguir cotizando esas mismas fechas a otra persona.\n\nLa cabaña se aparta cuando abres esa cotización y tocas \"Convertir en reservación\"."},{"p": "¿Qué quiere decir \"Con saldo\"?","k": "con saldo deben dinero debe cuanto falta numero casilla filtro reservas","r": "Son las reservaciones a las que todavía les falta dinero por cobrar: el total no está cubierto, hayan pagado algo o nada.\n\nEl número de arriba es cuántas son. Tócalo y abajo salen cuáles, con cuánto debe cada una.\n\nDebajo de las casillas siempre hay un renglón que explica la que tienes elegida."},{"p": "¿Cómo hago una reservación nueva?", "k": "reservacion nueva crear apartar cabana registrar reservar huesped como hago", "r": "En Reservas, arriba a la derecha: \"+ Nueva reservación\".\n\nSe abre un formulario cortito: nombre, celular, cabaña, fechas y personas. El total se calcula solo (cabaña, noches, personas de más y temporada) y lo puedes corregir a mano.\n\nMientras llenas te va diciendo si la cabaña está libre esas fechas y si te pasas del cupo. Al darle \"Apartar la cabaña\" se crea la reservación con su checklist, y si ese celular todavía no estaba en el embudo también se registra como lead, para no perder de dónde salió.\n\nEl \"Anticipo que YA pagó\" déjalo en 0 si todavía no te deposita: no es lo que debe, es lo que ya tienes en la mano.\n\nEl otro camino sigue estando: desde el Cotizador, o desde la ficha de un lead con \"Convertir en reservación\"."},{"p": "¿Cómo borro una reservación?","k": "borrar eliminar quitar reservacion reserva cancelar","r": "Abre la reservación en Reservas y baja hasta el final: ahí está \"Borrar esta reservación\". Te pregunta si estás seguro.\n\nOjo: borrarla la quita para siempre, con sus pagos y su checklist. Si el cliente sólo se echó para atrás, es mejor ponerle Estado = Cancelada: así queda el registro de lo que pasó.\n\nSi no te aparece el botón, es que tu usuario no tiene el permiso de borrar."},{"p": "¿Cómo subo las reseñas de Google?","k": "resenas reviews google metas calificaciones estrellas subir capturar","r": "Google todavía no nos las manda solas, se anotan a mano.\n\nVe a Metas. Arriba, debajo del trimestre, está la tarjeta \"Reseñas de Google\" con un campo por mes. Abre tu ficha de Google (busca \"Glamping El Cielo Adventures\" en Google Maps), cuenta cuántas reseñas nuevas te dejaron ese mes, escríbelo y toca \"Guardar las reseñas\".\n\nLa barra del trimestre se actualiza sola con lo que anotes."},{"p": "Cambié una meta y no se guardó","k": "metas no se guarda guardar editar cambiar meta valor","r": "Las metas se editan en Metas, en la tabla \"Todas las metas\" (ya viene abierta), con el botón Editar de cada renglón. Cambia lo que quieras y toca Guardar.\n\nAbajo a la izquierda del panel siempre dice cómo va el guardado: \"Guardando…\" y luego \"Todo guardado\". Si dice otra cosa, avísale a quien administra el sistema."},{"p": "¿Cómo agrego un lead?","k": "lead nuevo agregar registrar cliente prospecto contacto","r": "Desde dos lados, es el mismo formulario:\n• En Hoy, botón \"+ Registrar lead\".\n• En Leads, botón \"+ Agregar lead\".\n\nCon el celular basta. Todo lo demás (nombre, personas, noches, mes) se puede llenar después desde su ficha."},{"p": "¿Para qué es la franja verde de arriba?","k": "franja anuncios avisos barra arriba movimiento letrero recordatorio","r": "Es para que no se olvide lo importante. Va pasando sola en todas las pantallas.\n\nTrae dos cosas: los avisos que tú escribes (Ajustes › Franja de avisos › + Agregar aviso) y lo que el sistema detecta solo ese día: quién llega hoy, qué falta limpiar, el 4x4 sin confirmar y los saldos.\n\nSi le pones fecha a un aviso tuyo, se quita solo al día siguiente. El botón de la derecha la pausa."},{"p": "¿Dónde veo quién cambió algo?","k": "historial cambios quien modifico auditoria registro movimientos","r": "En dos lugares:\n• Ajustes › Historial: todo, con quién lo hizo, a qué hora y qué cambió exactamente.\n• Calendario: toca cualquier día y abajo sale \"Lo que se modificó este día\".\n\nEso lo escribe la base de datos sola, nadie lo puede editar ni borrar desde el panel."},{"p": "¿Dónde veo los pendientes del día?","k": "pendientes tareas plan del dia rutina checklist calendario que hacer","r": "En Plan del día está la lista completa: la rutina diaria, lo que toca ese día de la semana, las tareas de eventos, las publicaciones y el checklist de las estancias.\n\nEn el Calendario, cada día de la semana que viene trae una marca roja con cuántos pendientes quedan; al tocar el día los ves todos y puedes saltar al Plan del día."},{"p": "Llegó un comprobante, ¿dónde lo valido?","k": "comprobante pago validar rechazar bandeja deposito transferencia foto","r": "En Reservas, arriba, aparece la bandeja de comprobantes cuando hay alguno esperando. Ahí ves la foto que subió el cliente, el monto y de qué reservación es.\n\nAl validarlo, el saldo se actualiza solo. Si está mal, lo rechazas y tienes que escribir el motivo: el cliente lo ve en su página."},{"p": "¿Cómo cambio los precios?","k": "precios tarifas cambiar cabaña costo temporada transporte actividades anticipo","r": "En Ajustes › Precios. Ahí están las cabañas, las temporadas, el transporte, las actividades, el porcentaje de anticipo y la plantilla del mensaje de cotización.\n\nLo que cambies se aplica de inmediato al Cotizador. No hay que tocar nada más."},{"p": "¿Cómo subo fotos o un PDF de una cabaña?","k": "fotos pdf archivos subir imagenes cabaña tarifario documento","r": "En Ajustes › Fotos y PDFs. Eliges la cabaña, subes el archivo y te queda un enlace para pegar en WhatsApp.\n\nSe aceptan fotos (JPG, PNG, WEBP, HEIC) y PDF, hasta 25 MB cada uno. La primera foto de cada cabaña es la que ve el cliente en su página de pago.\n\nAhí sólo van cosas que puede ver cualquiera: nunca identificaciones ni comprobantes."},{"p": "¿Qué ve el cliente en su página?","k": "portal cliente huesped pagina pago que ve politicas tours","r": "Su folio, la cabaña, las fechas, cuánto va pagado y cuánto falta, a dónde transferir con botón de copiar, las políticas para aceptar, los tours que tengas encendidos y un botón para subirte su comprobante.\n\nNunca ve tus costos, tu ganancia ni tus notas internas. Y sólo ve SU reservación, ninguna otra."},{"p": "¿Cómo cambio las políticas o enciendo un tour?","k": "politicas tours experiencias portal encender apagar reglas","r": "En Ajustes › Portal del huésped. Arriba están las políticas (la de no devoluciones, la luz solar, el agua del manantial, las mascotas y la de pagar lo que se rompa) y abajo las experiencias.\n\nUna experiencia sólo aparece en la página del cliente si la enciendes ahí."},{"p": "¿Qué hago si alguien del equipo no debe ver el dinero?","k": "permisos equipo usuarios accesos dinero borrar quien puede","r": "En Ajustes › Equipo (sólo lo ve el dueño). Cada persona tiene sus palomitas: leads, reservas, dinero, eventos, metas, embudos, catálogos y borrar.\n\nQuitarle una palomita le esconde esa parte del panel, y además la base de datos se lo impide aunque intente entrar por otro lado."},{"p": "Trabajé desde el celular, ¿se guardó?","k": "celular telefono movil guardar no se guarda internet","r": "Sí. El panel guarda solo unos segundos después de cada cambio y lo avisa abajo a la izquierda: \"Guardando…\" y luego \"Todo guardado\".\n\nSi te cambias de aplicación, igual guarda antes de irse. Lo único importante: espera a ver \"Todo guardado\" antes de cerrar, sobre todo si tienes mala señal."},{"p": "¿Cómo cambio mi contraseña?","k": "contrasena password clave cambiar entrar acceso","r": "Hasta abajo del panel, junto a tu correo, está \"Cambiar mi contraseña\".\n\nSi se te olvidó y no puedes entrar, pídele a quien administra el sistema que te la reponga."},{"p": "¿Cómo anoto a un proveedor y lo que hace?","k": "proveedor proveedores camioneta 4x4 guia limpieza que hace anotar","r": "En Ajustes › Proveedores. En el primer renglón escribes su nombre y debajo, en letra chica, \"qué hace\" (por ejemplo: lleva gente en 4x4 a San José). Los dos se editan ahí mismo.\n\nEn esa misma tabla ves cuántos trabajos lleva, cuánto le has pagado y cuánto se le debe."}];
   /* =========================================================================
      Pregúntale al sistema
      -------------------------------------------------------------------------
@@ -5025,7 +5272,7 @@
     const todos = S.archivos || [];
 
     const grupos = (S.catalogo.cabanas || []).map(c => ({ id: c.id, nombre: c.nombre, lista: archivosDe(c.id) }));
-    const sueltos = todos.filter(a => !a.cabana);
+    const sueltos = todos.filter(a => !a.cabana && !a.contenido);
     if (sueltos.length) grupos.push({ id: '', nombre: 'Sin cabaña (archivos generales)', lista: sueltos });
 
     if (!grupos.length) {
@@ -5161,7 +5408,7 @@
     equipo: 'los permisos de alguien', incidencias: 'un registro de lo que salió mal',
     ajustes: 'un ajuste', checklist_catalogo: 'el catálogo de checklist',
     evento_tareas_catalogo: 'el catálogo de tareas de evento',
-    archivos: 'una foto o PDF de cabaña'
+    archivos: 'un archivo', contenidos: 'un contenido'
   };
   const NOMBRE_CAMPO = {
     nombre: 'nombre', celular: 'celular', personas: 'personas', noches: 'noches',
@@ -5281,6 +5528,7 @@
     ver('#tab-blog', Datos.puedo('catalogos'));
     ver('#tab-leads', Datos.puedo('leads'));
     ver('#tab-hoy', Datos.puedo('leads'));
+    ver('#tab-contenidos', Datos.puedo('leads'));
     // Si la pestaña abierta ya no se puede ver, mandar a una que sí.
     const abierta = document.querySelector('nav.tabs button[aria-selected="true"]');
     if (abierta && abierta.hidden) {
@@ -5294,7 +5542,7 @@
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
     renderReservas(); renderDisponibilidad(); renderBandeja(); renderAnuncios(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
     renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
-    renderPedidos(); renderPortalEd(); renderBlog(); renderEquipoHizo();
+    renderPedidos(); renderPortalEd(); renderBlog(); renderContenidos(); renderEquipoHizo();
     renderRecordatorios(); renderRecordatoriosEd(); acomodarPorPermisos();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
@@ -6214,6 +6462,7 @@
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.tagName === 'INPUT' || b.tagName === 'SELECT') return; // los checkbox y select se atienden en "change"
     const act = b.dataset.act, l = b.dataset.id ? porId(b.dataset.id) : null, ev = b.dataset.id ? evId(b.dataset.id) : null;
+    if (clicContenidos(act, b)) return;
     // confirmaciones de borrado
     if (act === 'rec-wa' || act === 'rec-copiar' || act === 'rec-ver' || act === 'rec-hecho') {
       const parte = String(b.dataset.k || '').split('|');
@@ -6393,7 +6642,7 @@
     }
     if (act === 'arch-todos') {
       const t = linksDe(b.dataset.cab) ||
-                (S.archivos || []).filter(x => !x.cabana).map(x => x.url).join('\n');
+                (S.archivos || []).filter(x => !x.cabana && !x.contenido).map(x => x.url).join('\n');
       if (!t) { toast('Esa cabaña todavía no tiene archivos.'); return; }
       copiar(t).then(ok => toast(ok ? 'Listo, todos los links copiados.'
                                     : 'No se pudo copiar; cópialos uno por uno.'));
@@ -6499,6 +6748,15 @@
           .then(() => { toast('Experiencia borrada.'); return Datos.leerTodo(); })
           .then(nuevo => { if (nuevo) { S = nuevo; render(); } return cargarPortal(); })
           .catch(e => alert(e.message));
+        render(); return;
+      }
+      else if (tipo === 'cont') {
+        const suyos = (S.archivos || []).filter(a => String(a.contenido) === id);
+        Datos.borrarContenido(Number(id), suyos).then(() => {
+          S.contenidos = S.contenidos.filter(c => String(c.id) !== id);
+          S.archivos = S.archivos.filter(a => String(a.contenido) !== id);
+          render(); toast('Contenido borrado.');
+        }).catch(e => alert(e.message));
         render(); return;
       }
       else if (tipo === 'blog') {
@@ -6866,6 +7124,13 @@
       renderPortalEd();
       return;
     }
+    if (e.target.dataset.act === 'bib-subir') {
+      const lista = [...(e.target.files || [])], id = Number(e.target.dataset.c);
+      e.target.value = '';
+      e.target.blur();
+      if (lista.length) subirAContenido(lista, id);
+      return;
+    }
     if (e.target.dataset.act === 'arch-subir') {
       const lista = [...(e.target.files || [])];
       const cab = e.target.dataset.cab;
@@ -7152,6 +7417,13 @@
       S.embudos.push({ id, nombre: v('eb-nombre'), descripcion: v('eb-desc'), activo: true, pasos: base });
       embudoActivo = id; pasoAbierto = null; guardar(); render();
       f.reset(); $('#registro-embudo').hidden = true; toast('Embudo creado. Agrega o edita sus pasos.');
+    } else if (f.id === 'form-contenido') {
+      guardarBorradorBib();
+      const boton = f.querySelector('[type="submit"]'); boton.disabled = true;
+      Datos.guardarContenido(bibEdit.id, bibEdit).then(c => {
+        S.contenidos = S.contenidos.some(y => y.id === c.id) ? S.contenidos.map(y => y.id === c.id ? c : y) : S.contenidos.concat([c]);
+        bibEdit = null; renderContenidos(true); render(); toast('Contenido guardado.');
+      }).catch(err => { boton.disabled = false; alert(err.message); });
     } else if (f.id === 'form-embudo-datos') {
       const emb = embudoDe(f.dataset.id); emb.nombre = v('ed-nombre'); emb.descripcion = v('ed-desc');
       guardar(); render(); toast('Embudo actualizado.');

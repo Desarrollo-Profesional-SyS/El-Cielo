@@ -659,6 +659,11 @@ window.Datos = (function () {
     // En paralelo: tarda lo que la consulta más lenta, no la suma de todas.
     const res = await Promise.all(nombres.map(n => todas(n)));
     nombres.forEach((n, i) => { t[n] = res[i]; });
+    // La biblioteca llega con la migración 029. Si todavía no se corre, el
+    // panel abre igual y la pestaña Contenidos dice qué falta.
+    let contenidos = null;
+    try { contenidos = await todas('contenidos'); }
+    catch (e) { if (!/does not exist|schema cache|could not find/i.test(e.message)) throw e; }
 
     // ids reales, para resolver referencias al guardar
     nombres.forEach(n => {
@@ -933,7 +938,8 @@ window.Datos = (function () {
       nombre: a.nombre || 'archivo', ruta: a.ruta, tipo: a.tipo || 'otro',
       tamano: Number(a.tamano || 0), descripcion: a.descripcion || '',
       orden: a.orden || 0, subidoPor: a.subido_por || '', subidoEn: a.subido_en,
-      url: urlPublica(a.ruta)
+      contenido: a.contenido_id || null, cajon: a.cajon || CAJON,
+      url: urlPublica(a.ruta, a.cajon)
     })).sort((x, y) => (x.orden - y.orden) ||
                        String(x.subidoEn || '').localeCompare(String(y.subidoEn || '')));
 
@@ -974,6 +980,8 @@ window.Datos = (function () {
                 bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
                 publicaciones: publicaciones, cotizaciones: cotizaciones, faq: faq,
                 incidencias: incidencias, historial: historial, archivos: archivos,
+                contenidos: contenidos && contenidos.map(contenidoDe)
+                  .sort((a, b) => (a.orden - b.orden) || (a.id - b.id)),
                 // Los servicios tal cual vienen de la base. El catálogo de arriba
                 // está pensado para el cotizador; esto es para el editor del
                 // portal, que necesita el id real y los campos nuevos.
@@ -1056,10 +1064,10 @@ window.Datos = (function () {
   const TIPOS_ARCHIVO = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp',
                          'image/heic', 'image/heif', 'image/gif', 'application/pdf'];
 
-  function urlPublica(ruta) {
+  function urlPublica(ruta, cajon) {
     if (!ruta) return '';
     const base = String((window.CONFIG || {}).url || '').replace(/\/+$/, '');
-    return base + '/storage/v1/object/public/' + CAJON + '/' +
+    return base + '/storage/v1/object/public/' + (cajon || CAJON) + '/' +
            String(ruta).split('/').map(encodeURIComponent).join('/');
   }
 
@@ -1156,7 +1164,112 @@ window.Datos = (function () {
     }
     // Si esto falla, el archivo queda en el cajón pero ya no aparece en ningún
     // lado. Es preferible a dejar la fila apuntando a un archivo que ya no está.
-    try { await c.storage.from(CAJON).remove([a.ruta]); } catch (e) { /* no pasa nada */ }
+    try { await c.storage.from(a.cajon || CAJON).remove([a.ruta]); } catch (e) { /* no pasa nada */ }
+  }
+
+  /* =========================================================================
+     Biblioteca de contenidos (migración 029)
+     -------------------------------------------------------------------------
+     Se guarda al momento, igual que los archivos. Los videos y las fotos van
+     al cajón "contenidos", que es público como el de las cabañas.
+     ========================================================================= */
+  const CAJON_CONTENIDOS = 'contenidos';
+  const LIMITE_VIDEO = 50 * 1024 * 1024;           // lo máximo del plan gratis de Supabase
+  const MIME_CONTENIDO = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime',
+    webm: 'video/webm', '3gp': 'video/3gpp', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+    png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
+
+  function contenidoDe(x) {
+    return { id: x.id, tema: x.tema, titulo: x.titulo || '', mensaje: x.mensaje || '',
+             enlace: x.enlace || '', orden: x.orden || 0 };
+  }
+
+  async function guardarContenido(id, campos) {
+    const c = cliente();
+    const fila = { tema: campos.tema, titulo: campos.titulo, mensaje: campos.mensaje,
+                   enlace: txt(campos.enlace) };
+    if (!id) { fila.creado_por = correoUsuario || null; fila.orden = 100; }
+    const { data, error } = await (id
+      ? c.from('contenidos').update(fila).eq('id', id)
+      : c.from('contenidos').insert(fila)).select().single();
+    if (error) {
+      // Sin permiso, la base no marca error al cambiar: contesta con cero filas.
+      if (sinPermiso(error) || error.code === 'PGRST116')
+        throw new Error('No tienes permiso para cambiar la biblioteca. Pídele al dueño que te ' +
+                        'marque "Leads" en Ajustes → Equipo.');
+      throw new Error('No se pudo guardar el contenido: ' + error.message);
+    }
+    return contenidoDe(data);
+  }
+
+  async function borrarContenido(id, archivos) {
+    const c = cliente();
+    const { data, error } = await c.from('contenidos').delete().eq('id', id).select('id');
+    if (error && !sinPermiso(error)) throw new Error('No se pudo borrar: ' + error.message);
+    if (error || !data || !data.length)
+      throw new Error('No tienes permiso para borrar contenidos. Pídele al dueño que te marque ' +
+                      '"Borrar" en Ajustes → Equipo.');
+    const rutas = (archivos || []).map(a => a.ruta);
+    if (rutas.length) {
+      try { await c.storage.from(CAJON_CONTENIDOS).remove(rutas); } catch (e) { /* no pasa nada */ }
+    }
+  }
+
+  // Sube con XMLHttpRequest porque es lo único que avisa cuánto lleva: un video
+  // tarda, y sin porcentaje parece que se trabó.
+  async function subirDeContenido(file, contenidoId, avance) {
+    const c = cliente();
+    const ext = (String(file.name || '').match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toLowerCase();
+    const mime = MIME_CONTENIDO[ext] || String(file.type || '').toLowerCase();
+    if (Object.keys(MIME_CONTENIDO).every(k => MIME_CONTENIDO[k] !== mime))
+      throw new Error('"' + file.name + '" no se puede subir. Solo videos (MP4, MOV, WEBM) y ' +
+                      'fotos (JPG, PNG, WEBP).');
+    if (file.size > LIMITE_VIDEO)
+      throw new Error('"' + file.name + '" pesa ' + (file.size / 1048576).toFixed(0) +
+                      ' MB y el máximo son 50 MB. Recórtalo o grábalo en 720p; si es largo, ' +
+                      'súbelo a YouTube o Instagram y pega el enlace en el contenido.');
+    const ses = await c.auth.getSession();
+    const token = ses.data && ses.data.session && ses.data.session.access_token;
+    if (!token) throw new Error('Tu sesión se cerró. Vuelve a entrar al panel.');
+
+    const sello = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    const ruta = 'contenido-' + contenidoId + '/' + sello + '-' + nombreSeguro(file.name);
+    await new Promise((bien, mal) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', String(window.CONFIG.url).replace(/\/+$/, '') + '/storage/v1/object/' +
+                     CAJON_CONTENIDOS + '/' + ruta);
+      x.setRequestHeader('Authorization', 'Bearer ' + token);
+      x.setRequestHeader('apikey', window.CONFIG.key);
+      x.setRequestHeader('Content-Type', mime);
+      x.setRequestHeader('Cache-Control', 'max-age=3600');
+      x.upload.onprogress = e => { if (e.lengthComputable && avance) avance(Math.round(e.loaded / e.total * 100)); };
+      x.onerror = () => mal(new Error('Se cortó el internet al subir "' + file.name + '". Inténtalo otra vez.'));
+      x.onload = () => {
+        if (x.status >= 200 && x.status < 300) return bien();
+        let m = ''; try { m = JSON.parse(x.responseText).message || ''; } catch (e) { m = x.responseText; }
+        mal(new Error(
+          /bucket.*not found/i.test(m) ? 'Falta crear el cajón de videos en Supabase (migración 029).'
+          : /policy|unauthorized/i.test(m) ? 'No tienes permiso para subir videos. Pídele al dueño que te marque "Leads" en Ajustes → Equipo.'
+          : 'No se pudo subir "' + file.name + '": ' + (m || 'error ' + x.status)));
+      };
+      x.send(file);
+    });
+
+    const ins = await c.from('archivos').insert({
+      clave: 'ar' + sello, contenido_id: contenidoId, cajon: CAJON_CONTENIDOS,
+      nombre: String(file.name || 'archivo').slice(0, 120), ruta: ruta,
+      tipo: mime.indexOf('video/') === 0 ? 'video' : 'foto', tamano: file.size,
+      subido_por: correoUsuario || null
+    }).select().single();
+    if (ins.error) {
+      try { await c.storage.from(CAJON_CONTENIDOS).remove([ruta]); } catch (e) { /* ya qué */ }
+      throw new Error('No se pudo guardar "' + file.name + '": ' + ins.error.message);
+    }
+    const a = ins.data;
+    return { id: a.id, clave: a.clave, cabana: null, evento: null, contenido: a.contenido_id,
+             cajon: a.cajon, nombre: a.nombre, ruta: a.ruta, tipo: a.tipo,
+             tamano: Number(a.tamano || 0), descripcion: '', orden: 0,
+             subidoPor: a.subido_por || '', subidoEn: a.subido_en, url: urlPublica(a.ruta, a.cajon) };
   }
 
   async function actualizarArchivo(id, campos) {
@@ -1573,6 +1686,9 @@ window.Datos = (function () {
     subirArchivo: subirArchivo,
     borrarArchivo: borrarArchivo,
     actualizarArchivo: actualizarArchivo,
-    urlArchivo: urlPublica
+    urlArchivo: urlPublica,
+    guardarContenido: guardarContenido,
+    borrarContenido: borrarContenido,
+    subirDeContenido: subirDeContenido
   };
 })();
