@@ -7,7 +7,10 @@
 
    Qué hace: busca la dirección vieja dentro de las páginas, guarda una copia
    de cada archivo que va a tocar y pone la dirección desde donde se abrió.
-   Al terminar se borra solo. No toca la base de datos ni los correos.
+   Si el sitio tiene WordPress, también cambia la dirección en la base MySQL
+   de WordPress (con respaldo), porque si no la portada se regresa sola al
+   dominio viejo. Al terminar se borra solo.
+   No toca la base del panel (Supabase) ni los correos.
    =========================================================================== */
 const VIEJO = 'elcielotamaulipas.org';
 const TIPOS = ['html', 'htm', 'js', 'json', 'xml', 'txt', 'css', 'webmanifest'];
@@ -66,8 +69,10 @@ function buscar($raiz, $nuevo, &$saltados) {
     RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD);
   foreach ($it as $f) {
     $nombre = $f->getFilename();
-    if ($nombre !== '.htaccess' && !in_array(strtolower($f->getExtension()), TIPOS, true)) continue;
-    $rel = substr($f->getPathname(), strlen($raiz) + 1);
+    $rel = str_replace('\\', '/', substr($f->getPathname(), strlen($raiz) + 1));
+    $deWp = $rel === 'wp-config.php' || preg_match('~^wp-content/(themes|mu-plugins)/.+\.php$~', $rel);
+    if (strpos($rel, 'wp-content/cache/') === 0) continue;
+    if (!$deWp && $nombre !== '.htaccess' && !in_array(strtolower($f->getExtension()), TIPOS, true)) continue;
     if ($f->getSize() > TOPE) { $saltados[] = $rel; continue; }
     $t = @file_get_contents($f->getPathname());
     if ($t === false) { $saltados[] = $rel; continue; }
@@ -78,24 +83,112 @@ function buscar($raiz, $nuevo, &$saltados) {
   return $lista;
 }
 
+/* ---- WordPress ---------------------------------------------------------
+   Lee los datos de conexión de wp-config.php sin ejecutarlo. */
+function datosWp($raiz) {
+  $ruta = $raiz . '/wp-config.php';
+  if (!is_file($ruta)) return null;
+  $src = '';
+  foreach (token_get_all((string) file_get_contents($ruta)) as $k)
+    $src .= is_array($k) ? (in_array($k[0], [T_COMMENT, T_DOC_COMMENT], true) ? ' ' : $k[1]) : $k;
+  $lit = '(\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*")';
+  $valor = function ($x) {
+    $d = substr($x, 1, -1);
+    return $x[0] === "'" ? strtr($d, ['\\\\' => '\\', "\\'" => "'"]) : stripcslashes($d);
+  };
+  $c = [];
+  foreach (['DB_NAME', 'DB_USER', 'DB_PASSWORD', 'DB_HOST'] as $n) {
+    if (!preg_match('~define\s*\(\s*[\'"]' . $n . '[\'"]\s*,\s*' . $lit . '~is', $src, $m)) return ['error' => 'no entendí wp-config.php'];
+    $c[$n] = $valor($m[1]);
+  }
+  $c['prefijo'] = preg_match('~\$table_prefix\s*=\s*' . $lit . '~s', $src, $m) ? $valor($m[1]) : 'wp_';
+  if (!preg_match('/^\w+$/', $c['prefijo'])) return ['error' => 'no entendí wp-config.php'];
+  return $c;
+}
+
+function conectarWp($c) {
+  if (isset($c['error'])) return $c['error'];
+  if (!class_exists('mysqli')) return 'este PHP no trae mysqli';
+  mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+  $host = $c['DB_HOST']; $puerto = null; $socket = null;
+  if (preg_match('~^([^:]*):(\d+)?(?::?(/.+))?$~', $host, $m)) {
+    $host = $m[1] ?: 'localhost'; $puerto = empty($m[2]) ? null : (int) $m[2]; $socket = $m[3] ?? null;
+  }
+  try {
+    $db = new mysqli($host, $c['DB_USER'], $c['DB_PASSWORD'], $c['DB_NAME'], $puerto, $socket);
+    $db->set_charset('utf8mb4');
+    return $db;
+  } catch (Throwable $e) { return 'no pude entrar a la base de WordPress (error ' . $e->getCode() . ')'; }
+}
+
+/* WordPress guarda listas en un formato que lleva el largo de cada texto. Se
+   abre, se cambia y se vuelve a guardar; reemplazar a lo bruto lo rompería. */
+function cambiarValor($v, $nuevo, &$n) {
+  if (is_array($v)) {
+    foreach ($v as $k => $x) $v[$k] = cambiarValor($x, $nuevo, $n);
+    return $v;
+  }
+  if (!is_string($v)) return $v;
+  if (preg_match('/^(a|s|O|C):\d+:/', $v)) {
+    if (preg_match('/(^|[;{}])[OC]:\d+:"/', $v)) throw new RuntimeException('objeto');
+    $a = @unserialize($v, ['allowed_classes' => false]);
+    if ($a === false) throw new RuntimeException('dañado');
+    return serialize(cambiarValor($a, $nuevo, $n));
+  }
+  $r = cambiar($v, $nuevo, $k);
+  if ($r === null) throw new RuntimeException('largo');
+  $n += $k;
+  return $r;
+}
+
+function buscarWp($db, $pre, $nuevo, &$omitidos) {
+  $omitidos = 0; $filas = [];
+  foreach ([['options', 'option_id', ['option_value']], ['posts', 'ID', ['post_content', 'post_excerpt']],
+            ['postmeta', 'meta_id', ['meta_value']], ['termmeta', 'meta_id', ['meta_value']],
+            ['term_taxonomy', 'term_taxonomy_id', ['description']]] as $x) {
+    $tabla = $pre . $x[0];
+    if (!$db->query("SHOW TABLES LIKE '" . $db->real_escape_string(addcslashes($tabla, '_%')) . "'")->num_rows) continue;
+    foreach ($x[2] as $col) {
+      $q = $db->query("SELECT `{$x[1]}`, `$col` FROM `$tabla` WHERE `$col` LIKE '%" . VIEJO . "%' OR `$col` LIKE '%.hostingersite.com%'");
+      while ($f = $q->fetch_row()) {
+        $n = 0;
+        try { $r = cambiarValor($f[1], $nuevo, $n); } catch (RuntimeException $e) { $omitidos++; continue; }
+        if ($n) $filas[] = ['tabla' => $tabla, 'llave' => $x[1], 'id' => $f[0], 'columna' => $col, 'antes' => $f[1], 'despues' => $r];
+      }
+    }
+  }
+  return $filas;
+}
+
+$wp = datosWp($raiz); $db = null; $filasWp = []; $errorWp = ''; $omitidos = 0;
+if ($wp) {
+  $db = conectarWp($wp);
+  if (is_string($db)) { $errorWp = $db; $db = null; }
+  else try { $filasWp = buscarWp($db, $wp['prefijo'], $nuevo, $omitidos); }
+  catch (Throwable $e) { $errorWp = 'no pude leer la base de WordPress (error ' . $e->getCode() . ')'; $filasWp = []; }
+}
+$notaWp = $errorWp ? '<p class="nota"><b>Ojo con la portada:</b> ' . h($errorWp) .
+  '. Mientras eso siga así, la portada puede regresarse al dominio viejo. Mándame una captura de esta pantalla.</p>' : '';
+
 $lista = buscar($raiz, $nuevo, $saltados);
 $aviso = $saltados ? '<p class="nota"><b>No pude leer:</b> ' . h(implode(', ', $saltados)) . '</p>' : '';
+$aviso .= $notaWp;
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-  if (!$lista) pagina('No hay nada que cambiar',
+  if (!$lista && !$filasWp && !$errorWp) pagina('No hay nada que cambiar',
     '<p>Ningún archivo menciona la dirección vieja.</p>' . $aviso .
     '<p>Ya puedes borrar <b>cambiar-dominio.php</b> de public_html.</p>');
-  $filas = '';
+  $filas = $filasWp ? '<tr><td>Base de datos de WordPress (registros)</td><td>' . count($filasWp) . '</td></tr>' : '';
   foreach ($lista as $r => $n) $filas .= '<tr><td>' . h($r) . '</td><td>' . $n . '</td></tr>';
   pagina('Cambiar la dirección del sitio',
     '<p>Dirección nueva: <b>' . h($nuevo) . '</b></p><p>Voy a actualizar ' . count($lista) .
-    ' archivos y a guardar antes una copia de cada uno.</p><form method="post"><button>Cambiar a ' . h($nuevo) .
+    ' archivos' . ($filasWp ? ' y ' . count($filasWp) . ' registros de WordPress' : '') . '. Antes guardo una copia de todo lo que cambio.</p><form method="post"><button>Cambiar a ' . h($nuevo) .
     '</button></form>' . $aviso . '<h2>Archivos</h2><table><tr><th>Archivo</th><th>Veces</th></tr>' . $filas . '</table>');
 }
 
 /* La copia va fuera de public_html, para que nadie la abra desde internet. */
 $copia = dirname($raiz) . '/respaldo-dominio-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2));
-if ($lista && !@mkdir($copia, 0700, true))
+if (($lista || $filasWp) && !@mkdir($copia, 0700, true))
   pagina('No cambié nada', '<p>No pude crear la copia de respaldo, así que no toqué ningún archivo. Mándame una captura de esta pantalla.</p>');
 
 $bien = 0; $mal = $saltados;
@@ -111,19 +204,42 @@ foreach ($lista as $rel => $_) {
   $bien++;
 }
 
-$enlaces = '';
+$bienWp = 0;
+if ($filasWp) {
+  $json = json_encode($filasWp, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+  if ($json === false || @file_put_contents($copia . '/wordpress-antes.json', $json) !== strlen($json)) {
+    $errorWp = 'no pude respaldar la base de WordPress, así que no la toqué';
+  } else try {
+    $db->begin_transaction();
+    foreach ($filasWp as $f) {
+      $q = $db->prepare("UPDATE `{$f['tabla']}` SET `{$f['columna']}` = ? WHERE `{$f['llave']}` = ?");
+      $q->bind_param('ss', $f['despues'], $f['id']);
+      $q->execute(); $bienWp++;
+    }
+    $db->commit();
+  } catch (Throwable $e) {
+    try { $db->rollback(); } catch (Throwable $e2) { }
+    $bienWp = 0; $errorWp = 'no pude guardar en la base de WordPress (error ' . $e->getCode() . ')';
+  }
+}
+if ($errorWp) $notaWp = '<p class="nota"><b>Ojo con la portada:</b> ' . h($errorWp) . '. Mándame una captura de esta pantalla.</p>';
+
+$enlaces = is_file($raiz . '/index.php') || is_file($raiz . '/index.html')
+  ? '<tr><td>Portada</td><td><a target="_blank" href="/">Abrir</a></td></tr>' : '';
 foreach (['Página' => ['glamping/index.html', '/glamping/index.html'], 'Panel' => ['panel/index.html', '/panel/'],
           'Cotizaciones' => ['portal/pago.html', '/portal/pago.html'], 'Blog' => ['glamping/blog.html', '/glamping/blog.html'],
           'Fotos' => ['fotos/el-valle.jpg', '/fotos/el-valle.jpg']] as $que => $x)
   $enlaces .= '<tr><td>' . $que . '</td><td>' . (is_file($raiz . '/' . $x[0])
     ? '<a target="_blank" href="' . $x[1] . '">Abrir</a>' : 'No encontré ' . h($x[0])) . '</td></tr>';
 
-$borrado = $mal ? false : @unlink(__FILE__);
-pagina($mal ? 'Faltaron algunos archivos' : 'Listo, tu sitio ya usa ' . $nuevo,
-  '<p>Actualicé <b>' . $bien . '</b> archivos.</p>' .
+$borrado = $mal || $errorWp ? false : @unlink(__FILE__);
+pagina($mal || $errorWp ? 'Casi: faltó una parte' : 'Listo, tu sitio ya usa ' . $nuevo,
+  '<p>Actualicé <b>' . $bien . '</b> archivos' . ($wp ? ' y <b>' . $bienWp . '</b> registros de WordPress' : '') . '.</p>' . $notaWp .
+  ($omitidos ? '<p>' . $omitidos . ' registros de WordPress no se tocaron por su formato.</p>' : '') .
+  ($wp ? '<p class="nota"><b>Si la portada todavía te manda al dominio viejo:</b> borra la caché en Hostinger (Rendimiento) y ábrela en una ventana de incógnito.</p>' : '') .
   ($mal ? '<p class="nota"><b>No pude cambiar:</b> ' . h(implode(', ', $mal)) . '<br>Mándame una captura de esta pantalla.</p>' : '') .
   '<h2>Revisa que abran</h2><table>' . $enlaces . '</table>' .
   '<p class="nota"><b>Falta un paso en el panel:</b> Ajustes › Portal del huésped › “Carpeta donde están las fotos”. Escribe:<br><b>https://' .
   h($nuevo) . '/fotos/</b></p>' .
-  ($lista ? '<p>La copia de los archivos anteriores quedó en <b>' . h(basename($copia)) . '</b>, junto a public_html.</p>' : '') .
-  ($borrado ? '<p>Este archivo ya se borró solo.</p>' : ($mal ? '' : '<p>Borra <b>cambiar-dominio.php</b> de public_html.</p>')));
+  ($lista || $filasWp ? '<p>La copia de lo anterior quedó en <b>' . h(basename($copia)) . '</b>, junto a public_html.</p>' : '') .
+  ($borrado ? '<p>Este archivo ya se borró solo.</p>' : ($mal || $errorWp ? '' : '<p>Borra <b>cambiar-dominio.php</b> de public_html.</p>')));
