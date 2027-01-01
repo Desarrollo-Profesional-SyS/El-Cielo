@@ -1348,6 +1348,29 @@
     .av-hero > .btn { margin: 0; width: 100%; justify-content: center; } .pen, .rg-dos .pen { grid-template-columns: 42px minmax(0, 1fr); align-items: start; padding: 12px 12px 12px 9px; } .it-ico { width: 40px; height: 40px; font-size: 20px; } .it-tx > b { font-size: 17px; } .pen .av-bot { grid-column: 1 / -1; max-width: none; } .pen .av-bot .btn { flex: 1 1 auto; justify-content: center; }
     .it-barra select { flex: 1 1 140px; } .hmov { grid-template-columns: 50px minmax(0, 1fr) auto; } .hmov .q, .hmov .campos { grid-column: 1 / -1; } .reg { grid-template-columns: 1fr; } .rg-tile.fuerte b { font-size: 24px; } .card.tarj { padding: 14px; } .llegada { grid-template-columns: 48px minmax(0, 1fr); } .llegada .sema { grid-column: 2; justify-self: start; } .ficha-estado .btn { margin: 0; }
   }
+  /* plan del día y plan de trabajo */
+  :root { --c-tours: #7A4A1E; --s-tours: #F3E3D0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c-tours: #E0B689; --s-tours: #3A2817; } }
+  :root[data-theme="dark"] { --c-tours: #E0B689; --s-tours: #3A2817; }
+  .o-tours { --c: var(--c-tours); --s: var(--s-tours); }
+  .plan-hoy { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--s); border-radius: 16px; padding: 16px 18px; margin: 14px 0 18px; }
+  .plan-hoy > div:nth-child(2) { flex: 1 1 260px; min-width: 0; } .plan-hoy h3 { margin: 0 0 8px; font-size: 19px; } .plan-hoy p { margin: 8px 0 0; font-size: 14.5px; } .plan-hoy .prog { min-width: 0; }
+  #plan-lista .plan-grupo { background: var(--s); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; } #plan-lista .plan-grupo h3 { color: var(--c); font-size: 17px; text-transform: none; letter-spacing: 0; margin-top: 0; }
+  #plan-lista .plan-item { background: var(--panel); border: 0; border-radius: 12px; padding: 12px; margin-bottom: 8px; font-size: 16px; } #plan-lista .plan-item input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--c); }
+  #plan-lista .plan-item .meta { font-size: 14px; } #plan-lista .plan-item .btn.tiny { min-height: 40px; font-size: 14.5px; padding: 6px 12px; }
+  #plan-prog { height: 14px; }
+  .trab { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin: 14px 0 26px; }
+  .trab-dia { display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 10px; cursor: pointer; min-width: 0; }
+  .trab-dia:hover { border-color: var(--accent); } .trab-dia.hoy { border: 2px solid var(--accent); } .trab-dia h4 { margin: 0; font-size: 16px; } .trab-dia h4 small { display: block; font-weight: 400; } .trab-dia small { color: var(--ink-2); font-size: 13.5px; } .trab-dia .prog { min-width: 0; width: 100%; }
+  .trab-it { background: var(--s); color: var(--c); border-radius: 8px; padding: 6px 8px; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; } .trab-it.ya { text-decoration: line-through; opacity: .75; }
+  .trab-eds { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 14px; } .trab-ed { background: var(--s-rutina); border-radius: 14px; padding: 14px; margin-top: 14px; } .trab-eds .trab-ed { margin: 0; } .trab-ed h4 { margin: 0 0 10px; font-size: 16px; } .trab-ed h4 i { font-style: normal; font-weight: 400; }
+  .trab-ren { display: flex; gap: 8px; margin-bottom: 8px; } .trab-ren input { flex: 1; min-width: 0; min-height: 42px; }
+  button.rg-tile { font: inherit; color: inherit; border: 1px solid var(--line); width: 100%; } button.rg-tile.fuerte { color: #fff; border: 0; }
+  @media (min-width: 900px) { .av-temas { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
+  .chart.fz-hist, .fz-hist { min-width: 0; overflow-x: auto; } #tablero-finanzas > *, #tablero-finanzas .charts > * { min-width: 0; }
+  #vista-operaciones .rg-cab { margin-top: 24px; }
+  @media (max-width: 1100px) { .trab { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+  @media (max-width: 599px) { .trab { grid-template-columns: 1fr; } }
 </style>
 
 </head>
@@ -1375,6 +1398,7 @@
       <div class="logo-caja"><span class="logo" role="img" aria-label="El Cielo Adventures, diversión xtrema"></span></div>
       <button type="button" data-sec="dashboard" aria-pressed="false"><span aria-hidden="true">📊</span>Dashboard</button>
       <button type="button" data-sec="hoy" aria-pressed="false"><span aria-hidden="true">🔔</span>Hoy<i id="sec-n-hoy" hidden></i></button>
+      <button type="button" data-sec="plan" aria-pressed="false"><span aria-hidden="true">📋</span>Plan del día<i id="sec-n-plan" hidden></i></button>
       <button type="button" data-sec="reservas" aria-pressed="false"><span aria-hidden="true">🏡</span>Reservaciones<i id="sec-n-reservas" hidden></i></button>
       <button type="button" data-sec="calendario" aria-pressed="false"><span aria-hidden="true">📅</span>Calendario</button>
       <button type="button" data-sec="prospectos" aria-pressed="false"><span aria-hidden="true">💬</span>Prospectos<i id="sec-n-clientes" hidden></i></button>
@@ -1405,7 +1429,10 @@
       <button role="tab" aria-selected="false" data-sec="dashboard" data-vista="resumen" id="tab-resumen">Dashboard</button>
       <button role="tab" aria-selected="false" data-sec="dashboard" data-vista="tablero" id="tab-tablero">Tablero del mes</button>
       <button role="tab" aria-selected="false" data-sec="hoy" data-vista="avisos" id="tab-avisos">Pendientes</button>
-      <button role="tab" aria-selected="false" data-sec="hoy" data-vista="plan" id="tab-plan">Plan del día <span class="cnt ok" id="cnt-plan">0</span></button>
+      <button role="tab" aria-selected="false" data-sec="plan" data-vista="plan" id="tab-plan">Plan del día <span class="cnt ok" id="cnt-plan">0</span></button>
+      <button role="tab" aria-selected="false" data-sec="plan" data-vista="trabajo" id="tab-trabajo">Plan de trabajo</button>
+      <button role="tab" aria-selected="false" data-sec="plan" data-vista="publicaciones" id="tab-publicaciones">Publicaciones</button>
+      <button role="tab" aria-selected="false" data-sec="plan" data-vista="errores" id="tab-errores">Qué salió mal <span class="cnt urge" id="cnt-errores" hidden>0</span></button>
       <button role="tab" aria-selected="false" data-sec="reservas" data-vista="reservas" id="tab-reservas">Reservaciones <span class="cnt" id="cnt-reservas">0</span><span class="cnt urge" id="cnt-reservas-dinero" hidden>0</span></button>
       <button role="tab" aria-selected="false" data-sec="calendario" data-vista="calendario" id="tab-calendario">Calendario</button>
       <button role="tab" aria-selected="false" data-sec="prospectos" data-vista="pipeline" id="tab-pipeline">Cómo van</button>
@@ -1648,15 +1675,24 @@
         <input type="date" id="plan-fecha" style="width:auto">
         <button class="btn small ghost" type="button" data-act="plan-dia" data-n="1" aria-label="Día siguiente">▶</button>
         <button class="btn small" type="button" data-act="plan-hoy">Hoy</button>
-        <button class="btn small" type="button" data-act="rutina-editar">Editar rutina</button>
+        <button class="btn small" type="button" data-act="av-vista" data-v="trabajo">Cambiar la rutina</button>
         <button class="btn primary" type="button" data-act="plan-resumen">Enviar resumen al grupo</button>
       </div>
     </div>
     <div class="prog" id="plan-prog" style="min-width:0;margin-bottom:16px"><b style="width:0"></b></div>
-    <div class="resumen-dia" id="resumen-dia" hidden></div>
-    <div class="card recordar" id="recordatorios" hidden></div>
     <div id="plan-lista"></div>
+    <div class="card recordar" id="recordatorios" hidden></div>
+    <div class="resumen-dia" id="resumen-dia" hidden></div>
     <div class="card equipo-hizo" id="equipo-hizo" hidden></div>
+  </section>
+
+  <section class="vista" id="vista-trabajo" role="tabpanel" aria-labelledby="tab-trabajo" hidden>
+    <div class="head"><div><h2>Plan de trabajo</h2><div class="sub">La semana completa del equipo: qué toca cada día y cuánto va hecho. Toca un día para abrirlo.</div></div></div>
+    <div id="trabajo-cuerpo"></div>
+  </section>
+
+  <section class="vista" id="vista-publicaciones" role="tabpanel" aria-labelledby="tab-publicaciones" hidden>
+    <div class="head"><div><h2>Publicaciones</h2><div class="sub">Lo que toca subir a redes. Cada publicación sale también en el plan de su día.</div></div></div>
     <div class="panel" style="margin-top:22px">
       <h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Calendario de publicaciones <span style="display:flex;gap:6px"><button class="btn small" type="button" data-act="pub-generar">Generar 4 semanas más</button><button class="btn small primary" type="button" data-act="pub-nueva">+ Publicación</button></span></h3>
       <div class="sub" style="margin-bottom:10px">Lunes servicios, miércoles cosas por hacer, viernes flora y fauna, sábado reel, más el lanzamiento de cada evento. Cada publicación aparece en el plan de su día.</div>
@@ -1670,6 +1706,10 @@
       <div id="pub-lista"></div>
     </div>
 
+  </section>
+
+  <section class="vista" id="vista-errores" role="tabpanel" aria-labelledby="tab-errores" hidden>
+    <div class="head"><div><h2>Qué salió mal</h2><div class="sub">Aquí se anotan los problemas para que no se repitan.</div></div></div>
     <div class="panel" style="margin-top:22px">
       <h3 style="margin-top:0">Qué salió mal</h3>
       <p class="sub" style="margin:0 0 14px">Anota aquí lo que no salió bien: una respuesta
@@ -1942,7 +1982,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 22 · 1 ene</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 23 · 1 ene</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -2012,8 +2052,8 @@
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=22"></script>
-<script src="datos.js?v=22"></script>
+<script src="config.js?v=23"></script>
+<script src="datos.js?v=23"></script>
 <script>
 (function () {
   'use strict';
@@ -4553,15 +4593,16 @@
     pedido:          ['El huésped pide un tour', 'otro'],   dueno: ['Se le pregunta al dueño de la cabaña', 'otro'],
     prospecto_nuevo: ['Llega un prospecto', 'otro'],        prospecto_toca: ['Toca su seguimiento del embudo', 'otro'],
     cotizacion:      ['Se hace la cotización', 'otro'],     evento_tarea: ['Vence una tarea de evento', 'otro'],
+    tour:            ['Tour o fogata agendada', 'otro'],
     incidencia:      ['Se anota un problema', 'otro'],      dia: ['Todos los días', 'otro']
   };
   // clave, dibujo, nombre. El color de cada uno está en la hoja de estilos (.o-clave).
   const ORIGENES = [
-    ['prospectos', '💬', 'Prospectos'], ['reservas', '📲', 'Mensajes a huéspedes'], ['transporte', '🚙', 'Transporte 4x4'],
+    ['prospectos', '💬', 'Prospectos'], ['reservas', '📲', 'Mensajes a huéspedes'], ['transporte', '🚙', 'Transporte 4x4'], ['tours', '🐴', 'Tours y fogatas'],
     ['checklist', '🧹', 'Limpieza y checklist'], ['pagos', '💰', 'Pagos y transferencias'], ['post', '⭐', 'Después de la estancia'],
     ['eventos', '🎪', 'Eventos'], ['rutina', '📋', 'Rutina y equipo']
   ];
-  const origenDe = k => ORIGENES.find(o => o[0] === k) || ORIGENES[7];
+  const origenDe = k => ORIGENES.find(o => o[0] === k) || ORIGENES[ORIGENES.length - 1];
   // id, nombre, origen, evento, momento, n, unidad, hora, prioridad, límite (horas), lo demás
   const REGLAS_BASE = [
     ['4x4-contacto', 'Contactar al transportista', 'transporte', 'servicio_4x4', 'ya', 0, 'h', '', 'alta', 24, { cierra: '4x4', plantilla: 'chofer' }],
@@ -4588,6 +4629,9 @@
     ['lead-seguimiento', 'Seguimiento del prospecto', 'prospectos', 'prospecto_toca', 'despues', 0, 'd', '12:00', 'media', 72, {}],
     ['cotizacion', 'Seguimiento de la cotización', 'prospectos', 'cotizacion', 'despues', 1, 'd', '12:00', 'media', 0, {}],
     ['evento-tarea', 'Tareas de eventos', 'eventos', 'evento_tarea', 'despues', 0, 'd', '09:00', 'media', 15, {}],
+    ['tour-confirmar', 'Confirmar con el guía', 'tours', 'tour', 'antes', 2, 'd', '10:00', 'alta', 24, {}],
+    ['fogata', 'Preparar la leña', 'tours', 'tour', 'antes', 1, 'd', '12:00', 'media', 24, {}],
+    ['tour-pago', 'Pagarle al guía', 'pagos', 'tour', 'despues', 0, 'd', '18:00', 'media', 0, {}],
     ['incidencia', 'Problemas sin resolver', 'checklist', 'incidencia', 'ya', 0, 'h', '', 'media', 0, {}],
     ['rutina', 'Rutina del día', 'rutina', 'dia', 'despues', 0, 'd', '09:00', 'baja', 0, {}],
     ['publicacion', 'Publicaciones del día', 'rutina', 'dia', 'despues', 0, 'd', '10:00', 'baja', 0, {}],
@@ -4720,6 +4764,7 @@
         libre: true, hacer: () => {}, ya: 'Hecho' }, k, [{ x, t }], ahora));
     });
     Object.keys(S.tareas || {}).filter(k => k.indexOf('m:') === 0 && String(S.tareas[k].res || '') === String(r.id) && !S.tareas[k].e).forEach(k => out.push(itemManual(k, ahora)));
+    itemsTours(toursDe(r), r, ahora).forEach(f => out.push(f));
     const conf = out.find(f => f.act === '4x4' && f.nivel <= 1);
     return out.filter(f => !(conf && f.regla && f.regla.cierra === '4x4')).sort(ordenItems);
   }
@@ -4754,6 +4799,7 @@
       const clave = 'o:' + ent; if (tareaDe(clave).e) return;
       out.push(programa(f, clave, [{ x, t: Motor.cuando(x, m[1], z) }], ahora));
     }));
+    itemsTours((S.agenda || []).filter(a => !resDeTour(a)), null, ahora).forEach(f => out.push(f));
     Object.keys(S.tareas || {}).filter(k => k.indexOf('m:') === 0 && !S.tareas[k].e && !(S.tareas[k].res && resId(S.tareas[k].res) && reservaReal(resId(S.tareas[k].res)))).forEach(k => out.push(itemManual(k, ahora)));
     return out;
   }
@@ -4869,7 +4915,7 @@
       filas: av.map((a, i) => ({ k: 'av-' + i, tema: 'tareas', nivel: 2, ico: '📌', t: a.texto, s: a.hasta ? 'hasta el ' + fmtFecha(a.hasta) : '' })) });
 
     const inc = (S.incidencias || []).filter(x => !x.resuelta);
-    tarjeta({ k: 'inc', ico: '⚠️', t: inc.length + (inc.length === 1 ? ' problema sin resolver' : ' problemas sin resolver'), s: '', ir: ['plan', 'Ver el registro'],
+    tarjeta({ k: 'inc', ico: '⚠️', t: inc.length + (inc.length === 1 ? ' problema sin resolver' : ' problemas sin resolver'), s: '', ir: ['errores', 'Ver el registro'],
       filas: inc.map(x => ({ k: 'inc-' + x.id, tema: 'tareas', nivel: x.gravedad === 'grave' ? 0 : 2, ico: '⚠️', t: x.nota || TIPOS_INC[x.tipo] || x.tipo, s: 'del ' + fmtFecha(x.fecha),
         hacer: () => { x.resuelta = true; x.resueltaEn = HOY; x.resueltaPor = USUARIO; }, deshacer: () => { x.resuelta = false; x.resueltaEn = null; x.resueltaPor = ''; }, ya: 'Ya se resolvió' })) });
 
@@ -4992,7 +5038,7 @@
         (urg ? (urg === 1 ? 'cosa urgente' : 'cosas urgentes') : deHoy ? (deHoy === 1 ? 'cosa para hoy' : 'cosas para hoy') : 'Todo al día') + '</h3><p>' +
         (urg ? (deHoy ? 'y ' + deHoy + ' más para hoy' : 'Después de eso, estás al día') : deHoy ? 'Nada urgente' : 'No hay nada que atender hoy') + '</p></div>' +
         '<button type="button" class="btn primary" data-act="it-crear">+ Crear pendiente</button></div>' +
-      (itNuevo ? formPendiente() : '') +
+      (itNuevo ? formPendiente() : '') + tarjetaPlan() +
       '<div class="av-temas" role="group" aria-label="Ver solo un tipo"><button type="button" data-act="av-filtro" data-t="" aria-pressed="' + !itFiltro.o + '"><span>🔔</span><b class="num">' + cuenta('') + '</b><small>Todo</small></button>' +
         ORIGENES.map(o => { const k = cuenta(o[0]); return '<button type="button" class="o-' + o[0] + (k ? '' : ' cero') + '" data-act="av-filtro" data-t="' + o[0] + '" aria-pressed="' + (itFiltro.o === o[0]) + '"><span>' + o[1] + '</span><b class="num">' + k + '</b><small>' + o[2] + '</small></button>'; }).join('') + '</div>' +
       '<div class="it-barra"><div class="rg-chips" role="group" aria-label="Cómo acomodarlos">' + [['tipo', 'Por color'], ['hora', 'Por hora'], ['reserva', 'Por huésped']].map(x => '<button type="button" data-act="it-ver" data-v="' + x[0] + '" aria-pressed="' + (itVer === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
@@ -5261,31 +5307,31 @@
   function renderPipeline() {
     const caja = $('#pipeline-cuerpo'); if (!caja || $('#vista-pipeline').hidden) return;
     const corte = iso(addDays(hoy(), -60)), cot = new Set((S.cotizaciones || []).map(c => String(c.leadId)).concat((S.reservas || []).filter(r => r.borrador && r.leadId).map(r => String(r.leadId))));
-    const vivos = S.leads.filter(l => l.estado === 'activo'), ult = l => String(l.fechaPaso || l.creado || '');
+    const leadsV = S.leads.filter(l => !pipeOrigen || (l.origen || 'Sin anotar') === pipeOrigen), vivos = leadsV.filter(l => l.estado === 'activo'), ult = l => String(l.fechaPaso || l.creado || '');
     const cotizado = l => cot.has(String(l.id)) || (l.seguimientos || []).some(s => s.tipo === 'envio' && (s.paso === '5' || s.paso === '6'));
     const cols = [['Nuevos', 'azul', vivos.filter(l => !l.enviado && l.paso === '1')], ['En conversación', 'verde', vivos.filter(l => !(!l.enviado && l.paso === '1') && !cotizado(l))], ['Cotizados', 'sol', vivos.filter(l => !(!l.enviado && l.paso === '1') && cotizado(l))],
-      ['Reservaron', 'bien', S.leads.filter(l => l.estado === 'reservo' && ult(l) >= corte)], ['No se dio', 'gris', S.leads.filter(l => l.estado === 'cancelado' && ult(l) >= corte)]];
-    caja.innerHTML = '<div class="pipe">' + cols.map((c, i) => { const l = c[2].slice().sort((a, b) => i < 3 ? cmp(a.proxima || '9', b.proxima || '9') : cmp(ult(b), ult(a)));
+      ['Reservaron', 'bien', leadsV.filter(l => l.estado === 'reservo' && ult(l) >= corte)], ['No se dio', 'gris', leadsV.filter(l => l.estado === 'cancelado' && ult(l) >= corte)]];
+    caja.innerHTML = '<div class="it-barra"><button type="button" class="btn primary" data-act="pipe-nuevo">+ Registrar prospecto</button><select data-act="pipe-origen" aria-label="De dónde llegó">' + opciones([['', 'De cualquier lado']].concat([...new Set(S.leads.map(l => l.origen || 'Sin anotar'))].sort().map(x => [x, x])), pipeOrigen) + '</select></div><div class="pipe">' + cols.map((c, i) => { const l = c[2].slice().sort((a, b) => i < 3 ? cmp(a.proxima || '9', b.proxima || '9') : cmp(ult(b), ult(a)));
       return '<section class="pipe-col ' + c[1] + '"><h3>' + c[0] + ' <i>' + l.length + '</i></h3>' + (Datos.puedo('dinero') && i < 4 && suma(l, x => x.monto) ? '<p class="num">' + fmtMonto(suma(l, x => x.monto)) + '</p>' : '') +
         (l.slice(0, 25).map(x => '<button type="button" class="pipe-card" data-act="ficha" data-id="' + h(String(x.id)) + '"><b>' + h(nombreDe(x)) + '</b><small>' + h([x.destino !== 'Sin definir' ? x.destino : '', x.personas ? x.personas + ' personas' : ''].filter(Boolean).join(' · ')) + '</small><small>Paso ' + h(x.paso) + (x.proxima && i < 3 ? ' · ' + (x.proxima < HOY ? '<em>toca desde el ' + fmtFecha(x.proxima) + '</em>' : 'toca el ' + fmtFecha(x.proxima)) : '') + '</small></button>').join('') || '<p class="sub">Nadie aquí.</p>') +
         (l.length > 25 ? '<button type="button" class="btn small" data-act="av-vista" data-v="leads">Ver los ' + l.length + '</button>' : '') + '</section>'; }).join('') + '</div>';
   }
 
   // ---------- finanzas ----------
-  function renderFinanzas() {
+  function renderCobros() {
     const caja = $('#finanzas-cuerpo'); if (!caja || $('#vista-finanzas').hidden || !Datos.puedo('dinero')) return;
-    const vivas = (S.reservas || []).filter(r => reservaReal(r) && r.salida >= iso(addDays(hoy(), -30))), n = numerosDe('mes');
+    const vivas = (S.reservas || []).filter(r => reservaReal(r) && r.salida >= iso(addDays(hoy(), -30))), mes = finMesSel, n = numerosDe('rango', [mes + '-01', finMes(mes)]);
     const items = [].concat.apply([], vivas.map(r => itemsReserva(r, true).filter(f => f.origen === 'pagos'))), cobrar = items.filter(f => f.act === 'saldo'), pagar = items.filter(f => f.act !== 'saldo');
-    const pagos = [].concat.apply([], (S.reservas || []).map(r => (r.pagos || []).map(p => ({ r, p })))).filter(x => String(x.p.fecha || '').slice(0, 7) === MES_ACTUAL).sort((a, b) => cmp(b.p.fecha, a.p.fecha));
+    const pagos = [].concat.apply([], (S.reservas || []).map(r => (r.pagos || []).map(p => ({ r, p })))).filter(x => String(x.p.fecha || '').slice(0, 7) === mes).sort((a, b) => cmp(b.p.fecha, a.p.fecha));
     const debo = suma(S.proveedores || [], p => Math.max(0, cuentasProveedor(p.id).debe));
     const lista = (t, l, nada) => '<div class="card tarj"><h3>' + t + ' <i>' + l.length + '</i></h3>' + (l.map(f => avFilaHtml(f)).join('') || '<div class="vacio">' + nada + '</div>') + '</div>';
-    caja.innerHTML = '<div class="rg-tiles">' + tileRes('🧾', 'Contratado este mes', fmtMonto(n.vendido), n.vivas.length + ' reservas que llegan este mes', 'fuerte k-azul') + tileRes('✅', 'Ya cobrado', fmtMonto(n.cobrado), 'de las reservas de este mes', 'fuerte k-verde') +
+    caja.innerHTML = '<div class="it-barra"><label class="f">Mes<input type="month" data-act="fin-mes" value="' + mes + '"></label></div><div class="rg-tiles">' + tileRes('🧾', 'Contratado en el mes', fmtMonto(n.vendido), n.vivas.length + ' reservas que llegan ese mes', 'fuerte k-azul') + tileRes('✅', 'Ya cobrado', fmtMonto(n.cobrado), 'de las reservas de ese mes', 'fuerte k-verde') +
       tileRes('⏳', 'Por cobrar', fmtMonto(suma(vivas, saldoDe)), 'de todas las reservas vigentes', 'fuerte k-sol') + tileRes('🏦', 'Por pagar', fmtMonto(debo), 'anotado a proveedores', 'fuerte k-naranja') +
       tileRes('📈', 'Te queda', pesos(n.ganancia), n.faltanCostos ? 'faltan costos por capturar' : 'después de costos', 'fuerte k-morado' + (n.ganancia < 0 ? ' mal' : '')) + '</div>' +
       (comprobantes.length ? '<div class="card tarj o-pagos"><h3>Comprobantes por revisar <i>' + comprobantes.length + '</i></h3>' + avTodos.filter(f => String(f.k).indexOf('cmp-') === 0).map(f => avFilaHtml(f)).join('') + '</div>' : '') +
       '<div class="rg-dos">' + lista('Quién te debe', cobrar, 'Nadie debe. 🎉') + lista('A quién le falta que le transfieras', pagar, 'No hay transferencias pendientes.') + '</div>' +
-      '<div class="rg-cab"><h3>Pagos recibidos este mes</h3><button class="btn" data-act="fin-csv">Descargar para Excel</button></div><div class="tabla-wrap"><table class="rg-tabla"><thead><tr><th>Fecha</th><th>Huésped</th><th>Tipo</th><th>Estado</th><th class="r">Monto</th></tr></thead><tbody>' +
-      (pagos.map(x => '<tr class="toca" data-act="ver-reserva" data-id="' + h(String(x.r.id)) + '"><td>' + fmtFecha(x.p.fecha) + '</td><td>' + h(x.r.nombre || 'Sin nombre') + '</td><td>' + h(x.p.tipo || '') + '</td><td>' + (pagoValido(x.p) ? 'Validado' : h(x.p.estado)) + '</td><td class="r num">' + fmtMonto(x.p.monto) + '</td></tr>').join('') || '<tr><td colspan="5">Todavía no entran pagos este mes.</td></tr>') + '</tbody></table></div>' +
+      '<div class="rg-cab"><h3>Pagos recibidos en el mes</h3><button class="btn" data-act="fin-csv">Descargar para Excel</button></div><div class="tabla-wrap"><table class="rg-tabla"><thead><tr><th>Fecha</th><th>Huésped</th><th>Tipo</th><th>Estado</th><th class="r">Monto</th></tr></thead><tbody>' +
+      (pagos.map(x => '<tr class="toca" data-act="ver-reserva" data-id="' + h(String(x.r.id)) + '"><td>' + fmtFecha(x.p.fecha) + '</td><td>' + h(x.r.nombre || 'Sin nombre') + '</td><td>' + h(x.p.tipo || '') + '</td><td>' + (pagoValido(x.p) ? 'Validado' : h(x.p.estado)) + '</td><td class="r num">' + fmtMonto(x.p.monto) + '</td></tr>').join('') || '<tr><td colspan="5">No entraron pagos ese mes.</td></tr>') + '</tbody></table></div>' +
       '<p class="sub">Los costos, las comisiones y los gastos fijos siguen en <button class="enlace" data-act="av-vista" data-v="dinero">Dinero</button>. Los proveedores están en <button class="enlace" data-act="av-vista" data-v="ajustes:proveedores">Configuración</button>.</p>';
     caja._pagos = pagos;
   }
@@ -5294,17 +5340,18 @@
   function renderOperaciones() {
     const caja = $('#operaciones-cuerpo'); if (!caja || $('#vista-operaciones').hidden) return;
     const rs = (S.reservas || []).filter(r => reservaReal(r) && r.salida >= iso(addDays(hoy(), -7)) && r.llegada <= iso(addDays(hoy(), 30))).sort((a, b) => cmp(a.llegada, b.llegada));
-    const todo = [].concat.apply([], rs.map(r => itemsReserva(r, true)));
+    const todo0 = [].concat.apply([], rs.map(r => itemsReserva(r, true))).concat(itemsTours((S.agenda || []).filter(a => a.fecha <= iso(addDays(hoy(), 30)) && !resDeTour(a)), null, Date.now())), gente = [...new Set(todo0.map(f => f.resp))].filter(Boolean), todo = todo0.filter(f => !opResp || f.resp === opResp);
     const sec = (k, ico, t, filtro, nada) => { const l = todo.filter(filtro), ya = l.filter(f => grupoIt(f) <= 2), lu = l.filter(f => grupoIt(f) === 3);
       return '<div class="card tarj o-' + k + '"><h3><span aria-hidden="true">' + ico + '</span>' + t + ' <i>' + l.length + '</i></h3>' + (ya.map(f => avFilaHtml(f)).join('') || '<div class="vacio">' + nada + '</div>') + (lu.length ? avVerMas('op-' + k + t, 'Más adelante: ' + lu.length, lu.map(f => avFilaHtml(f)).join('')) : '') + '</div>'; };
     const ag = (S.agenda || []).filter(a => a.fecha >= HOY && a.fecha <= iso(addDays(hoy(), 30))).sort((a, b) => cmp(a.fecha + (a.hora || ''), b.fecha + (b.hora || '')));
     const inc = (S.incidencias || []).filter(x => !x.resuelta), luz = y => '<td class="c"><span class="luz solo ' + y.c + '"><i aria-hidden="true">' + LUZ[y.c] + '</i>' + h(y.t) + '</span></td>';
-    caja.innerHTML = '<div class="tabla-wrap"><table class="rg-tabla"><thead><tr><th>Estancia</th><th>Fechas</th><th class="c">🚙 4x4</th><th class="c">🧹 Limpieza</th><th class="c">✅ Checklist</th></tr></thead><tbody>' +
+    caja.innerHTML = '<div class="it-barra"><select data-act="op-resp" aria-label="Responsable">' + opciones([['', 'Todas las personas']].concat(gente.map(x => [x, x])), opResp) + '</select></div>' + resumenOperaciones(rs, todo) + '<div class="rg-cab"><h3>Estancia por estancia</h3></div><div class="tabla-wrap"><table class="rg-tabla"><thead><tr><th>Estancia</th><th>Fechas</th><th class="c">🚙 4x4</th><th class="c">🧹 Limpieza</th><th class="c">✅ Checklist</th></tr></thead><tbody>' +
       (rs.map(r => { const l = luces(r); return '<tr class="toca" data-act="ver-reserva" data-id="' + h(String(r.id)) + '"><td><b>' + h(r.nombre || 'Sin nombre') + '</b><small>' + h(nombreCabana(r.cabana)) + (r.hora ? ' · llega ' + h(r.hora) : '') + '</small></td><td>' + fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + '<small>' + h(cuandoEs(r, pendientesDe(r))) + '</small></td>' + luz(l.t4x4) + luz(l.limp) + luz(l.chk) + '</tr>'; }).join('') || '<tr><td colspan="5">Sin estancias en estos días.</td></tr>') + '</tbody></table></div>' +
       '<div class="rg-dos">' + sec('transporte', '🚙', 'Transporte 4x4', f => f.origen === 'transporte', 'Todo el transporte está confirmado.') + sec('checklist', '🧹', 'Limpieza y preparación', f => f.tema === 'limpieza', 'Nada por limpiar.') +
       sec('reservas', '🏚️', 'Cabañas de otros dueños', f => f.act === 'dueno', 'Ningún dueño por confirmar.') + sec('rutina', '✅', 'Lo demás del checklist', f => String(f.act || '').indexOf('chk-') === 0, 'Checklist al día.') +
-      '<div class="card tarj o-eventos"><h3><span aria-hidden="true">🐴</span>Tours y actividades <i>' + ag.length + '</i></h3>' + (ag.map(a => '<div class="pen chica o-eventos"><span class="it-ico">🗓️</span><div class="it-tx"><b>' + h(a.nombre) + (a.personas ? ' · ' + a.personas + ' personas' : '') + '</b><small>' + fmtFecha(a.fecha) + (a.hora ? ' · ' + h(a.hora) : '') + (a.para ? ' · ' + h(a.para) : '') + '</small></div><div class="av-bot"><button class="btn" data-act="cal-dia" data-fecha="' + h(a.fecha) + '">Ver el día</button></div></div>').join('') || '<div class="vacio">Nada agendado.</div>') + '</div>' +
-      '<div class="card tarj o-pagos"><h3><span aria-hidden="true">⚠️</span>Problemas sin resolver <i>' + inc.length + '</i></h3>' + (avTodos.filter(f => String(f.k).indexOf('inc-') === 0).map(f => avFilaHtml(f)).join('') || '<div class="vacio">Ninguno.</div>') + '<button class="btn" data-act="av-vista" data-v="plan">Anotar un problema</button></div></div>';
+      sec('tours', '🐴', 'Tours, guías y fogatas', f => !!f.tour, 'Ningún tour por confirmar.') +
+      '<div class="card tarj o-eventos"><h3><span aria-hidden="true">🗓️</span>Agenda de actividades <i>' + ag.length + '</i></h3>' + (ag.map(a => '<div class="pen chica o-eventos"><span class="it-ico">🗓️</span><div class="it-tx"><b>' + h(a.nombre) + (a.personas ? ' · ' + a.personas + ' personas' : '') + '</b><small>' + fmtFecha(a.fecha) + (a.hora ? ' · ' + h(a.hora) : '') + (a.para ? ' · ' + h(a.para) : '') + '</small></div><div class="av-bot"><button class="btn" data-act="cal-dia" data-fecha="' + h(a.fecha) + '">Ver el día</button></div></div>').join('') || '<div class="vacio">Nada agendado.</div>') + '</div>' +
+      '<div class="card tarj o-pagos"><h3><span aria-hidden="true">⚠️</span>Problemas sin resolver <i>' + inc.length + '</i></h3>' + (avTodos.filter(f => String(f.k).indexOf('inc-') === 0).map(f => avFilaHtml(f)).join('') || '<div class="vacio">Ninguno.</div>') + '<button class="btn" data-act="av-vista" data-v="errores">Anotar un problema</button></div></div>';
   }
 
   // ---------- calendario por semana ----------
@@ -5353,7 +5400,7 @@
       (r.llegada ? '<button class="btn small" data-act="cal-dia" data-fecha="' + h(r.llegada) + '">Agendar uno en el calendario</button>' : '') + '</div>';
   }
   function bloqueDocumentos(r) {
-    const mio = k => k.slice(-String(r.id).length - 1) === '|' + r.id || k.indexOf('|' + r.id + '/') > 0 || String((S.tareas[k] || {}).res || '') === String(r.id), ts = Object.keys(S.tareas || {}).filter(mio);
+    const mio = k => k.slice(-String(r.id).length - 1) === '|' + r.id || k.indexOf('|' + r.id + '/') > 0 || String((S.tareas[k] || {}).res || '') === String(r.id), tt = toursDe(r).map(a => '@' + a.id), ts = Object.keys(S.tareas || {}).filter(k => mio(k) || tt.some(t => k.slice(-t.length) === t));
     const fotos = [].concat.apply([], ts.map(k => (S.tareas[k].ev || []))), mov = [].concat.apply([], ts.map(k => (S.tareas[k].hist || []).map(x => ({ cuando: x.t, quien: x.q, txt: x.a + ' (' + nombreTarea(k, r) + ')' }))));
     const real = String(resIdReal(r)), H = (S.historial || []).filter(x => String(x.reservaId || '') === real && x.tabla !== 'plan_dia').map(x => ({ cuando: x.cuando, quien: x.quien === 'sistema' ? 'Sistema' : NOMBRE_DE(x.quien), txt: x.operacion + ' ' + (NOMBRE_TABLA[x.tabla] || x.tabla) + (histTitulo(x) ? ': ' + histTitulo(x) : '') +
       (x.cambios ? ' · ' + Object.keys(x.cambios).slice(0, 3).map(k => (NOMBRE_CAMPO[k] || k.replace(/_/g, ' ')) + ' ' + valorLegible(x.cambios[k].antes) + ' → ' + valorLegible(x.cambios[k].despues)).join(', ') : '') }));
@@ -5362,7 +5409,7 @@
       '<div class="bloque"><h4>Condiciones aceptadas</h4><div id="ficha-acepta" class="sub">Buscando…</div></div>' +
       '<div class="bloque"><h4>Historial de esta reserva</h4><ul class="it-hist">' + (l.map(x => '<li><b>' + h(cuandoTxt(Date.parse(x.cuando))) + '</b> ' + h(x.quien || '') + ' · ' + h(x.txt) + '</li>').join('') || '<li>Sin movimientos recientes.</li>') + '</ul></div>';
   }
-  const nombreTarea = (k, r) => { const a = k.split('|')[0].slice(2), x = k.indexOf('m:') === 0 ? { nombre: S.tareas[k].t } : reglas().find(y => y.act === a || y.id === a); return (x && x.nombre) || a; };
+  const nombreTarea = (k, r) => { const a = k.split('|')[0].slice(2).split('@')[0], x = k.indexOf('m:') === 0 ? { nombre: S.tareas[k].t } : reglas().find(y => y.act === a || y.id === a); return (x && x.nombre) || a; };
   async function documentosDe(r) {
     let l = []; try { l = await Datos.aceptacionesDe(resIdReal(r)); } catch (e) { l = []; }
     const c = $('#ficha-acepta'); if (!c || fichaDe !== String(r.id)) return;
@@ -5382,6 +5429,82 @@
     else if (act === 'cal-sem') { const base = calSemana || iso(addDays(hoy(), -((hoy().getDay() + 6) % 7))); calSemana = +b.dataset.n ? iso(addDays(parse(base), +b.dataset.n)) : null; renderSemana(); }
     else if (act === 'pago-corregir') { const l = mensajesViejos(); l.forEach(x => x.arregla()); guardar(); render(); toast(l.length + (l.length === 1 ? ' mensaje corregido.' : ' mensajes corregidos.')); }
     else if (act === 'menu') document.body.classList.toggle('menu-abierto');
+    else return false;
+    return true;
+  }
+
+  /* =========================================================================
+     PLAN DEL DÍA Y PLAN DE TRABAJO, a la vista
+     ========================================================================= */
+  // De qué color va cada grupo del plan: el mismo que en Hoy.
+  const colorPlan = l => { const t = (l[0] || {}).tipo, g = (l[0] || {}).grupo;
+    return 'o-' + (t === 'estancia' ? 'checklist' : t === 'lead' ? 'prospectos' : t === 'evento' ? 'eventos' : t === 'publicacion' ? 'post' : g === 'Dinero por revisar' ? 'pagos' : g === 'Huéspedes esperando respuesta' ? 'reservas' : g === 'Sin cerrar' ? 'transporte' : 'rutina'); };
+  const avancePlan = f => { const l = itemsDelDia(f).filter(i => !i.sinCasilla), k = l.filter(i => i.hecho).length; return { n: l.length, k, pct: l.length ? Math.round(100 * k / l.length) : 0 }; };
+  function tarjetaPlan() {
+    const a = avancePlan(HOY), faltan = itemsDelDia(HOY).filter(i => !i.hecho && !i.sinCasilla).slice(0, 3);
+    return '<section class="plan-hoy o-rutina"><span class="it-ico" aria-hidden="true">📋</span><div><h3>Plan del día: ' + a.k + ' de ' + a.n + ' hechas</h3><div class="prog' + (a.n && a.k === a.n ? ' done' : '') + '"><b style="width:' + a.pct + '%"></b></div>' +
+      (faltan.length ? '<p>Sigue: ' + h(faltan.map(i => i.texto).join(' · ')) + '</p>' : '') + '</div>' +
+      '<div class="av-bot"><button type="button" class="btn primary" data-act="av-vista" data-v="plan">Abrir el plan del día</button><button type="button" class="btn" data-act="av-vista" data-v="trabajo">Plan de trabajo</button></div></section>';
+  }
+  let trabSemana = null;
+  const lunesDe = f => iso(addDays(parse(f), -((parse(f).getDay() + 6) % 7)));
+  function renderTrabajo() {
+    const caja = $('#trabajo-cuerpo'); if (!caja || $('#vista-trabajo').hidden) return;
+    if (caja.contains(document.activeElement) && escribiendoAhora()) return;
+    const ini = trabSemana || lunesDe(HOY), ds = [0, 1, 2, 3, 4, 5, 6].map(i => iso(addDays(parse(ini), i))), R = S.rutina;
+    const tipos = [['rutina', 'rutina'], ['publicacion', 'post'], ['evento', 'eventos'], ['estancia', 'checklist']];
+    const dia = d => { const its = itemsDelDia(d).filter(i => !i.sinCasilla), a = avancePlan(d), suyas = its.filter(i => i.grupo !== 'Rutina diaria'), diarias = its.length - suyas.length;
+      return '<button type="button" class="trab-dia' + (d === HOY ? ' hoy' : '') + '" data-act="ir-plan" data-fecha="' + d + '"><h4>' + h(DIAS_SEMANA[wdDe(d)]) + '<small>' + fmtFecha(d) + (d === HOY ? ' · hoy' : '') + '</small></h4>' +
+        '<div class="prog' + (a.n && a.k === a.n ? ' done' : '') + '"><b style="width:' + a.pct + '%"></b></div><small>' + a.k + ' de ' + a.n + ' hechas</small>' +
+(() => { const corto = i => { const q = i.texto.split(' · '), x = q[0].split(':'); return (i.tipo === 'publicacion' ? q[0] : x[0]) + (i.tipo === 'estancia' && q.length > 1 ? ' · ' + primerNombre(q[q.length - 1]) : ''); };
+          const vivas = [].concat.apply([], tipos.map(t => suyas.filter(i => i.tipo === t[0] && !i.hecho).map(i => [t[1], corto(i)]))), ya = suyas.filter(i => i.hecho).length;
+          return vivas.slice(0, 6).map(x => '<span class="trab-it o-' + x[0] + '">' + h(x[1]) + '</span>').join('') + (vivas.length > 6 ? '<small>y ' + (vivas.length - 6) + ' más</small>' : '') + (ya ? '<small>✓ ' + ya + (ya === 1 ? ' ya quedó' : ' ya quedaron') + '</small>' : ''); })() +
+        (diarias ? '<span class="trab-it o-rutina">+ ' + diarias + ' de todos los días</span>' : '') + '</button>'; };
+    const lista = (k, t) => '<section class="trab-ed' + (k === 'diario' ? ' todos' : '') + '"><h4>' + t + ' <i>' + (R[k] || []).length + '</i></h4>' + (R[k] || []).map((x, i) => '<div class="trab-ren"><input value="' + h(x.tarea) + '" data-rut="' + k + '" data-i="' + i + '" aria-label="Tarea"><button type="button" class="btn small ghost" data-act="rutina-del" data-lista="' + k + '" data-i="' + i + '" aria-label="Quitar ' + h(x.tarea) + '">✕</button></div>').join('') +
+      '<form class="trab-ren" data-lista="' + k + '" id="form-rutina-' + k + '"><input placeholder="Nueva tarea" required aria-label="Nueva tarea para ' + t.toLowerCase() + '"><button class="btn small" type="submit">Agregar</button></form></section>';
+    caja.innerHTML = '<div class="it-barra"><button type="button" class="btn" data-act="trab-sem" data-n="-7">◀ Anterior</button><h3>' + fmtFecha(ds[0]) + ' al ' + fmtFecha(ds[6]) + '</h3><button type="button" class="btn" data-act="trab-sem" data-n="7">Siguiente ▶</button><button type="button" class="btn" data-act="trab-sem" data-n="0">Esta semana</button></div>' +
+      '<div class="trab">' + ds.map(dia).join('') + '</div>' +
+      '<div class="rg-cab"><h3>Lo que se repite cada semana</h3></div><p class="sub">Escribe encima para cambiar una tarea. Se guarda sola y aplica desde hoy.</p>' + lista('diario', 'Todos los días') + '<div class="trab-eds">' + [1, 2, 3, 4, 5, 6, 0].map(d => lista(String(d), DIAS_SEMANA[d])).join('') + '</div>';
+  }
+
+  // ---------- tours, guías y fogatas: lo que está en la agenda ----------
+  const esFogata = a => /fogata|le[ñn]a/i.test(a.nombre || '');
+  const resDeTour = a => (S.reservas || []).find(r => reservaReal(r) && toursDe(r).some(x => x.id === a.id)) || null;
+  function itemsTours(lista, r, ahora) {
+    const z = zonaNegocio(), L = reglas(), out = [], ds = Datos.puedo('reservas');
+    if (ds) lista.filter(a => a.fecha >= iso(addDays(hoy(), -7))).forEach(a => L.filter(x => x.evento === 'tour' && x.activa && !x.arch && (x.id === 'fogata') === esFogata(a)).forEach(x => {
+      const k = 'o:' + x.id + '@' + a.id; if (tareaDe(k).e) return;
+      if (a.fecha < HOY && x.id !== 'tour-pago') return;
+      const base = Motor.instante(a.fecha, /^\d\d:\d\d/.test(a.hora || '') ? a.hora.slice(0, 5) : '09:00', z);
+      out.push(programa({ k: k.slice(2), res: r ? String(r.id) : null, tema: 'tareas', ico: x.id === 'fogata' ? '🔥' : x.id === 'tour-pago' ? '🏦' : '🐴', tour: a, t: x.nombre + ': ' + a.nombre, origen: x.origen, libre: true, hacer: () => {}, ya: x.id === 'tour-pago' ? 'Ya le pagué' : 'Ya quedó',
+        s: [fmtFecha(a.fecha), a.hora, a.personas ? a.personas + ' personas' : '', r ? '' : a.para ? 'para ' + a.para : ''].filter(Boolean).join(' · ') }, k, [{ x, t: Motor.cuando(x, base, z) }], ahora));
+    }));
+    return out;
+  }
+
+  // ---------- operaciones: cuántos faltan y cuántos ya quedaron ----------
+  let opResp = '';
+  function resumenOperaciones(rs, todo) {
+    const ag = (S.agenda || []).filter(a => a.fecha >= iso(addDays(hoy(), -7)) && a.fecha <= iso(addDays(hoy(), 30))), hecho = (a, id) => tareaDe('o:' + id + '@' + a.id).e === 'hecho';
+    const L = rs.map(r => luces(r)), fila = (ico, t, l, listos) => { const s = l.slice().sort((a, b) => (a.cuando || 9e15) - (b.cuando || 9e15))[0];
+      return '<tr><td><b>' + ico + ' ' + t + '</b></td><td class="c"><span class="luz solo ' + (l.length ? l.some(f => f.nivel === 0) ? 'mal' : 'ojo' : 'bien') + '">' + l.length + '</span></td><td class="c num">' + listos + '</td><td>' + (s ? h(s.t) + '<small>' + h(cuandoTxt(s.cuando)) + ' · ' + h(s.resp) + '</small>' : 'Nada pendiente') + '</td></tr>'; };
+    const tours = ag.filter(a => !esFogata(a)), fog = ag.filter(esFogata);
+    return '<div class="tabla-wrap"><table class="rg-tabla"><thead><tr><th>Servicio</th><th class="c">Pendientes</th><th class="c">Ya quedaron</th><th>Lo que sigue</th></tr></thead><tbody>' +
+      fila('🚙', 'Transporte 4x4', todo.filter(f => f.origen === 'transporte'), L.filter(l => l.t4x4.c === 'bien').length) + fila('🧹', 'Limpieza', todo.filter(f => f.tema === 'limpieza'), L.filter(l => l.limp.c === 'bien').length) +
+      fila('🐴', 'Tours y guías', todo.filter(f => f.tour && f.regla && f.regla.id === 'tour-confirmar'), tours.filter(a => hecho(a, 'tour-confirmar')).length) + fila('🔥', 'Fogatas', todo.filter(f => f.tour && f.regla && f.regla.id === 'fogata'), fog.filter(a => hecho(a, 'fogata')).length) +
+      (Datos.puedo('dinero') ? fila('🏦', 'Pagos a proveedores', todo.filter(f => f.origen === 'pagos' && f.act !== 'saldo'), suma(rs, r => (r.gastos || []).filter(g => g.pagado).length) + tours.filter(a => hecho(a, 'tour-pago')).length) : '') + '</tbody></table></div>';
+  }
+  document.addEventListener('change', e => {
+    const d = e.target.dataset; if (!d) return;
+    if (d.act === 'op-resp') { opResp = e.target.value; renderOperaciones(); }
+    else if (d.act === 'pipe-origen') { pipeOrigen = e.target.value; renderPipeline(); }
+    else if (d.act === 'fin-mes' && e.target.value) { finMesSel = e.target.value; renderCobros(); }
+  });
+  let pipeOrigen = '', finMesSel = MES_ACTUAL;
+  function clicPlan(act, b) {
+    if (act === 'trab-sem') { trabSemana = +b.dataset.n ? iso(addDays(parse(trabSemana || lunesDe(HOY)), +b.dataset.n)) : null; renderTrabajo(); }
+    else if (act === 'pipe-nuevo') { verVista('hoy'); $('#btn-nuevo').click(); }
+    else if (act === 'rg-ver') { resLista = b.dataset.k; resTope = 30; renderResumen(); const t = document.querySelector('.rg-todas'); if (t) t.closest('.tabla-wrap').previousElementSibling.scrollIntoView({ behavior: 'smooth' }); }
     else return false;
     return true;
   }
@@ -5551,9 +5674,11 @@
 
   let resPeriodo = 'mes', resLista = 'todas', resTope = 30, resCabana = '', resDe = MES_ACTUAL + '-01', resA = HOY;
   const mesMas = n => { const d = parse(MES_ACTUAL + '-01'); d.setMonth(d.getMonth() + n); return iso(d).slice(0, 7); };
+  const triIni = () => { const m = +MES_ACTUAL.slice(5) - 1; return MES_ACTUAL.slice(0, 5) + ('0' + (m - m % 3 + 1)).slice(-2); };
   const PERIODOS_RES = {
+    hoy: ['Hoy', () => [HOY, HOY]], semana: ['Esta semana', () => [lunesDe(HOY), iso(addDays(parse(lunesDe(HOY)), 6))]],
     pasado: ['Mes pasado', () => [mesMas(-1), mesMas(-1)]], mes: ['Este mes', () => [MES_ACTUAL, MES_ACTUAL]],
-    sigue: ['Mes que entra', () => [mesMas(1), mesMas(1)]], ano: ['Este año', () => [HOY.slice(0, 4) + '-01', HOY.slice(0, 4) + '-12']],
+    sigue: ['Mes que entra', () => [mesMas(1), mesMas(1)]], tri: ['Trimestre', () => { const a = triIni(), f = parse(a + '-01'); f.setMonth(f.getMonth() + 2); return [a, iso(f).slice(0, 7)]; }], ano: ['Este año', () => [HOY.slice(0, 4) + '-01', HOY.slice(0, 4) + '-12']],
     todo: ['Desde siempre', () => ['0000-00', '9999-99']], rango: ['Elegir fechas', () => [resDe, resA]]
   };
   const suma = (l, f) => l.reduce((a, x) => a + (f(x) || 0), 0);
@@ -5567,14 +5692,15 @@
   // De qué día a qué día va el periodo (los dos se cuentan).
   function limites(per) {
     const [a, b] = PERIODOS_RES[per][1]();
-    return per === 'todo' ? ['0000-00-00', '9999-99-99'] : per === 'rango' ? (a <= b ? [a, b] : [b, a]) : [a + '-01', finMes(b)];
+    return per === 'todo' ? ['0000-00-00', '9999-99-99'] : a.length === 10 ? (a <= b ? [a, b] : [b, a]) : [a + '-01', finMes(b)];
   }
   // El periodo de junto, del mismo tamaño: contra ése se compara.
   function anterior(per) {
     if (per === 'todo') return null;
     const [a, b] = limites(per);
-    if (per === 'rango') { const n = dias(b, a) + 1; return [iso(addDays(parse(a), -n)), iso(addDays(parse(a), -1))]; }
+    if (per === 'rango' || per === 'hoy' || per === 'semana') { const n = dias(b, a) + 1; return [iso(addDays(parse(a), -n)), iso(addDays(parse(a), -1))]; }
     if (per === 'ano') { const y = String(+a.slice(0, 4) - 1); return [y + '-01-01', y + '-12-31']; }
+    if (per === 'tri') { const t = parse(a); t.setMonth(t.getMonth() - 3); return [iso(t), iso(addDays(parse(a), -1))]; }
     const d = parse(a); d.setMonth(d.getMonth() - 1); const m = iso(d).slice(0, 7); return [m + '-01', finMes(m)];
   }
   function numerosDe(per, lim, cab) {
@@ -5605,12 +5731,12 @@
     const metas = (S.metas || []).filter(m => (m.periodo === 'mes' && m.desde === MES_ACTUAL) || (m.periodo === 'trimestre' && trimestreDe(m.desde) === T_ACTUAL)).filter(m => Datos.puedo('dinero') || m.indicador !== 'ingresos');
     return '<div class="av-hero ' + (urg.length ? 'mal' : hoyN ? 'ojo' : 'bien') + '"><b class="num">' + (urg.length || hoyN || '✓') + '</b><div><h3>' + (urg.length ? (urg.length === 1 ? 'cosa urgente' : 'cosas urgentes') : hoyN ? (hoyN === 1 ? 'cosa para hoy' : 'cosas para hoy') : 'Todo al día') + '</h3><p>' +
         h(urg.slice(0, 2).map(f => { const r = f.res && resId(f.res); return f.t + (r ? ' (' + primerNombre(r.nombre) + ')' : ''); }).join(' · ') + (urg.length > 2 ? ' · y ' + (urg.length - 2) + ' más' : '')) + '</p></div><button type="button" class="btn primary" data-act="av-vista" data-v="avisos">Ver lo de hoy</button></div>' +
-      '<div class="rg-dos"><div class="card tarj o-reservas"><h3><span aria-hidden="true">🏡</span>En la cabaña y próximas llegadas</h3>' + (prox.map(r => { const s = semaforo(r), d = parse(r.llegada);
+      tarjetaPlan() + '<div class="rg-dos"><div class="card tarj o-reservas"><h3><span aria-hidden="true">🏡</span>En la cabaña y próximas llegadas</h3>' + (prox.map(r => { const s = semaforo(r), d = parse(r.llegada);
         return '<button type="button" class="llegada" data-act="ver-reserva" data-id="' + h(String(r.id)) + '"><time>' + d.getDate() + '<small>' + h(d.toLocaleDateString('es-MX', { month: 'short' })) + '</small></time><div><b>' + h(r.nombre || 'Sin nombre') + '</b><small>' + h(nombreCabana(r.cabana)) + ' · ' + h(cuandoEs(r, pendientesDe(r))) + (r.personas ? ' · ' + r.personas + ' personas' : '') + '</small></div><span class="sema ' + s[0] + '">' + h(s[1]) + '</span></button>'; }).join('') || '<div class="vacio">No hay llegadas próximas.</div>') + '</div>' +
       '<div class="card tarj o-eventos"><h3><span aria-hidden="true">🎯</span>Metas</h3><div class="metas-mini">' + (metas.map(m => { const av = avanceMeta(m), p = m.meta ? Math.min(100, Math.round(100 * av / m.meta)) : 0, $$ = x => m.indicador === 'ingresos' ? fmtMonto(x) : x;
         return '<div class="m"><span>' + h(INDICADORES[m.indicador] || m.indicador) + (m.periodo === 'trimestre' ? ' (trimestre)' : '') + '</span><b class="num">' + $$(av) + ' de ' + $$(m.meta) + '</b><div class="prog' + (p >= 100 ? ' done' : '') + '"><b style="width:' + p + '%"></b></div></div>'; }).join('') || '<div class="vacio">Sin metas para este mes.</div>') + '</div><button class="btn" data-act="av-vista" data-v="metas" style="margin-top:14px">Abrir metas</button></div></div>';
   }
-  const tileRes = (ico, t, v, s, cls, comp) => '<div class="rg-tile ' + (cls || '') + '"><span aria-hidden="true">' + ico + '</span><small>' + h(t) + '</small><b class="num">' + h(String(v)) + '</b><em>' + h(s || '') + (comp || '') + '</em></div>';
+  const tileRes = (ico, t, v, s, cls, comp, ir) => (ir ? '<button type="button" ' + (ir.indexOf('v:') === 0 ? 'data-act="av-vista" data-v="' + ir.slice(2) : 'data-act="rg-ver" data-k="' + ir) + '"' : '<div') + ' class="rg-tile ' + (cls || '') + '"><span aria-hidden="true">' + ico + '</span><small>' + h(t) + '</small><b class="num">' + h(String(v)) + '</b><em>' + h(s || '') + (comp || '') + '</em>' + (ir ? '</button>' : '</div>');
 
   // Los cuatro de diario, arriba de los avisos.
   function numerosRapidos() {
@@ -5624,7 +5750,8 @@
 
   const RES_LISTAS = {
     todas: ['Todas', () => true], pendientes: ['Con algo pendiente', r => { const l = luces(r); return LUZ_NOMBRE.some(x => l[x[0]] && (l[x[0]].c === 'mal' || l[x[0]].c === 'ojo')); }],
-    deben: ['Deben dinero', r => reservaReal(r) && saldoDe(r) > 0], porllegar: ['Por llegar', r => reservaReal(r) && r.llegada >= HOY], yafueron: ['Ya se fueron', r => reservaReal(r) && r.salida < HOY]
+    deben: ['Deben dinero', r => reservaReal(r) && saldoDe(r) > 0], porllegar: ['Por llegar', r => reservaReal(r) && r.llegada >= HOY], yafueron: ['Ya se fueron', r => reservaReal(r) && r.salida < HOY],
+    con4x4: ['Con 4x4', r => reservaReal(r) && !!r.ocupaTransporte], contour: ['Con tour', r => reservaReal(r) && toursDe(r).length > 0], cotiz: ['Cotizaciones', r => r.borrador && r.estado !== 'cancelada'], canceladas: ['Canceladas', r => r.estado === 'cancelada' && !r.borrador]
   };
   function renderResumen() {
     const caja = $('#resumen-cuerpo');
@@ -5636,16 +5763,16 @@
       '<button type="button" data-act="' + act + '" data-k="' + k + '" aria-pressed="' + (k === sel) + '">' + o[k][0] + '</button>').join('') + '</div>';
 
     const tiles = '<div class="rg-tiles">' +
-      tileRes('🏡', 'Reservas', n.vivas.length, n.noches + ' noches · ' + n.gente + ' personas', 'fuerte k-azul', m ? vsN('vivas') : '') +
-      (ver ? tileRes('💵', 'Vendido', fmtMonto(n.vendido), n.vivas.length ? fmtMonto(Math.round(n.vendido / n.vivas.length)) + ' por reserva' : '', 'fuerte k-verde', vs('vendido')) +
-        tileRes('✅', 'Ya cobrado', fmtMonto(n.cobrado), pc(n.cobrado, n.vendido) + ' de lo vendido', 'fuerte k-agua', vs('cobrado')) +
-        tileRes('⏳', 'Falta cobrar', fmtMonto(n.falta), n.vivas.filter(r => saldoDe(r) > 0).length + ' reservas deben', 'fuerte k-sol') +
-        tileRes('📈', 'Te queda', pesos(n.ganancia), n.faltanCostos ? 'faltan costos por capturar' : pc(n.ganancia, n.vendido) + ' de lo vendido', 'fuerte k-morado', vs('ganancia')) : '') +
-      (n.ocup == null ? '' : tileRes('🛏️', 'Ocupación', n.ocup + ' %', n.ocupTxt, 'fuerte k-naranja', vs('ocup'))) +
-      tileRes('💬', 'Clientes nuevos', n.leads, 'escribieron en el periodo', '', vs('leads')) +
-      tileRes('🤝', 'Ventas cerradas', n.ventas, pc(n.ventas, n.leads) + ' de los que escribieron', '', vs('ventas')) +
-      tileRes('🧾', 'Cotizaciones abiertas', n.cotiz.length, 'no apartan la cabaña') +
-      tileRes('🚫', 'Canceladas', n.canceladas.length, '') + '</div>';
+      tileRes('🏡', 'Reservas', n.vivas.length, n.noches + ' noches · ' + n.gente + ' personas', 'fuerte k-azul', m ? vsN('vivas') : '', 'todas') +
+      (ver ? tileRes('💵', 'Vendido', fmtMonto(n.vendido), n.vivas.length ? fmtMonto(Math.round(n.vendido / n.vivas.length)) + ' por reserva' : '', 'fuerte k-verde', vs('vendido'), 'todas') +
+        tileRes('✅', 'Ya cobrado', fmtMonto(n.cobrado), pc(n.cobrado, n.vendido) + ' de lo vendido', 'fuerte k-agua', vs('cobrado'), 'v:finanzas') +
+        tileRes('⏳', 'Falta cobrar', fmtMonto(n.falta), n.vivas.filter(r => saldoDe(r) > 0).length + ' reservas deben', 'fuerte k-sol', '', 'deben') +
+        tileRes('📈', 'Te queda', pesos(n.ganancia), n.faltanCostos ? 'faltan costos por capturar' : pc(n.ganancia, n.vendido) + ' de lo vendido', 'fuerte k-morado', vs('ganancia'), 'v:dinero') : '') +
+      (n.ocup == null ? '' : tileRes('🛏️', 'Ocupación', n.ocup + ' %', n.ocupTxt, 'fuerte k-naranja', vs('ocup'), 'v:calendario')) +
+      tileRes('💬', 'Clientes nuevos', n.leads, 'escribieron en el periodo', '', vs('leads'), 'v:leads') +
+      tileRes('🤝', 'Ventas cerradas', n.ventas, pc(n.ventas, n.leads) + ' de los que escribieron', '', vs('ventas'), 'v:pipeline') +
+      tileRes('🧾', 'Cotizaciones abiertas', n.cotiz.length, 'no apartan la cabaña', '', '', 'cotiz') +
+      tileRes('🚫', 'Canceladas', n.canceladas.length, 'en el periodo', '', '', 'canceladas') + '</div>';
 
     // mes por mes: los que tengan algo, en orden
     const meses = {}; (S.reservas || []).filter(r => reservaReal(r) && r.llegada && (!resCabana || String(r.cabana) === String(resCabana))).forEach(r => { const m = r.llegada.slice(0, 7); (meses[m] = meses[m] || []).push(r); });
@@ -5765,6 +5892,8 @@
     transporte: x => !x.r.borrador && x.q.faltaTransporte,
     deben:      x => !x.r.borrador && x.q.debe,
     cotizadas:  x => !!x.r.borrador,
+    terminadas: x => reservaReal(x.r) && !!x.r.salida && x.r.salida < HOY,
+    canceladas: x => x.r.estado === 'cancelada' && !x.r.borrador,
     todas:      () => true
   };
   const nombreCabana = id => {
@@ -6087,6 +6216,8 @@
       ['transporte', '4x4 por confirmar', true],
       ['deben',      'Con saldo',         true],
       ['cotizadas',  'Cotizaciones',      false],
+      ['terminadas', 'Terminadas',        false],
+      ['canceladas', 'Canceladas',        false],
       ['todas',      'Todas',             false]
     ];
     // Qué cuenta cada casilla, en palabras: el usuario preguntaba qué era "Con saldo".
@@ -6097,6 +6228,8 @@
       transporte: 'Pidieron camioneta 4x4 y todav\u00eda no se confirma con qui\u00e9n va.',
       deben:      'Reservaciones a las que les falta dinero por cobrar: ya pagaron algo (o nada) y el total no est\u00e1 cubierto.',
       cotizadas:  'Cotizaciones a las que ya les mandaste su p\u00e1gina. No apartan la caba\u00f1a hasta que las confirmes.',
+      terminadas: 'Huéspedes que ya se fueron.',
+      canceladas: 'Reservaciones que se cancelaron. Su información se conserva.',
       todas:      'Absolutamente todas, incluidas las canceladas y las cotizaciones.'
     };
     tab.innerHTML = botones.map(function (b) {
@@ -7680,7 +7813,7 @@
     renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
     renderPedidos(); renderPortalEd(); renderBlog(); renderContenidos(); renderEquipoHizo();
     renderRecordatorios(); renderRecordatoriosEd(); acomodarPorPermisos();
-    renderPipeline(); renderFinanzas(); renderOperaciones(); renderSemana(); renderReglas(); renderPagoViejo();
+    renderPipeline(); renderCobros(); renderTrabajo(); renderOperaciones(); renderSemana(); renderReglas(); renderPagoViejo();
     const f = $('#ficha');
     if (!f.hidden && f.dataset.id) {
       if (f.dataset.tipo === 'reserva') renderReserva(f.dataset.id);
@@ -8489,7 +8622,7 @@
       (S.incidencias || []).filter(x => !x.resuelta).forEach(x =>
         suelto('inc-' + x.id, 'Sin cerrar',
           'Incidencia: ' + (x.nota || TIPOS_INC[x.tipo] || x.tipo),
-          'del ' + fmtFecha(x.fecha) + ' · sigue sin resolver', 'hoy'));
+          'del ' + fmtFecha(x.fecha) + ' · sigue sin resolver', 'errores'));
 
       (S.reservas || []).filter(r => r.borrador).forEach(r =>
         suelto('cot-' + r.id, 'Sin cerrar',
@@ -8526,11 +8659,13 @@
     $('#plan-prog').className = 'prog' + (marcables.length && hechas === marcables.length ? ' done' : '');
     $('#plan-prog').querySelector('b').style.width = (marcables.length ? Math.round(100 * hechas / marcables.length) : 0) + '%';
     const hoyItems = f === HOY ? items : itemsDelDia(HOY);
+    const faltaPlan = hoyItems.filter(i => !i.hecho && !i.sinCasilla).length, sp = $('#sec-n-plan'); if (sp) { sp.textContent = faltaPlan; sp.hidden = !faltaPlan; }
+    const nErr = (S.incidencias || []).filter(x => !x.resuelta).length; $('#cnt-errores').textContent = nErr; $('#cnt-errores').hidden = !nErr;
     $('#cnt-plan').textContent = hoyItems.filter(i => !i.hecho && !i.sinCasilla).length;
     const grupos = [...new Set(items.map(i => i.grupo))];
     $('#plan-lista').innerHTML = grupos.map(g => {
       const ls = items.filter(i => i.grupo === g);
-      return '<section class="plan-grupo"><h3>' + h(g) + '<span>' + ls.filter(i => i.hecho).length + ' de ' + ls.length + '</span></h3>' + ls.map(it => {
+      return '<section class="plan-grupo ' + colorPlan(ls) + '"><h3>' + h(g) + '<span>' + ls.filter(i => i.hecho).length + ' de ' + ls.length + '</span></h3>' + ls.map(it => {
         const idc = 'pl-' + it.clave;
         let meta = it.hecho ? 'hecho' + (it.hora ? ' a las ' + it.hora : '') + (it.por ? ' por ' + it.por : '') : '';
         if (it.tipo === 'evento') meta = (it.vencida && !it.hecho ? 'vencida el ' + fmtFecha(it.ref.limite) : 'vence el ' + fmtFecha(it.ref.limite)) + ' · ' + it.resp + (it.hecho ? ' · hecho' : '');
@@ -8607,7 +8742,7 @@
   // ---------- interacción ----------
   let toastT;
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3600); }
-  const SECCIONES = { dashboard: ['resumen', 'tablero'], hoy: ['avisos', 'plan'], reservas: ['reservas'], calendario: ['calendario'], prospectos: ['pipeline', 'hoy', 'leads', 'contenidos'],
+  const SECCIONES = { dashboard: ['resumen', 'tablero'], hoy: ['avisos'], plan: ['plan', 'trabajo', 'publicaciones', 'errores'], reservas: ['reservas'], calendario: ['calendario'], prospectos: ['pipeline', 'hoy', 'leads', 'contenidos'],
                       finanzas: ['finanzas', 'dinero'], operaciones: ['operaciones'], configuracion: ['ajustes'], embudo: ['embudo'], cotizador: ['cotizador'], metas: ['metas'], eventos: ['eventos'], blog: ['blog'], historial: ['historial'] };
   const seccionDe = v => Object.keys(SECCIONES).find(k => SECCIONES[k].indexOf(v) >= 0) || 'hoy';
   const pantallasDe = sec => SECCIONES[sec].filter(v => !$('#tab-' + v).hidden);
@@ -8624,7 +8759,7 @@
     $('header.top').classList.toggle('en-avisos', v === 'avisos');
     // Estas dos sólo se pintan cuando se ven: hacen muchas cuentas.
     if (v === 'avisos') { cerrarAvison(); renderAvisosGrandes(); } else if (v === 'resumen') renderResumen();
-    else if (v === 'historial') renderHistorial(); else if (v === 'pipeline') renderPipeline(); else if (v === 'finanzas') renderFinanzas(); else if (v === 'operaciones') renderOperaciones();
+    else if (v === 'historial') renderHistorial(); else if (v === 'pipeline') renderPipeline(); else if (v === 'finanzas') renderCobros(); else if (v === 'operaciones') renderOperaciones(); else if (v === 'trabajo') renderTrabajo();
   }
   document.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('button[data-vista]'); if (b) verVista(b.dataset.vista); });
   ['nav.secciones', '.barra'].forEach(q => document.querySelector(q).addEventListener('click', e => {
@@ -8637,7 +8772,7 @@
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.tagName === 'INPUT' || b.tagName === 'SELECT') return; // los checkbox y select se atienden en "change"
     const act = b.dataset.act, l = b.dataset.id ? porId(b.dataset.id) : null, ev = b.dataset.id ? evId(b.dataset.id) : null;
-    if (clicAvisos(act, b) || clicItems(act, b) || clicReglas(act, b) || clicPantallas(act, b) || clicResumen(act, b) || clicContenidos(act, b) || clicDinero(act, b)) return;
+    if (clicAvisos(act, b) || clicItems(act, b) || clicReglas(act, b) || clicPantallas(act, b) || clicPlan(act, b) || clicResumen(act, b) || clicContenidos(act, b) || clicDinero(act, b)) return;
     // confirmaciones de borrado
     if (act === 'rec-wa' || act === 'rec-copiar' || act === 'rec-ver' || act === 'rec-hecho') {
       const parte = String(b.dataset.k || '').split('|');
