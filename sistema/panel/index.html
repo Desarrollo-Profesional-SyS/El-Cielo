@@ -1371,6 +1371,7 @@
   #vista-operaciones .rg-cab { margin-top: 24px; }
   @media (max-width: 1100px) { .trab { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
   @media (max-width: 599px) { .trab { grid-template-columns: 1fr; } }
+  .tour-ren { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); } .tour-ren > div { flex: 1 1 200px; min-width: 0; } .tour-ren small { display: block; color: var(--ink-2); } .tour-ren em { color: var(--c-transporte); font-style: normal; font-weight: 600; } .tour-ren input { width: auto; min-height: 42px; } .tour-ren select { flex: 1 1 200px; min-height: 42px; }
 </style>
 
 </head>
@@ -1982,7 +1983,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 23 · 1 ene</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 24 · 1 ene</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -2052,8 +2053,8 @@
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=23"></script>
-<script src="datos.js?v=23"></script>
+<script src="config.js?v=24"></script>
+<script src="datos.js?v=24"></script>
 <script>
 (function () {
   'use strict';
@@ -3347,7 +3348,7 @@
   function toursDe(r) {
     const quien = llano(r.nombre || '');
     if (!quien || !r.llegada) return [];
-    return (S.agenda || []).filter(a => a.actividadId && llano(a.para || '') === quien &&
+    return (S.agenda || []).filter(a => a.actividadId && (llano(a.para || '') === quien || String(a.id).indexOf('cot-' + r.id + '-') === 0) &&
       a.fecha >= r.llegada && a.fecha <= (r.salida || r.llegada));
   }
 
@@ -5013,6 +5014,7 @@
   // ---------- la pantalla Hoy ----------
   function renderAvisosGrandes() {
     if (motorSella()) guardar();
+    if (pasaTours()) { guardar(); setTimeout(render); }
     avTodos = todosLosItems();
     const n = g => avTodos.filter(f => grupoIt(f) === g).length, urg = n(0), deHoy = n(1);
     const pon = (id, v, rojo) => { const e = $(id); if (e) { e.textContent = v > 99 ? '99+' : v; e.hidden = !v; e.classList.toggle('urge', !!rojo); } };
@@ -5394,11 +5396,6 @@
     if (fichaTab === 'historial') documentosDe(r);
   }
   const avanceIntegral = r => { const l = (r.checklist || []).filter(c => !noAplica(r, c)), k = l.filter(c => c.hecho).length; return { total: l.length, hechas: k, pct: l.length ? Math.round(100 * k / l.length) : 0 }; };
-  function bloqueTours(r) {
-    const l = toursDe(r);
-    return '<div class="bloque"><h4>Tours y actividades</h4>' + (l.map(a => '<div class="chk-item"><span>' + h(a.nombre) + ' · ' + fmtFecha(a.fecha) + (a.hora ? ' · ' + h(a.hora) : '') + '</span><span class="firma">' + (a.personas ? a.personas + ' personas' : '') + '</span></div>').join('') || '<p class="sub">Ninguno agendado a su nombre.</p>') +
-      (r.llegada ? '<button class="btn small" data-act="cal-dia" data-fecha="' + h(r.llegada) + '">Agendar uno en el calendario</button>' : '') + '</div>';
-  }
   function bloqueDocumentos(r) {
     const mio = k => k.slice(-String(r.id).length - 1) === '|' + r.id || k.indexOf('|' + r.id + '/') > 0 || String((S.tareas[k] || {}).res || '') === String(r.id), tt = toursDe(r).map(a => '@' + a.id), ts = Object.keys(S.tareas || {}).filter(k => mio(k) || tt.some(t => k.slice(-t.length) === t));
     const fotos = [].concat.apply([], ts.map(k => (S.tareas[k].ev || []))), mov = [].concat.apply([], ts.map(k => (S.tareas[k].hist || []).map(x => ({ cuando: x.t, quien: x.q, txt: x.a + ' (' + nombreTarea(k, r) + ')' }))));
@@ -5409,7 +5406,7 @@
       '<div class="bloque"><h4>Condiciones aceptadas</h4><div id="ficha-acepta" class="sub">Buscando…</div></div>' +
       '<div class="bloque"><h4>Historial de esta reserva</h4><ul class="it-hist">' + (l.map(x => '<li><b>' + h(cuandoTxt(Date.parse(x.cuando))) + '</b> ' + h(x.quien || '') + ' · ' + h(x.txt) + '</li>').join('') || '<li>Sin movimientos recientes.</li>') + '</ul></div>';
   }
-  const nombreTarea = (k, r) => { const a = k.split('|')[0].slice(2).split('@')[0], x = k.indexOf('m:') === 0 ? { nombre: S.tareas[k].t } : reglas().find(y => y.act === a || y.id === a); return (x && x.nombre) || a; };
+  const nombreTarea = (k, r) => { if (k.indexOf('s:') === 0) return 'Tours cotizados'; const a = k.split('|')[0].slice(2).split('@')[0], x = k.indexOf('m:') === 0 ? { nombre: S.tareas[k].t } : reglas().find(y => y.act === a || y.id === a); return (x && x.nombre) || a; };
   async function documentosDe(r) {
     let l = []; try { l = await Datos.aceptacionesDe(resIdReal(r)); } catch (e) { l = []; }
     const c = $('#ficha-acepta'); if (!c || fichaDe !== String(r.id)) return;
@@ -5472,12 +5469,13 @@
   const resDeTour = a => (S.reservas || []).find(r => reservaReal(r) && toursDe(r).some(x => x.id === a.id)) || null;
   function itemsTours(lista, r, ahora) {
     const z = zonaNegocio(), L = reglas(), out = [], ds = Datos.puedo('reservas');
-    if (ds) lista.filter(a => a.fecha >= iso(addDays(hoy(), -7))).forEach(a => L.filter(x => x.evento === 'tour' && x.activa && !x.arch && (x.id === 'fogata') === esFogata(a)).forEach(x => {
+    // Un tour de una reservación cancelada no avisa.
+    if (ds) lista.filter(a => r || !(S.reservas || []).some(x => !reservaReal(x) && String(a.id).indexOf('cot-' + x.id + '-') === 0)).filter(a => a.fecha >= iso(addDays(hoy(), -7))).forEach(a => L.filter(x => x.evento === 'tour' && x.activa && !x.arch && (x.id === 'fogata') === esFogata(a)).forEach(x => {
       const k = 'o:' + x.id + '@' + a.id; if (tareaDe(k).e) return;
       if (a.fecha < HOY && x.id !== 'tour-pago') return;
       const base = Motor.instante(a.fecha, /^\d\d:\d\d/.test(a.hora || '') ? a.hora.slice(0, 5) : '09:00', z);
       out.push(programa({ k: k.slice(2), res: r ? String(r.id) : null, tema: 'tareas', ico: x.id === 'fogata' ? '🔥' : x.id === 'tour-pago' ? '🏦' : '🐴', tour: a, t: x.nombre + ': ' + a.nombre, origen: x.origen, libre: true, hacer: () => {}, ya: x.id === 'tour-pago' ? 'Ya le pagué' : 'Ya quedó',
-        s: [fmtFecha(a.fecha), a.hora, a.personas ? a.personas + ' personas' : '', r ? '' : a.para ? 'para ' + a.para : ''].filter(Boolean).join(' · ') }, k, [{ x, t: Motor.cuando(x, base, z) }], ahora));
+        s: [fmtFecha(a.fecha), a.hora, a.personas ? a.personas + ' personas' : '', r ? '' : a.para ? 'para ' + a.para : '', a.hora ? '' : 'falta acordar la hora'].filter(Boolean).join(' · ') }, k, [{ x, t: Motor.cuando(x, base, z) }], ahora));
     }));
     return out;
   }
@@ -5507,6 +5505,78 @@
     else if (act === 'rg-ver') { resLista = b.dataset.k; resTope = 30; renderResumen(); const t = document.querySelector('.rg-todas'); if (t) t.closest('.tabla-wrap').previousElementSibling.scrollIntoView({ behavior: 'smooth' }); }
     else return false;
     return true;
+  }
+
+  /* =========================================================================
+     LO COTIZADO PASA SOLO A LA RESERVA
+     Los tours de una cotización se guardan con ella. Cuando se vuelve
+     reservación entran a la agenda una sola vez, con su propio id, así que
+     dos personas con el panel abierto no los duplican.
+     ========================================================================= */
+  const claveCot = rid => 's:cot|' + rid, idCot = (rid, sid) => 'cot-' + rid + '-' + sid;
+  function guardaCotizados(k) {
+    const serv = cot.actividades.map(id => { const a = S.catalogo.actividades.find(x => mismoId(x.id, id)); return a && { id: String(a.id), nombre: a.nombre, personas: cot.personas }; }).filter(Boolean);
+    if (serv.length || (S.tareas || {})[k]) ponTarea(k, { serv, cab: String(cot.cabana), ll: cot.llegada, sa: cot.salida }, serv.length ? 'Se cotizó: ' + serv.map(x => x.nombre).join(', ') : 'La cotización quedó sin tours');
+  }
+  const cotizadosDe = r => tareaDe(claveCot(r.id)).serv || [];
+  // Día sugerido: la fogata, la noche que llegan; un tour, a la mañana siguiente.
+  const diaSugerido = (r, s) => { const m = esFogata(s) ? r.llegada : iso(addDays(parse(r.llegada), 1)); return r.salida && m > r.salida ? r.salida : m; };
+  function agendaTour(r, s, fecha, hora) {
+    S.agenda = S.agenda || []; const id = idCot(r.id, s.id);
+    if (S.agenda.some(a => a.id === id)) return false;
+    S.agenda.push({ id, fecha, actividadId: (S.catalogo.actividades.find(x => mismoId(x.id, s.id)) || {}).id || null, nombre: s.nombre, personas: s.personas || r.personas || 1, hora: hora || '', para: r.nombre || '', nota: '' });
+    return true;
+  }
+  function pasaTours() {
+    if (!Datos.puedo('reservas')) return false;
+    let algo = false;
+    (S.reservas || []).forEach(r => {
+      const k = claveCot(r.id); let e = tareaDe(k);
+      // Se cotizó por WhatsApp a un prospecto y luego se apartó lo mismo.
+      if (!e.serv && r.leadId && reservaReal(r) && r.salida >= HOY) { const l = tareaDe('s:lead|' + r.leadId);
+        if (l.serv && l.serv.length && !l.usada && l.cab === String(r.cabana) && l.ll === r.llegada) { ponTarea('s:lead|' + r.leadId, { usada: String(r.id) }); e = ponTarea(k, { serv: l.serv }, 'Venía en su cotización'); algo = true; } }
+      if (!e.serv || !e.serv.length) return;
+      const mias = (S.agenda || []).filter(a => e.serv.some(s => a.id === idCot(r.id, s.id)));
+      if (r.estado === 'cancelada') {
+        if (!e.pas) return;
+        ponTarea(k, { pas: null, serv: e.serv.map(s => { const a = mias.find(x => x.id === idCot(r.id, s.id)); return a ? Object.assign({}, s, { fecha: a.fecha, hora: a.hora, personas: a.personas }) : Object.assign({}, s, { quitado: true }); }) }, 'Se canceló: sus tours salieron de la agenda');
+        S.agenda = S.agenda.filter(a => mias.indexOf(a) < 0); algo = true; return;
+      }
+      if (!reservaReal(r) || !r.llegada || !r.salida || r.salida < HOY) return;
+      const cabe = f => f && f >= r.llegada && f <= r.salida;
+      if (!e.pas) {
+        const otros = toursDe(r);
+        e.serv.filter(s => !s.quitado && !otros.some(a => mismoId(a.actividadId, s.id))).forEach(s => agendaTour(r, s, cabe(s.fecha) ? s.fecha : diaSugerido(r, s), s.hora));
+        ponTarea(k, { pas: new Date().toISOString() }, 'Sus tours pasaron a la agenda'); algo = true;
+      } else mias.forEach(a => {
+        if (a.para !== (r.nombre || '')) { a.para = r.nombre || ''; algo = true; }
+        if (!cabe(a.fecha)) { a.fecha = diaSugerido(r, a); ponTarea(k, {}, 'Cambió la estancia: ' + a.nombre + ' pasó al ' + fmtFecha(a.fecha)); algo = true; }
+      });
+    });
+    return algo;
+  }
+  function bloqueTours(r) {
+    const puede = Datos.puedo('reservas'), cz = cotizadosDe(r);
+    if (!reservaReal(r)) return '<div class="bloque"><h4>Tours y actividades</h4>' + (cz.map(s => '<div class="chk-item"><span>' + h(s.nombre) + '</span><span class="firma">' + (s.personas ? s.personas + ' personas' : '') + '</span></div>').join('') || '<p class="sub">No se cotizó ninguno.</p>') +
+      (cz.length && r.estado !== 'cancelada' ? '<p class="sub">Cuando la conviertas en reservación, pasan solos a la agenda.</p>' : '') + '</div>';
+    const l = toursDe(r).slice().sort((a, b) => cmp(a.fecha + (a.hora || ''), b.fecha + (b.hora || '')));
+    return '<div class="bloque"><h4>Tours y actividades</h4>' + (l.map(a => '<div class="tour-ren"><div><b>' + h(a.nombre) + '</b><small>' + (a.personas ? a.personas + ' personas' : '') + (a.hora ? '' : ' · <em>falta acordar la hora</em>') + '</small></div>' +
+        ['fecha', 'hora'].map(c => '<input type="' + (c === 'hora' ? 'time' : 'date') + '" data-act="tour-campo" data-res="' + h(String(r.id)) + '" data-id="' + h(String(a.id)) + '" data-c="' + c + '" value="' + h(a[c] || '') + '"' + (c === 'fecha' ? ' min="' + r.llegada + '" max="' + r.salida + '"' : '') + ' aria-label="' + (c === 'hora' ? 'Hora' : 'Día') + ' de ' + h(a.nombre) + '"' + (puede ? '' : ' disabled') + '>').join('') + '</div>').join('') || '<p class="sub">Ninguno agendado a su nombre.</p>') +
+      (puede && r.llegada ? '<div class="tour-ren"><select data-p="tour" aria-label="Agregar un tour">' + opciones([['', 'Agregar un tour…']].concat((S.catalogo.actividades || []).filter(x => !l.some(a => mismoId(a.actividadId, x.id))).map(x => [x.id, x.nombre]))) + '</select><button type="button" class="btn" data-act="tour-mas" data-id="' + h(String(r.id)) + '">Agregar</button></div><p class="sub">Agregar uno aquí no cambia el precio. Si se cobra aparte, cambia también el total de la reserva.</p>' : '') + '</div>';
+  }
+  document.addEventListener('change', e => {
+    const d = e.target.dataset; if (!d || d.act !== 'tour-campo') return;
+    const a = (S.agenda || []).find(x => String(x.id) === d.id), r = resId(d.res); if (!a || !r) return;
+    if (d.c === 'fecha' && !(e.target.value >= r.llegada && e.target.value <= r.salida)) { toast('Escoge un día de su estancia: del ' + fmtFecha(r.llegada) + ' al ' + fmtFecha(r.salida) + '.'); e.target.value = a.fecha; return; }
+    a[d.c] = e.target.value; guardar(); render(); toast('Guardado.');
+  });
+  function clicTours(act, b) {
+    if (act !== 'tour-mas') return false;
+    const r = resId(b.dataset.id), v = b.parentNode.querySelector('[data-p="tour"]').value, a = v && S.catalogo.actividades.find(x => mismoId(x.id, v));
+    if (!r || !a) { toast('Escoge cuál.'); return true; }
+    const sv = { id: String(a.id), nombre: a.nombre, personas: r.personas || 1 };
+    agendaTour(r, sv, diaSugerido(r, sv), '');
+    ponTarea(claveCot(r.id), { serv: cotizadosDe(r).filter(x => !mismoId(x.id, a.id)).concat([sv]), pas: new Date().toISOString() }, 'Se agregó: ' + a.nombre); guardar(); render(); toast('Agregado. Ponle día y hora.'); return true;
   }
 
   function avisoMandado() {
@@ -8772,7 +8842,7 @@
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.tagName === 'INPUT' || b.tagName === 'SELECT') return; // los checkbox y select se atienden en "change"
     const act = b.dataset.act, l = b.dataset.id ? porId(b.dataset.id) : null, ev = b.dataset.id ? evId(b.dataset.id) : null;
-    if (clicAvisos(act, b) || clicItems(act, b) || clicReglas(act, b) || clicPantallas(act, b) || clicPlan(act, b) || clicResumen(act, b) || clicContenidos(act, b) || clicDinero(act, b)) return;
+    if (clicAvisos(act, b) || clicItems(act, b) || clicReglas(act, b) || clicPantallas(act, b) || clicPlan(act, b) || clicTours(act, b) || clicResumen(act, b) || clicContenidos(act, b) || clicDinero(act, b)) return;
     // confirmaciones de borrado
     if (act === 'rec-wa' || act === 'rec-copiar' || act === 'rec-ver' || act === 'rec-hecho') {
       const parte = String(b.dataset.k || '').split('|');
@@ -9163,7 +9233,7 @@
       const tel = lead ? { lada: lead.lada, cel: lead.celular } : normalizar($('#c-tel') ? $('#c-tel').value : '');
       if (!tel) { toast('Escribe un celular de 10 dígitos o elige un lead.'); return; }
       window.open(waLink(tel.lada, tel.cel, $('#c-mensaje').value), '_blank', 'noopener');
-      if (lead) { const nota = 'Cotización enviada: ' + fmtMonto(cotizar(cot).total); yaLoMandaste(nombreDe(lead), () => { log(porId(lead.id) || lead, { tipo: 'envio', paso: lead.paso, nota: nota }); guardar(); toast('Anotado en su historial.'); }, () => toast('No se anotó.')); }
+      if (lead) { guardaCotizados('s:lead|' + lead.id); guardar(); const nota = 'Cotización enviada: ' + fmtMonto(cotizar(cot).total); yaLoMandaste(nombreDe(lead), () => { log(porId(lead.id) || lead, { tipo: 'envio', paso: lead.paso, nota: nota }); guardar(); toast('Anotado en su historial.'); }, () => toast('No se anotó.')); }
     }
     else if (act === 'cot-guardar') {
       const lead = porId(cot.leadId), r = cotizar(cot), c = S.catalogo.cabanas.find(x => mismoId(x.id, cot.cabana));
@@ -9171,6 +9241,7 @@
       if (c && lead.destino === 'Sin definir') lead.destino = c.ubicacion;
       log(lead, { tipo: 'nota', nota: 'Cotización: ' + r.cab.nombre + ', ' + fmtFecha(cot.llegada) + ' al ' + fmtFecha(cot.salida) + ', ' + cot.personas + ' personas, total ' + fmtMonto(r.total) });
       S.cotizaciones.push({ id: nuevoId('cot'), fecha: HOY, leadId: lead.id, cabana: cot.cabana, llegada: cot.llegada, salida: cot.salida, personas: cot.personas, total: r.total });
+      guardaCotizados('s:lead|' + lead.id);
       guardar(); render(); toast('Cotización guardada en el lead: ' + fmtMonto(r.total) + '.');
     }
     else if (act === 'cot-enlace') {
@@ -9194,6 +9265,7 @@
         transporteEstado: '', transporteCon: null, transporteMonto: 0,
         limpiezaHecha: false, limpiezaPor: '', limpiezaEn: null, limpiezaRapida: false, diasLimpiar: null,
         checklist: checklistNuevo(), gastos: [] });
+      guardaCotizados(claveCot(id));
       if (lead) {
         lead.monto = r.total; lead.personas = cot.personas; lead.noches = r.noches;
         log(lead, { tipo: 'nota', nota: 'Se le mand\u00f3 su p\u00e1gina de cotizaci\u00f3n: ' + fmtMonto(r.total) });
