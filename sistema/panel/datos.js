@@ -988,6 +988,17 @@ window.Datos = (function () {
       reglas: Array.isArray(fz.reglas) ? fz.reglas : [], fijos: Array.isArray(fz.fijos) ? fz.fijos : [],
       duenos: fz.duenos || {}, tours: fz.tours || {}, esperadas: fz.esperadas || {},
       reparto: fz.reparto === 'ingreso' ? 'ingreso' : 'igual' } : null;
+    // 1-ene-2027, reglas del dueño: la comisión de quien vende es sobre la utilidad (10 %) y el
+    // 4x4 se vende en 3,000 y cuesta 2,500. Solo llena lo que falta: lo ya capturado se respeta.
+    if (finanzas) finanzas.reglas.forEach(x => {
+      const ene = '2027-01', hay = Object.keys(x.meses || {}).length > 0;
+      if (x.id === 'venta' && !x.tipos && (x.tipo === 'pct' || !hay)) {
+        x.tipos = { [ene]: 'utilidad' }; if (!hay) x.meses = { [ene]: 10 };
+      }
+      if (x.id === 'transporte' && !x.venta) {
+        x.venta = { [ene]: 3000 }; if (!hay) x.meses = { [ene]: 2500 };
+      }
+    });
     if (!veDinero) historial = historial.filter(x => !(x.tabla === 'ajustes' && x.registro === 'finanzas'));
 
     const S = { finanzas: finanzas, avisos: avisos, blog: blog, fotos: fotos,
