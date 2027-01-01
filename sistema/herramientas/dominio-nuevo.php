@@ -3,7 +3,7 @@
    Cambiar el dominio en los archivos del sitio · Glamping El Cielo Adventures
    ---------------------------------------------------------------------------
    Cómo se usa: se sube a public_html, se abre EN EL DOMINIO NUEVO
-   (https://tudominio.com/cambiar-dominio.php) y se toca el botón.
+   (https://tudominio.com/dominio-nuevo.php) y se toca el botón.
 
    Qué hace: busca la dirección vieja dentro de las páginas, guarda una copia
    de cada archivo que va a tocar y pone la dirección desde donde se abrió.
@@ -70,8 +70,10 @@ function buscar($raiz, $nuevo, &$saltados) {
   foreach ($it as $f) {
     $nombre = $f->getFilename();
     $rel = str_replace('\\', '/', substr($f->getPathname(), strlen($raiz) + 1));
-    $deWp = $rel === 'wp-config.php' || preg_match('~^wp-content/(themes|mu-plugins)/.+\.php$~', $rel);
-    if (strpos($rel, 'wp-content/cache/') === 0) continue;
+    $deWp = $rel === 'wp-config.php' || preg_match('~^wp-content/themes/.+\.php$~', $rel);
+    // El programa de WordPress y sus complementos no se tocan: los de Hostinger
+    // traen escrito "hostingersite.com" como parte de su código.
+    if (preg_match('~^(wp-admin|wp-includes|wp-content/(plugins|mu-plugins|cache|litespeed|upgrade[^/]*))/~', $rel)) continue;
     if (!$deWp && $nombre !== '.htaccess' && !in_array(strtolower($f->getExtension()), TIPOS, true)) continue;
     if ($f->getSize() > TOPE) { $saltados[] = $rel; continue; }
     $t = @file_get_contents($f->getPathname());
@@ -177,7 +179,7 @@ $aviso .= $notaWp;
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
   if (!$lista && !$filasWp && !$errorWp) pagina('No hay nada que cambiar',
     '<p>Ningún archivo menciona la dirección vieja.</p>' . $aviso .
-    '<p>Ya puedes borrar <b>cambiar-dominio.php</b> de public_html.</p>');
+    '<p>Ya puedes borrar <b>' . h(basename(__FILE__)) . '</b> de public_html.</p>');
   $filas = $filasWp ? '<tr><td>Base de datos de WordPress (registros)</td><td>' . count($filasWp) . '</td></tr>' : '';
   foreach ($lista as $r => $n) $filas .= '<tr><td>' . h($r) . '</td><td>' . $n . '</td></tr>';
   pagina('Cambiar la dirección del sitio',
@@ -242,4 +244,4 @@ pagina($mal || $errorWp ? 'Casi: faltó una parte' : 'Listo, tu sitio ya usa ' .
   '<p class="nota"><b>Falta un paso en el panel:</b> Ajustes › Portal del huésped › “Carpeta donde están las fotos”. Escribe:<br><b>https://' .
   h($nuevo) . '/fotos/</b></p>' .
   ($lista || $filasWp ? '<p>La copia de lo anterior quedó en <b>' . h(basename($copia)) . '</b>, junto a public_html.</p>' : '') .
-  ($borrado ? '<p>Este archivo ya se borró solo.</p>' : ($mal || $errorWp ? '' : '<p>Borra <b>cambiar-dominio.php</b> de public_html.</p>')));
+  ($borrado ? '<p>Este archivo ya se borró solo.</p>' : ($mal || $errorWp ? '' : '<p>Borra <b>' . h(basename(__FILE__)) . '</b> de public_html.</p>')));
