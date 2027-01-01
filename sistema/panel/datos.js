@@ -76,7 +76,7 @@ window.Datos = (function () {
     '',
     '💵 Total: {total}',
     '🔒 Aparta tu fecha con {anticipo} ({pct} %) por transferencia o depósito; ' +
-      'el resto lo pagas 3 días antes de llegar. No hay reembolsos.',
+      'el resto lo pagas al llegar, por transferencia. No hay reembolsos.',
     '',
     '{fotos}',
     '',
@@ -94,7 +94,7 @@ window.Datos = (function () {
     { p: '¿Se necesita 4x4 para llegar?',
       r: 'Sí 🚙 El camino a San José es de terracería y en temporada de lluvias solo sube camioneta 4x4.\n\nSi no tienes, nosotros te subimos: sale $1,500 el viaje redondo desde Gómez Farías.' },
     { p: '¿Cómo aparto?',
-      r: 'Con un anticipo apartas la fecha, y el resto lo liquidas al llegar 🙌🏽\n\n¿Te paso los datos de pago?' },
+      r: 'Con un anticipo apartas la fecha, y el resto lo liquidas al llegar, por transferencia 🙌🏽\n\n¿Te paso los datos de pago?' },
     { p: '¿Hay señal o internet?',
       r: 'Casi no hay señal, y wifi no tenemos 📵\n\nEs parte de la experiencia: la gente baja diciendo que fue lo mejor. Te recomendamos avisar en casa antes de subir.' },
     { p: '¿Puedo llevar mi mascota?',
@@ -143,6 +143,7 @@ window.Datos = (function () {
      Orden importante: primero lo que otros apuntan (embudos, cabañas, eventos,
      leads) y después lo que apunta a ellos (seguimientos, pagos, inscritos...).
      ========================================================================= */
+  const DIA_TAREAS = '2000-01-01';
   const MAPA = [
     { tabla: 'embudos', conflicto: 'id', devuelve: 'id', indexar: false,
       filas: S => (S.embudos || []).map((e, i) => ({
@@ -411,6 +412,17 @@ window.Datos = (function () {
               extra: { hecho: bool(it.hecho) } });
           });
         });
+        // Lo que pasó con cada recordatorio (reprogramado, no aplica, notas…).
+        // Va en esta misma tabla, con una fecha que nadie usa, para no tocar
+        // la base. Un renglón por tarea: dos personas no se pisan.
+        Object.keys(S.tareas || {}).forEach(k => {
+          const x = S.tareas[k] || {}, ult = (x.hist || [])[(x.hist || []).length - 1] || {};
+          out.push({ clave: DIA_TAREAS + '|' + k,
+            fila: { fecha: DIA_TAREAS, clave: k, hecho: x.e === 'hecho' || x.e === 'na',
+                    hecho_en: x.e ? (ult.t || null) : null, hecho_por: txt(ult.q),
+                    evidencia_texto: JSON.stringify(Object.assign({}, x, { ev: undefined })),
+                    evidencia_archivos: Array.isArray(x.ev) ? x.ev : [] } });
+        });
         return out;
       } },
 
@@ -476,7 +488,9 @@ window.Datos = (function () {
               valor: Array.isArray(S.recordatoriosHechos) ? S.recordatoriosHechos.map(String) : [] } }
         // Comisiones, costos y gastos fijos. Solo viaja si ya se capturó algo
         // y si esta persona puede ver dinero; si no, ni se menciona.
-        ].concat(S.finanzas ? [{ clave: 'finanzas', fila: { clave: 'finanzas', valor: S.finanzas } }] : []);
+        ].concat(S.finanzas ? [{ clave: 'finanzas', fila: { clave: 'finanzas', valor: S.finanzas } }] : [])
+        // Las reglas de recordatorios que se cambiaron. Las de fábrica no se guardan.
+         .concat(S.motor ? [{ clave: 'motor_reglas', fila: { clave: 'motor_reglas', valor: S.motor } }] : []);
       } }
   ];
 
@@ -890,9 +904,14 @@ window.Datos = (function () {
       .forEach(r => { (r.dia === null || r.dia === undefined ? rutina.diario : rutina[r.dia])
                         .push({ id: idDe(r), tarea: r.tarea }); });
 
-    const dias = {};
+    const dias = {}, tareas = {};
     t.plan_dia.forEach(p => {
       const f = String(p.fecha).slice(0, 10);
+      if (f === DIA_TAREAS) {
+        let x = {}; try { x = JSON.parse(p.evidencia_texto || '{}') || {}; } catch (e) { x = {}; }
+        if (Array.isArray(p.evidencia_archivos) && p.evidencia_archivos.length) x.ev = p.evidencia_archivos;
+        tareas[p.clave] = x; return;
+      }
       (dias[f] = dias[f] || { items: {} }).items[p.clave] = {
         hecho: !!p.hecho, hora: horaDe(p.hecho_en), por: p.hecho_por || '',
         evidencia: (p.evidencia_texto || p.evidencia_url ||
@@ -923,12 +942,7 @@ window.Datos = (function () {
     try {
       const r = await cliente().from('auditoria').select('*')
         .order('cuando', { ascending: false }).limit(400);
-      if (!r.error) historial = (r.data || []).map(x => ({
-        id: x.id, cuando: x.cuando, quien: x.quien || 'sistema',
-        tabla: x.tabla, operacion: x.operacion,
-        registro: x.registro, resumen: x.resumen || '',
-        cambios: x.cambios || null
-      }));
+      if (!r.error) historial = (r.data || []).map(movimiento);
     } catch (e) { historial = []; }
 
     // Fotos y PDFs de cada cabaña. El archivo en sí vive en el cajón de Storage
@@ -988,7 +1002,9 @@ window.Datos = (function () {
                 })(),
                 equipo: equipo, proveedores: proveedores, checklistCatalogo: checklistCatalogo,
                 leads: leads, eventos: eventos, metas: metas, embudos: embudos, catalogo: catalogo,
-                bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias,
+                bloqueos: bloqueos, reservas: reservas, agenda: agenda, rutina: rutina, dias: dias, tareas: tareas,
+                motor: (function () { const v = ajuste('motor_reglas', null);
+                  return v && typeof v === 'object' && !Array.isArray(v) ? v : null; })(),
                 publicaciones: publicaciones, cotizaciones: cotizaciones, faq: faq,
                 incidencias: incidencias, historial: historial, archivos: archivos,
                 contenidos: contenidos && contenidos.map(contenidoDe)
@@ -1475,6 +1491,33 @@ window.Datos = (function () {
     }
   }
 
+  // Un renglón del historial, como lo usa el panel. De las reservaciones se
+  // guarda a cuál pertenece, para poder decir de quién era.
+  function movimiento(x) {
+    const f = x.fila || {}, m = { id: x.id, cuando: x.cuando, quien: x.quien || 'sistema',
+      tabla: x.tabla, operacion: x.operacion, registro: x.registro, resumen: x.resumen || '', cambios: x.cambios || null,
+      reservaId: x.tabla === 'reservaciones' ? f.id : f.reservacion_id || null, catalogoId: f.catalogo_id || null };
+    // Las notas de los recordatorios van en un solo texto: se enseña qué pasó, no el texto crudo.
+    if (x.tabla === 'plan_dia' && String(f.fecha || '').slice(0, 10) === DIA_TAREAS) {
+      let t = {}; try { t = JSON.parse(f.evidencia_texto || '{}') || {}; } catch (e) { t = {}; }
+      const u = (t.hist || [])[(t.hist || []).length - 1];
+      m.resumen = (t.t ? t.t + ': ' : '') + (u ? u.a : 'recordatorio'); m.cambios = null; m.recordatorio = String(f.clave || '');
+    }
+    if (x.tabla === 'ajustes' && x.registro === 'motor_reglas') { m.resumen = 'Recordatorios automáticos'; m.cambios = null; }
+    return m;
+  }
+  async function buscarHistorial(o) {
+    let q = cliente().from('auditoria').select('*').order('id', { ascending: false });
+    if (o.quien) q = o.quien === 'sistema' ? q.or('quien.is.null,quien.eq.sistema') : q.eq('quien', o.quien);
+    if (o.tablas) q = q.in('tabla', o.tablas);
+    if (o.desde) q = q.gte('cuando', o.desde);
+    if (o.hasta) q = q.lt('cuando', o.hasta);
+    if (o.antesDe) q = q.lt('id', o.antesDe);
+    const { data, error } = await q.limit(300);
+    if (error) throw new Error(mensajeClaro(error));
+    return (data || []).map(movimiento);
+  }
+
   // Lo más barato que se puede preguntar: ¿hay algo nuevo en el historial?
   // Una sola fila. Sirve para que el panel se entere de lo que hizo la otra
   // persona sin traerse toda la base cada rato.
@@ -1689,7 +1732,7 @@ window.Datos = (function () {
     avisoDelDia: avisoDelDia,
     marcarAvisoEnviado: marcarAvisoEnviado,
     verComprobante: verComprobante,
-    ultimoMovimiento: ultimoMovimiento,
+    ultimoMovimiento: ultimoMovimiento, buscarHistorial: buscarHistorial,
     subirEvidencia: subirEvidencia,
     verEvidencia: verEvidencia,
     borrarEvidencia: borrarEvidencia,
