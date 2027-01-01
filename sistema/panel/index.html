@@ -568,35 +568,6 @@
                     font-size: 11px; font-weight: 700; display: grid; place-items: center;
                     border: 2px solid var(--bg); }
   .campana.hay { border-color: var(--rojo); color: var(--rojo); }
-  .bandeja-caja { position: fixed; z-index: 72; right: 20px; top: 74px;
-                  width: min(430px, calc(100vw - 32px)); max-height: min(76vh, 680px);
-                  overflow: auto; background: var(--bg); border: 1px solid var(--line);
-                  border-radius: 18px; box-shadow: var(--shadow); padding: 16px 18px 20px; }
-  .bandeja-caja header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .bandeja-caja h3 { margin: 0; font-family: var(--titulo); font-size: 18px; }
-  .bandeja-caja .x { margin-left: auto; border: 0; background: none; font-size: 17px;
-                     cursor: pointer; color: var(--ink-2); }
-  .bgrupo { margin-bottom: 18px; }
-  .bgrupo:last-child { margin-bottom: 0; }
-  .bgrupo > h4 { margin: 0 0 7px; font-size: 11.5px; font-weight: 700; letter-spacing: .07em;
-                 text-transform: uppercase; color: var(--ink-2); }
-  .bitem { display: grid; grid-template-columns: auto 1fr; gap: 2px 11px; align-items: start;
-           width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 7px; font: inherit;
-           background: var(--panel); border: 1px solid var(--line); border-left-width: 3px;
-           border-radius: 11px; cursor: pointer; color: var(--ink); }
-  .bitem:hover { background: var(--panel-2); }
-  .bitem.mal  { border-left-color: var(--rojo); }
-  .bitem.ojo  { border-left-color: var(--sun-ink); }
-  .bitem.info { border-left-color: var(--azul-ink); }
-  .bitem .ico { grid-row: 1 / 3; font-size: 17px; line-height: 1.3; }
-  .bitem .t { font-size: 14px; font-weight: 600; line-height: 1.35; }
-  .bitem .s { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
-  .bandeja-vacia { text-align: center; padding: 26px 10px; color: var(--ink-2); font-size: 14px;
-                   line-height: 1.6; }
-  .bandeja-vacia b { display: block; font-family: var(--titulo); font-size: 17px; color: var(--ink);
-                     margin-bottom: 5px; }
-  .bandeja-pie { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px;
-                 font-size: 12px; color: var(--ink-2); line-height: 1.55; }
 
 
   /* ---------- tablero de números y finanzas ---------- */
@@ -971,6 +942,8 @@
   @media (max-width: 720px) {
     .guardar-flota { left: 12px; right: 86px; bottom: 14px; }
     .guardar-flota button { width: 100%; justify-content: center; padding: 14px 16px; }
+    .guardar-flota[data-estado="guardado"] { right: auto; }
+    .guardar-flota[data-estado="guardado"] button { width: auto; padding: 7px 12px; font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .guardar-flota button, .guardar-flota .ico { animation: none !important; }
@@ -1108,6 +1081,138 @@
        font: inherit; font-size: 14px; color: var(--ink); background: var(--bg);
        border: 1px solid var(--line-2); border-radius: 8px; margin-bottom: 7px; }
   @media (max-width: 640px) { .faq-caja { right: 10px; left: 10px; width: auto; bottom: 78px; } }
+
+  /* =====================================================================
+     v21 · cinco secciones, avisos en grande, resumen general
+     ===================================================================== */
+  nav.secciones { display: flex; gap: 6px; }
+  nav.secciones button { position: relative; display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent;
+    background: transparent; padding: 10px 16px; border-radius: 12px; cursor: pointer; font-family: var(--titulo);
+    font-size: 17px; font-weight: 600; color: var(--ink-2); }
+  nav.secciones button:hover { background: var(--panel); }
+  nav.secciones button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+  nav.secciones i { font: 700 13px/22px var(--texto); min-width: 22px; padding: 0 6px; border-radius: 99px; text-align: center;
+    background: var(--sun-soft); color: var(--sun-ink); }
+  nav.secciones i.urge { background: var(--rojo); color: var(--bg); }
+  .sub-in { max-width: 1160px; margin: 0 auto; padding: 0 20px 8px; overflow-x: auto; }
+  .sub-in nav.tabs { flex-wrap: nowrap; white-space: nowrap; }
+  nav.tabs button.fuera { display: none; }
+  .tabs button[aria-selected="true"] { box-shadow: none; }
+  .top.en-avisos .franja { display: none; }
+
+  .av-hero { display: flex; align-items: center; gap: 20px; padding: 20px 26px; border-radius: 18px; margin-bottom: 14px; }
+  .av-hero > b { font: 700 68px/1 var(--titulo); }
+  .av-hero h3 { font-size: 28px; font-weight: 700; }
+  .av-hero p { margin: 2px 0 0; font-size: 17px; }
+  .av-hero.mal { background: var(--rojo-soft); color: var(--rojo); }
+  .av-hero.ojo { background: var(--sun-soft); color: var(--sun-ink); }
+  .av-hero.bien { background: var(--accent-soft); color: var(--accent-ink); }
+  .av-temas { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-bottom: 8px; }
+  .av-temas button { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: center; text-align: left; align-content: start;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); cursor: pointer; }
+  .av-temas span { font-size: 20px; } .av-temas b { font: 700 24px/1.1 var(--titulo); }
+  .av-temas small { grid-column: 1 / -1; font-size: 13px; line-height: 1.25; color: var(--ink-2); margin-top: 4px; }
+  .av-temas button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-ink); }
+  .av-temas button.cero b { color: var(--ink-2); font-weight: 500; }
+  .av-tit { font-size: 22px; margin: 26px 0 10px; display: flex; gap: 10px; align-items: baseline; }
+  .av-tit span { font-size: 17px; color: var(--ink-2); font-weight: 500; }
+  .av-tit.n0 { color: var(--rojo); }
+  .av-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px 14px; margin-bottom: 14px; }
+  .av-card.n0 { border: 2px solid var(--rojo); }
+  .av-card > header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .av-gran { font-size: 34px; line-height: 1; }
+  .av-card h3 { font-size: 23px; font-weight: 700; line-height: 1.2; }
+  .av-card header p { margin: 3px 0 0; font-size: 15.5px; color: var(--ink-2); }
+  .av-prog { margin-left: auto; font: 700 15px var(--titulo); padding: 6px 12px; border-radius: 99px; background: var(--panel-2); white-space: nowrap; }
+  .av-fila { display: grid; grid-template-columns: 34px 1fr auto; gap: 6px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .av-ico { font-size: 24px; line-height: 1; }
+  .av-tx b { display: block; font-size: 18px; line-height: 1.3; font-weight: 600; }
+  .av-tx small { display: block; font-size: 14.5px; color: var(--ink-2); line-height: 1.4; }
+  .av-fila.n0 .av-tx b { color: var(--rojo); }
+  .av-tx small.av-esc { color: var(--accent-ink); font-weight: 600; }
+  .av-bot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: 520px; }
+  .av-bot .btn { font-size: 15.5px; padding: 11px 15px; border-radius: 11px; min-height: 44px; }
+  .av-card > footer { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .av-card > footer .btn { min-height: 40px; }
+  .av-card > footer .ghost { margin-left: auto; border-color: transparent; color: var(--ink-2); }
+  .av-mas > summary { cursor: pointer; padding: 12px 0; font-size: 16px; font-weight: 600; color: var(--accent-ink); }
+  .av-fila + .av-mas { border-top: 1px solid var(--line); }
+  .av-dorm { color: var(--ink-2); font-size: 15px; }
+  .av-fila.chica { grid-template-columns: 26px 1fr; align-items: start; }
+  .av-fila.chica .av-ico { font-size: 19px; padding-top: 2px; } .av-fila.chica .av-tx b { font-size: 16px; }
+  .av-fila.chica .av-bot { grid-column: 2; justify-content: flex-start; }
+  .av-fila.chica .av-bot .btn { font-size: 14px; padding: 8px 12px; min-height: 40px; }
+
+  .avison { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; padding: 20px; background: rgba(19,26,17,.45); }
+  .avison-caja { width: min(620px, 100%); max-height: 90vh; overflow: auto; background: var(--bg); border: 3px solid var(--rojo); border-radius: 22px; padding: 30px 32px; box-shadow: var(--shadow); }
+  .avison-caja .av-gran { font-size: 52px; }
+  .avison-caja h3 { font-size: 32px; font-weight: 700; margin: 10px 0; }
+  .avison-caja ul { margin: 0 0 22px; padding-left: 22px; font-size: 19px; line-height: 1.5; }
+  .avison-caja .botones { display: flex; gap: 10px; flex-wrap: wrap; }
+  .avison-caja .btn { font-size: 18px; padding: 14px 22px; border-radius: 12px; }
+  #toast button { font: inherit; font-weight: 700; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; margin-left: 10px; padding: 4px; }
+
+  .rg-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 16px 0 26px; }
+  .rg-tira { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; margin: 26px 0; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  .rg-tile { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-content: start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .rg-tile > span { grid-column: 2; grid-row: 1; font-size: 18px; } .rg-tile small { grid-row: 1; font-size: 14px; color: var(--ink-2); }
+  .rg-tile b { grid-column: 1 / -1; font: 700 25px/1.2 var(--titulo); } .rg-tile em { grid-column: 1 / -1; font-style: normal; font-size: 13.5px; color: var(--ink-2); }
+  .rg-tile.fuerte b { font-size: 32px; } .rg-tile.mal b { color: var(--rojo); }
+  .rg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rg-chips button { font-size: 15px; font-weight: 600; padding: 9px 15px; border-radius: 99px; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); cursor: pointer; }
+  .rg-chips button[aria-pressed="true"] { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--bg); }
+  .rg-cab { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .rg-cab h3 { font-size: 21px; }
+  .rg-tabla td { vertical-align: middle; font-size: 15px; } .rg-tabla.corta { min-width: 0; }
+  .rg-tabla td small { display: block; color: var(--ink-2); font-size: 13px; }
+  .rg-tabla .c { text-align: center; } .rg-tabla .debe { color: var(--rojo); font-weight: 600; }
+  .rg-tabla tr.toca { cursor: pointer; } .rg-tabla tr.toca:hover { background: var(--panel); } .rg-tabla tr.apagada { opacity: .6; }
+  .rg-tabla tr.hoy td { background: var(--accent-soft); }
+  .rg-tabla tfoot td { font-weight: 700; border-top: 2px solid var(--line-2); background: var(--panel); }
+  .rg-todas { min-width: 980px; }
+  .rg-b { width: 26%; } .rg-b i { display: block; height: 16px; min-width: 3px; border-radius: 4px; background: var(--line-2); overflow: hidden; } .rg-b u { display: block; height: 100%; background: var(--serie); }
+  .rg-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 26px 0 14px; } .rg-dos > * { min-width: 0; }
+
+  .luces { display: flex; flex-wrap: wrap; gap: 6px; }
+  .luz { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; font-size: 13.5px; font-weight: 600; background: var(--panel-2); color: var(--ink-2); }
+  .luz.bien { background: var(--accent-soft); color: var(--accent-ink); } .luz.ojo { background: var(--sun-soft); color: var(--sun-ink); } .luz.mal { background: var(--rojo-soft); color: var(--rojo); }
+  .luz.na { background: transparent; font-weight: 500; } .luz .l-n { font-weight: 500; } .luz.solo { white-space: nowrap; } .luz.solo i { font-style: normal; font-weight: 800; }
+  .luces.grande { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .luces.grande .luz { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; text-align: left; border-radius: 14px; padding: 12px 14px; border: 1px solid var(--line); cursor: pointer; }
+  .luces.grande .l-i { grid-row: 1 / 3; font-size: 24px; } .luces.grande .l-t { font: 700 17px/1.2 var(--titulo); }
+  .res-card { padding: 16px; } .res-card .quien { font-size: 18px; } .res-card .donde, .res-card .cuando, .res-card .plata { font-size: 15px; }
+  .res-card .avisos .pill { font-size: 13.5px; padding: 5px 11px; }
+  .op-tile .t { font-size: 14px; }
+  .res-buzones { margin-bottom: 4px; } .res-buzones > summary { cursor: pointer; padding: 14px 18px; border-radius: 14px; font-size: 17px; font-weight: 700; background: var(--rojo-soft); color: var(--rojo); margin-bottom: 12px; }
+  details.bloque { padding: 0; } details.bloque > :not(summary) { margin-left: 16px; margin-right: 16px; } details.bloque[open] { padding-bottom: 16px; }
+  details.bloque > summary { display: flex; align-items: center; gap: 10px; padding: 15px 16px; cursor: pointer; list-style: none; }
+  details.bloque > summary::-webkit-details-marker { display: none; }
+  details.bloque > summary::after { content: '▾'; color: var(--ink-2); } details.bloque[open] > summary::after { content: '▴'; }
+  details.bloque > summary h4 { margin: 0; text-transform: none; letter-spacing: 0; font-size: 16px; color: var(--ink); }
+  details.bloque .como { margin-left: auto; font-size: 14px; color: var(--ink-2); text-align: right; }
+  details.bloque .como.bien { color: var(--accent-ink); } details.bloque .como.ojo { color: var(--sun-ink); } details.bloque .como.mal { color: var(--rojo); font-weight: 700; }
+
+  @media (max-width: 1000px) { .av-temas { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 720px) {
+    /* Las cinco secciones, abajo y al alcance del pulgar */
+    nav.secciones { position: fixed; left: 0; right: 0; bottom: 0; z-index: 69; display: flex; gap: 0; background: var(--bg);
+      border-top: 1px solid var(--line-2); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+    nav.secciones button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 12.5px; }
+    nav.secciones button > span { font-size: 21px; line-height: 1.1; }
+    nav.secciones i { position: absolute; top: 2px; left: calc(50% + 6px); font-size: 11px; line-height: 18px; min-width: 18px; padding: 0 4px; }
+    .sub-in { padding: 0 12px 8px; }
+    main { padding-inline: 14px; padding-bottom: 150px; }
+    footer.pie { padding-bottom: 150px; margin-top: -90px; }
+    .guardar-flota { bottom: 76px; } .faq-boton { bottom: 76px; } .faq-caja { bottom: 140px !important; } #toast, .avisito { bottom: 140px; }
+    .av-hero { padding: 16px 18px; gap: 16px; } .av-hero > b { font-size: 54px; } .av-hero h3 { font-size: 22px; }
+    .av-temas { grid-template-columns: repeat(2, 1fr); } .av-temas button { grid-template-columns: auto auto 1fr; } .av-temas small { grid-column: 3; margin: 0; }
+    .av-card { padding: 16px 14px 12px; } .av-card h3 { font-size: 20px; }
+    .av-fila { grid-template-columns: 28px 1fr; align-items: start; } .av-bot { grid-column: 1 / -1; justify-content: stretch; } .av-bot .btn { flex: 1 1 auto; justify-content: center; }
+    .av-card > footer .btn { flex: 1 1 auto; justify-content: center; }
+    .avison-caja { padding: 24px 20px; } .avison-caja h3 { font-size: 26px; } .avison-caja .btn { flex: 1 1 auto; justify-content: center; }
+    .rg-tira, .rg-tiles { grid-template-columns: 1fr 1fr; } .rg-tile { padding: 12px; } .rg-tile.fuerte b { font-size: 24px; } .rg-tile b { font-size: 21px; }
+    .rg-dos { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -1130,21 +1235,12 @@
     </svg>
       <div class="brand"><span class="eyebrow">El Cielo Adventures</span><span class="name">Panel</span></div>
     </div>
-    <nav class="tabs" role="tablist" aria-label="Secciones">
-      <button role="tab" aria-selected="true" data-vista="hoy" id="tab-hoy">Hoy <span class="cnt" id="cnt-hoy">0</span></button>
-      <button role="tab" aria-selected="false" data-vista="tablero" id="tab-tablero">Tablero</button>
-      <button role="tab" aria-selected="false" data-vista="dinero" id="tab-dinero" hidden>Dinero</button>
-      <button role="tab" aria-selected="false" data-vista="metas" id="tab-metas">Metas</button>
-      <button role="tab" aria-selected="false" data-vista="leads" id="tab-leads">Leads</button>
-      <button role="tab" aria-selected="false" data-vista="embudo" id="tab-embudo">Embudo</button>
-      <button role="tab" aria-selected="false" data-vista="contenidos" id="tab-contenidos">Contenidos</button>
-      <button role="tab" aria-selected="false" data-vista="reservas" id="tab-reservas">Reservas <span class="cnt" id="cnt-reservas">0</span><span class="cnt urge" id="cnt-reservas-dinero" hidden>0</span></button>
-      <button role="tab" aria-selected="false" data-vista="eventos" id="tab-eventos">Eventos <span class="cnt ok" id="cnt-eventos">0</span></button>
-      <button role="tab" aria-selected="false" data-vista="cotizador" id="tab-cotizador">Cotizador</button>
-      <button role="tab" aria-selected="false" data-vista="calendario" id="tab-calendario">Calendario</button>
-      <button role="tab" aria-selected="false" data-vista="plan" id="tab-plan">Plan del día <span class="cnt ok" id="cnt-plan">0</span></button>
-      <button role="tab" aria-selected="false" data-vista="blog" id="tab-blog">Blog</button>
-      <button role="tab" aria-selected="false" data-vista="ajustes" id="tab-ajustes">Ajustes</button>
+    <nav class="secciones" aria-label="Secciones">
+      <button type="button" data-sec="hoy" aria-pressed="true"><span aria-hidden="true">🔔</span>Hoy<i id="sec-n-hoy" hidden></i></button>
+      <button type="button" data-sec="reservas" aria-pressed="false"><span aria-hidden="true">🏡</span>Reservas<i id="sec-n-reservas" hidden></i></button>
+      <button type="button" data-sec="clientes" aria-pressed="false"><span aria-hidden="true">💬</span>Clientes<i id="sec-n-clientes" hidden></i></button>
+      <button type="button" data-sec="numeros" aria-pressed="false"><span aria-hidden="true">📊</span>Números</button>
+      <button type="button" data-sec="mas" aria-pressed="false"><span aria-hidden="true">⚙️</span>Más</button>
     </nav>
     <div class="right">
       <button type="button" class="campana" id="campana" aria-label="Avisos" title="Lo que te está esperando">
@@ -1158,6 +1254,24 @@
       <span class="user"><b id="u-inicial"></b> <span id="u-nombre"></span></span>
     </div>
   </div>
+  <div class="sub-in"><nav class="tabs" role="tablist" aria-label="Pantallas de la sección">
+      <button role="tab" aria-selected="true" data-sec="hoy" data-vista="avisos" id="tab-avisos">Avisos</button>
+      <button role="tab" aria-selected="false" data-sec="hoy" data-vista="plan" id="tab-plan">Plan del día <span class="cnt ok" id="cnt-plan">0</span></button>
+      <button role="tab" aria-selected="false" data-sec="reservas" data-vista="reservas" id="tab-reservas">Lista <span class="cnt" id="cnt-reservas">0</span><span class="cnt urge" id="cnt-reservas-dinero" hidden>0</span></button>
+      <button role="tab" aria-selected="false" data-sec="reservas" data-vista="calendario" id="tab-calendario">Calendario</button>
+      <button role="tab" aria-selected="false" data-sec="reservas" data-vista="cotizador" id="tab-cotizador">Cotizador</button>
+      <button role="tab" aria-selected="false" data-sec="reservas" data-vista="eventos" id="tab-eventos">Eventos <span class="cnt ok" id="cnt-eventos">0</span></button>
+      <button role="tab" aria-selected="false" data-sec="clientes" data-vista="hoy" id="tab-hoy">Por contestar <span class="cnt" id="cnt-hoy">0</span></button>
+      <button role="tab" aria-selected="false" data-sec="clientes" data-vista="leads" id="tab-leads">Todos los leads</button>
+      <button role="tab" aria-selected="false" data-sec="clientes" data-vista="embudo" id="tab-embudo">Embudo</button>
+      <button role="tab" aria-selected="false" data-sec="clientes" data-vista="contenidos" id="tab-contenidos">Contenidos</button>
+      <button role="tab" aria-selected="false" data-sec="numeros" data-vista="resumen" id="tab-resumen">Resumen general</button>
+      <button role="tab" aria-selected="false" data-sec="numeros" data-vista="tablero" id="tab-tablero">Tablero del mes</button>
+      <button role="tab" aria-selected="false" data-sec="numeros" data-vista="dinero" id="tab-dinero" hidden>Dinero</button>
+      <button role="tab" aria-selected="false" data-sec="numeros" data-vista="metas" id="tab-metas">Metas</button>
+      <button role="tab" aria-selected="false" data-sec="mas" data-vista="ajustes" id="tab-ajustes">Ajustes</button>
+      <button role="tab" aria-selected="false" data-sec="mas" data-vista="blog" id="tab-blog">Blog</button>
+  </nav></div>
   <div class="franja" id="franja" hidden>
     <span class="franja-ico" aria-hidden="true">●</span>
     <div class="franja-pista"><div class="franja-cinta" id="franja-cinta"></div></div>
@@ -1166,16 +1280,28 @@
 </header>
 
 <main>
-  <!-- ================= HOY ================= -->
-  <section class="vista" id="vista-hoy" role="tabpanel" aria-labelledby="tab-hoy">
-    <div class="head">
-      <div><h2 id="hoy-titulo">Hoy</h2><div class="sub" id="hoy-sub"></div></div>
-      <button class="btn primary" id="btn-nuevo" type="button">+ Registrar lead</button>
-    </div>
+  <!-- ================= AVISOS (con esto abre el panel) ================= -->
+  <section class="vista" id="vista-avisos" role="tabpanel" aria-labelledby="tab-avisos">
+    <div class="head"><div><h2 id="avisos-titulo">Hoy</h2></div></div>
+    <div id="avisos-cuerpo"></div>
+    <div id="avisos-numeros"></div>
     <div class="resumen-dia" id="resumen-dia" hidden></div>
     <div class="card recordar" id="recordatorios" hidden></div>
     <div class="card equipo-hizo" id="equipo-hizo" hidden></div>
-    <div class="anuncios" id="anuncios" hidden></div>
+  </section>
+
+  <!-- ================= RESUMEN GENERAL ================= -->
+  <section class="vista" id="vista-resumen" role="tabpanel" aria-labelledby="tab-resumen" hidden>
+    <div class="head"><div><h2>Resumen general</h2><div class="sub">Todas tus reservas y todo en números.</div></div></div>
+    <div id="resumen-cuerpo"></div>
+  </section>
+
+  <!-- ================= CLIENTES POR CONTESTAR ================= -->
+  <section class="vista" id="vista-hoy" role="tabpanel" aria-labelledby="tab-hoy" hidden>
+    <div class="head">
+      <div><h2 id="hoy-titulo">Clientes por contestar</h2><div class="sub" id="hoy-sub"></div></div>
+      <button class="btn primary" id="btn-nuevo" type="button">+ Registrar lead</button>
+    </div>
     <div class="panel" id="registro" hidden>
       <form id="form-lead" class="grid" autocomplete="off">
         <label class="f">Celular (WhatsApp)<input id="f-cel" required placeholder="834 123 4567" inputmode="tel"></label>
@@ -1267,7 +1393,7 @@
     <div class="head">
       <div><h2>Contenidos para recuperar clientes</h2>
         <div class="sub">Escoge según lo que le interesa a cada prospecto. Para mandarlo, abre su ficha en
-          <b>Hoy</b> o en <b>Leads</b> y baja a <b>Contenidos para recuperarlo</b>.</div></div>
+          <b>Clientes</b> y baja a <b>Contenidos para recuperarlo</b>.</div></div>
     </div>
     <div class="aviso-cajon">Videos y fotos <b>propios</b>, de hasta 50 MB cada uno. Quedan con un link abierto para
       que el cliente los vea sin cuenta, así que aquí solo va material de promoción. Si grabas con iPhone, pon
@@ -1312,7 +1438,7 @@
       </div>
       <div class="chart">
         <header><h3>Leads activos por paso</h3><button class="btn small ghost" type="button" data-toggle="tabla-pasos">Ver tabla</button></header>
-        <div class="fuente">Con tus leads activos; cambia al mover leads en «Hoy»</div>
+        <div class="fuente">Con tus leads activos; cambia al mover leads en «Clientes»</div>
         <div class="hbars" id="hbars-pasos"></div>
         <div class="tabla-wrap" id="tabla-pasos" hidden><table><thead><tr><th>Paso</th><th class="r">Activos</th></tr></thead><tbody></tbody></table></div>
       </div>
@@ -1423,8 +1549,7 @@
   <!-- ================= RESERVAS ================= -->
   <section class="vista" id="vista-reservas" role="tabpanel" aria-labelledby="tab-reservas" hidden>
     <div class="head">
-      <div><h2>Reservas</h2><div class="sub">Todo lo de cada estancia en un solo lugar: quién llega,
-        qué debe, el 4x4, la limpieza y los pasos que no se pueden olvidar.</div></div>
+      <div><h2>Reservas</h2><div class="sub">Verde: listo. Amarillo: falta. Rojo: urge. Toca una para abrirla.</div></div>
       <button class="btn primary" id="btn-nueva-res" type="button">+ Nueva reservación</button>
     </div>
     <div class="panel" id="res-nueva" hidden>
@@ -1449,9 +1574,11 @@
         </div>
       </form>
     </div>
-    <div id="comprobantes" hidden></div>
-    <div id="pedidos" hidden></div>
-    <div id="disponibilidad" hidden></div>
+    <details class="res-buzones" id="res-buzones" hidden><summary></summary>
+      <div id="comprobantes" hidden></div>
+      <div id="pedidos" hidden></div>
+      <div id="disponibilidad" hidden></div>
+    </details>
     <div class="op-tiles" id="res-tablero"></div>
     <div class="res-resumen" id="res-resumen"></div>
     <div id="res-lista"></div>
@@ -1632,7 +1759,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 20 · 1 ene</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 21 · 1 ene</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -1684,11 +1811,11 @@
   </div>
 </div>
 
-<div class="faq-fondo" id="bandeja-fondo" hidden></div>
-<div class="bandeja-caja" id="bandeja-caja" hidden role="dialog" aria-label="Avisos">
-  <header><h3>Lo que te está esperando</h3>
-    <button type="button" class="x" id="bandeja-cerrar" aria-label="Cerrar">✕</button></header>
-  <div id="bandeja-cuerpo"></div>
+<div class="avison" id="avison" role="alertdialog" aria-labelledby="avison-t" hidden>
+  <div class="avison-caja"><span class="av-gran" aria-hidden="true">🔔</span>
+    <h3 id="avison-t"></h3><ul id="avison-l"></ul>
+    <div class="botones"><button type="button" class="btn primary" data-act="av-vista" data-v="avisos">Verlo ahora</button>
+      <button type="button" class="btn" data-act="av-cerrar">Después</button></div></div>
 </div>
 
 <div class="avisito" id="avisito" hidden>
@@ -1701,8 +1828,8 @@
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=20"></script>
-<script src="datos.js?v=20"></script>
+<script src="config.js?v=21"></script>
+<script src="datos.js?v=21"></script>
 <script>
 (function () {
   'use strict';
@@ -2400,7 +2527,6 @@
     const lista = pendientesHoy().sort((a, b) => cmp(a.proxima, b.proxima) || ordenDe(a.embudo, a.paso) - ordenDe(b.embudo, b.paso));
     const nuevos = lista.filter(l => !l.enviado).length;
     const retrasados = lista.filter(l => l.enviado && dias(HOY, l.proxima) > 0).length;
-    $('#hoy-titulo').textContent = 'Hoy, ' + fmtLargo(hoy());
     $('#hoy-sub').textContent = lista.length
       ? lista.length + (lista.length === 1 ? ' lead por atender' : ' leads por atender') + (nuevos ? ' · ' + nuevos + ' sin enviar' : '') + (retrasados ? ' · ' + retrasados + ' con retraso' : '')
       : 'Nada pendiente. Todo el embudo está al día.';
@@ -3749,7 +3875,7 @@
   };
 
   function pendientesDe(r) {
-    const saldo = Math.max(0, (r.total || 0) - (r.pagado || 0));
+    const saldo = saldoDe(r);
     const viva = r.estado !== 'cancelada';
     const haceQuince = iso(addDays(hoy(), -15));
     return {
@@ -3955,38 +4081,697 @@
     return g;
   }
 
+  // La campanita ya no abre una lista chiquita: lleva a los avisos en grande.
   function renderBandeja() {
-    const g = bandeja();
-    const total = g.esperan.length + g.hoy.length + g.atora.length + g.abierto.length;
-    const n = $('#campana-n'), c = $('#campana');
-    if (n) { n.textContent = total > 99 ? '99+' : total; n.hidden = total === 0; }
-    if (c) c.classList.toggle('hay', g.esperan.length > 0);
-
-    const cuerpo = $('#bandeja-cuerpo'); if (!cuerpo) return;
-    const grupo = (titulo, ls) => ls.length
-      ? '<div class="bgrupo"><h4>' + h(titulo) + '</h4>' + ls.map((x, i) =>
-          '<button type="button" class="bitem ' + x.c + '" data-act="bandeja-ir" ' +
-          'data-vista="' + h(x.ir[0]) + '"' + (x.ir[1] ? ' data-id="' + h(String(x.ir[1])) + '"' : '') + '>' +
-          '<span class="ico">' + x.ico + '</span>' +
-          '<span class="t">' + h(x.t) + '</span><span class="s">' + h(x.s) + '</span></button>').join('') +
-        '</div>'
-      : '';
-    cuerpo.innerHTML = total
-      ? grupo('Te est\u00e1n esperando', g.esperan) +
-        grupo('Hoy', g.hoy) +
-        grupo('Se va a atorar', g.atora) +
-        grupo('Sin cerrar', g.abierto) +
-        '<p class="bandeja-pie">Esto se arma solo cada vez que abres el panel. ' +
-        'Lo mismo te llega cada ma\u00f1ana a las 7:30 en el resumen de la pantalla Hoy.</p>'
-      : '<div class="bandeja-vacia"><b>Nada pendiente</b>' +
-        'Nadie est\u00e1 esperando respuesta, no hay comprobantes por revisar y no se va a atorar nada hoy.</div>';
+    renderAvisosGrandes(); renderResumen();
+    // Comprobantes, tours pedidos y dueños: plegados, para que la lista quede a la vista.
+    const caja = $('#res-buzones'); if (!caja) return;
+    const n = comprobantes.length + pedidos.length + disponibilidades.filter(d => ['enviada', 'no_disponible', 'con_condiciones', 'contactar'].indexOf(d.estado) >= 0).length;
+    caja.hidden = !n;
+    caja.querySelector('summary').textContent = n + (n === 1 ? ' cosa por contestar: comprobantes, tours y dueños de cabañas' : ' cosas por contestar: comprobantes, tours y dueños de cabañas');
   }
 
-  function abrirBandeja(si) {
-    const caja = $('#bandeja-caja'), fondo = $('#bandeja-fondo');
-    if (!caja) return;
-    caja.hidden = !si; fondo.hidden = !si;
-    if (si) renderBandeja();
+  /* =========================================================================
+     AVISOS EN GRANDE
+     -------------------------------------------------------------------------
+     La pantalla con la que abre el panel. Junta TODO lo que necesita una mano
+     (leads, huéspedes, 4x4, limpieza, dinero, checklist, rutina, eventos) y
+     cada renglón trae su botón: mandar el WhatsApp ya escrito, o "ya quedó".
+     Nada se manda solo: el botón abre WhatsApp y la persona le da enviar.
+
+     Un aviso es una tarjeta con renglones. Nivel de cada renglón:
+       0 urgente · 1 para hoy · 2 en estos días · 3 más adelante
+     Los renglones de una reservación juntan la casilla del checklist con el
+     dato que le corresponde (4x4, limpieza, hora, saldo), para que marcar una
+     cosa no deje la otra pendiente.
+     ========================================================================= */
+  const AV_TEMAS = [
+    ['leads',    '💬', 'Clientes'],
+    ['huesped',  '📲', 'Mensajes a huéspedes'],
+    ['4x4',      '🚙', 'Transporte 4x4'],
+    ['limpieza', '🧹', 'Limpieza'],
+    ['dinero',   '💰', 'Pagos y transferencias'],
+    ['tareas',   '✅', 'Checklist y rutina'],
+    ['eventos',  '🎪', 'Eventos']
+  ];
+  const AV_NIVEL = ['Urgente', 'Para hoy', 'En estos días', 'Más adelante'];
+  const avAcc = new Map();
+  let avFiltro = '', avTodos = [];
+  const avAbiertos = new Set();                 // qué "ver más" está abierto
+
+  // ---------- marcas: lo que ya se mandó o se transfirió ----------
+  // Van con las de los recordatorios (en ajustes, sin tocar la base). Quien no
+  // tiene permiso de cambiar ajustes las conserva al menos en su navegador.
+  const AV_LOCAL = CLAVE + '-marcas', AV_LUEGO = CLAVE + '-luego';
+  const leeLocal = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  const ponLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* nada */ } };
+  const marcaLocal = (clave, si) => {
+    const m = leeLocal(AV_LOCAL), corte = iso(addDays(hoy(), -90));
+    Object.keys(m).forEach(k => { if (m[k] < corte) delete m[k]; });
+    if (si) m[clave] = HOY; else delete m[clave];
+    ponLocal(AV_LOCAL, m);
+  };
+  // "Le escribiste por esto": guarda sólo la última fecha de cada tema.
+  const avEscrito = (r, k) => {
+    const pre = String(r.id) + '|wa-' + k + '@';
+    const todas = (S.recordatoriosHechos || []).concat(Object.keys(leeLocal(AV_LOCAL)))
+      .filter(x => String(x).indexOf(pre) === 0).map(x => String(x).slice(pre.length)).sort();
+    return todas.pop() || null;
+  };
+  const avAnotaEscrito = (r, k) => {
+    const pre = String(r.id) + '|wa-' + k + '@';
+    S.recordatoriosHechos = (S.recordatoriosHechos || []).filter(x => String(x).indexOf(pre) !== 0);
+    marcarMandado(r, 'wa-' + k + '@' + HOY, true);
+  };
+
+  function abrirWhats(lada, cel, texto) {
+    let n = String(cel || '').replace(/\D/g, '');
+    const l = String(lada || '52');
+    if (n && !(n.length > 10 && n.indexOf(l) === 0)) n = l + n;
+    // Sin número, WhatsApp pregunta a quién mandárselo (sirve para el grupo).
+    window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(CONFIG.aqui(texto)), '_blank', 'noopener');
+  }
+  const provDe = id => (S.proveedores || []).find(x => String(x.id) === String(id)) || null;
+  const quienLimpia = () => (S.proveedores || []).find(x => x.activo !== false && x.tipo === 'limpieza' && x.celular) || null;
+
+  // ---------- los renglones de una reservación ----------
+  const AV_TEMA_CHK = [
+    ['dueno',        /propietario/],
+    ['4x4',          /transporte 4x4/],
+    ['hora',         /que hora llega/],
+    ['saldo',        /saldo/],
+    ['bienvenida',   /mensaje de bienvenida/],
+    ['recordatorio', /recordatorio de llegada/],
+    ['cortesia',     /cortesia/],
+    ['gracias',      /agradec/],
+    ['limpiar',      /^limpiar la caba/],
+    ['preparar',     /^preparar la caba/]
+  ];
+  const temaDeTarea = t => { const x = llano(t), m = AV_TEMA_CHK.find(y => y[1].test(x)); return m ? m[0] : null; };
+  const saldoDe = r => Math.max(0, (r.total || 0) - pagadoDe(r));
+  const palomea = c => { if (c && !c.hecho) { c.hecho = true; c.por = USUARIO; c.cuando = HOY; } };
+
+  // todo = true: sin fijarse en la fecha (para la ficha de la reservación).
+  function avFilas(r, todo) {
+    if (r.borrador || r.estado === 'cancelada' || !Datos.puedo('reservas')) return [];
+    const q = pendientesDe(r), d = q.dias, out = [], id = String(r.id);
+    const ver = Datos.puedo('dinero'), v = valoresDeReserva(r), nom = v.nombre || 'el huésped';
+    const salio = r.salida ? dias(HOY, r.salida) : null;       // días desde que se fue
+    const antes = d !== null && d >= 0, adentro = q.dentro, yaSeFue = salio !== null && salio >= 0;
+    const libres = (r.checklist || []).filter(c => !c.hecho && (todo ||
+      (c.momento === 'antes' ? antes : c.momento === 'durante' ? adentro : yaSeFue && salio <= 7)));
+    const chk = {}; libres.forEach(c => { const t = temaDeTarea(c.tarea); if (t) chk[t] = c; });
+    const por = (a, b) => d === null ? 1 : d <= a ? 0 : d <= b ? 1 : 3;
+    const pon = o => { o.k = id + '/' + o.k; o.res = id; out.push(o); };
+    const aHuesped = (tipo, boton) => ({ boton: boton || 'Mandar WhatsApp', lada: r.lada, cel: r.celular,
+      falta: !r.celular, texto: () => armarRecordatorio(r, tipo) });
+
+    // -- dueño de la cabaña
+    const cab = cabDe(r), disp = disponibilidades.filter(x => String(x.reservaId) === String(resIdReal(r)));
+    if (chk.dueno && !disp.some(x => x.estado === 'enviada' || x.estado === 'disponible'))
+      pon({ k: 'dueno', tema: 'tareas', ico: '🏚️', nivel: por(3, 14), critica: true,
+        t: 'Preguntarle al dueño si ' + ((cab && cab.nombre) || 'la cabaña') + ' está libre', s: 'Sin su sí, la cabaña no está apartada',
+        extra: cab && cab.propietarioId ? '<button class="btn" data-act="disp-pedir" data-id="' + h(id) + '">Copiar su enlace</button>' : '',
+        hacer: () => palomea(chk.dueno), ya: 'Ya dijo que sí' });
+    else if (chk.dueno && disp.some(x => x.estado === 'disponible'))
+      pon({ k: 'dueno', tema: 'tareas', ico: '🏚️', nivel: 1, t: 'El dueño ya dijo que sí', s: 'Falta palomearlo en el checklist',
+        hacer: () => palomea(chk.dueno) });
+
+    // -- 4x4
+    const ch = provDe(r.transporteCon);
+    if (q.faltaTransporte || (chk['4x4'] && r.ocupaTransporte))
+      pon({ k: '4x4', tema: '4x4', ico: '🚙', nivel: por(3, 7), critica: true,
+        t: 'Confirmar el 4x4' + (ch ? ' con ' + ch.nombre : ''),
+        s: ch ? (ch.celular ? '' : 'No tiene celular anotado') : 'Todavía no dice quién lo lleva',
+        wa: { boton: ch && ch.celular ? 'Preguntarle a ' + primerNombre(ch.nombre) : 'Mandar a un chofer', lada: ch && ch.lada, cel: ch && ch.celular,
+              texto: () => armarRecordatorio(r, 'chofer') },
+        hacer: () => { if (CONFIRMADO.indexOf(String(r.transporteEstado || '').toUpperCase()) < 0) r.transporteEstado = 'CONFIRMADO'; palomea(chk['4x4']); },
+        ya: 'Ya confirmó' });
+
+    // -- hora de llegada
+    if ((!r.hora && antes && (todo || d <= 7)) || chk.hora)
+      pon({ k: 'hora', tema: 'huesped', ico: '🕒', nivel: por(1, 7),
+        t: r.hora ? 'Llega a las ' + r.hora : 'Preguntarle a qué hora llega',
+        s: r.hora ? 'Falta palomearlo en el checklist' : 'Cuando conteste, anótala en la reserva',
+        wa: r.hora ? null : aHuesped('hora', 'Preguntarle'),
+        ir: r.hora ? null : 'huesped', irTxt: 'Anotar la hora',
+        hacer: r.hora ? () => palomea(chk.hora) : null });
+
+    // -- lo que debe el huésped
+    const saldo = saldoDe(r);
+    if (ver && saldo > 0 && (todo || (d !== null && d <= 7 && (salio === null || salio <= 30)))) {
+      const revisa = (r.pagos || []).some(p => p.estado && !pagoValido(p) && p.estado !== 'rechazado');
+      pon({ k: 'saldo', tema: 'dinero', ico: '💰', nivel: por(1, 7), t: nom + ' debe ' + fmtMonto(saldo),
+        s: revisa ? 'Ya mandó un comprobante: falta revisarlo en el banco'
+                  : 'Lleva pagado ' + fmtMonto(pagadoDe(r)) + ' de ' + fmtMonto(r.total),
+        wa: aHuesped('cobro', 'Cobrarle'), ir: 'dinero', irTxt: 'Registrar pago' });
+    } else if (ver && chk.saldo && saldo <= 0)
+      pon({ k: 'saldo', tema: 'dinero', ico: '💰', nivel: por(1, 7), t: 'Ya pagó completo', s: 'Falta palomearlo en el checklist',
+        hacer: () => palomea(chk.saldo) });
+
+    // -- mensajes al huésped
+    if (chk.bienvenida && (todo || antes))
+      pon({ k: 'bienvenida', tema: 'huesped', ico: '👋', nivel: (d !== null && d <= 7) || (r.creado && dias(HOY, r.creado) <= 3) ? 1 : 3,
+        t: 'Mandarle la bienvenida', s: 'Sus fechas, su cabaña y lo que falta',
+        wa: aHuesped('bienvenida'), alMandar: () => palomea(chk.bienvenida), hacer: () => palomea(chk.bienvenida), ya: 'Ya la mandé' });
+    const rec = recordatoriosDeHoy().find(x => x.r === r && !yaMandado(r, x.tipo));
+    if (rec) {
+      const c = rec.tipo === 'salida' ? chk.gracias : chk.recordatorio;
+      const listo = () => { marcarMandado(r, rec.tipo, true); palomea(c); };
+      pon({ k: 'rec-' + rec.tipo, tema: 'huesped', ico: '📲', nivel: 1,
+        t: rec.tipo === 'salida' ? 'Despedirlo y pedirle su reseña' : 'Mandarle el recordatorio de su llegada',
+        s: RECORDATORIOS[rec.tipo].titulo, wa: aHuesped(rec.tipo), alMandar: listo, hacer: listo, ya: 'Ya lo mandé' });
+    } else {
+      if (chk.recordatorio && (todo || d <= 3))
+        pon({ k: 'recordatorio', tema: 'huesped', ico: '📲', nivel: d !== null && d <= 3 ? 1 : 3, t: 'Mandarle el recordatorio de su llegada',
+          s: d > 3 ? 'Toca tres días antes' : '', wa: d > 0 ? aHuesped(d === 1 ? 'uno' : 'tres') : null,
+          alMandar: () => palomea(chk.recordatorio), hacer: () => palomea(chk.recordatorio), ya: 'Ya lo mandé' });
+      if (chk.gracias)
+        pon({ k: 'gracias', tema: 'huesped', ico: '⭐', nivel: yaSeFue ? 1 : 3, t: 'Agradecerle y pedirle su reseña', s: '',
+          wa: yaSeFue ? aHuesped('gracias') : null, alMandar: () => palomea(chk.gracias), hacer: () => palomea(chk.gracias), ya: 'Ya lo mandé' });
+    }
+    if (chk.cortesia)
+      pon({ k: 'cortesia', tema: 'huesped', ico: '🌿', nivel: adentro ? 1 : 3, t: 'Preguntarle si todo va bien', s: 'El primer día de su estancia',
+        wa: adentro ? aHuesped('cortesia') : null, alMandar: () => palomea(chk.cortesia), hacer: () => palomea(chk.cortesia), ya: 'Ya lo mandé' });
+
+    // -- limpieza
+    const lim = quienLimpia();
+    const aLimpieza = tipo => ({ boton: lim ? 'Avisarle a ' + primerNombre(lim.nombre) : 'Mandar al equipo', lada: lim && lim.lada, cel: lim && lim.celular,
+      texto: () => armarRecordatorio(r, tipo) });
+    if (chk.preparar)
+      pon({ k: 'preparar', tema: 'limpieza', ico: '🛏️', nivel: por(1, 3), critica: true, t: 'Dejar lista ' + ((cab && cab.nombre) || 'la cabaña'),
+        s: 'Limpieza, sábanas, toallas y revisar que todo sirva', wa: aLimpieza('preparar'), hacer: () => palomea(chk.preparar), ya: 'Ya está lista' });
+    if (q.faltaLimpiar || chk.limpiar)
+      pon({ k: 'limpiar', tema: 'limpieza', ico: '🧹', nivel: !yaSeFue ? 3 : q.saleHoy ? 1 : 0, critica: yaSeFue, t: 'Limpiar ' + ((cab && cab.nombre) || 'la cabaña'),
+        s: yaSeFue ? (salio === 0 ? 'Salen hoy' : 'Salieron hace ' + salio + (salio === 1 ? ' día' : ' días')) : 'Cuando se vayan',
+        wa: yaSeFue ? aLimpieza('limpieza') : null,
+        hacer: () => { r.limpiezaHecha = true; r.limpiezaPor = r.limpiezaPor || USUARIO; r.limpiezaEn = HOY; palomea(chk.limpiar); }, ya: 'Ya se limpió' });
+
+    // -- a quién le falta que le transfieras
+    if (ver && (todo || (d !== null && d <= 3 && (salio === null || salio <= 30)))) {
+      const pago = (k, quien, monto, prov, listo) => pon({ k: 'pago-' + k, tema: 'dinero', ico: '🏦', nivel: todo && d > 3 ? 3 : yaSeFue ? 1 : 2,
+        t: 'Transferirle ' + fmtMonto(monto) + ' a ' + quien, s: '', hacer: listo, ya: 'Ya le transferí',
+        wa: prov && prov.celular ? { boton: 'Avisarle', lada: prov.lada, cel: prov.celular, suave: true,
+          texto: () => 'Hola ' + primerNombre(prov.nombre) + ' 👋 Ya te transferí ' + fmtMonto(monto) + ' de la reserva de ' + (r.nombre || 'nuestro huésped') +
+                       ' del ' + fmtFecha(r.llegada) + '. ¿Me confirmas cuando lo veas?' } : null });
+      const est = String(r.transporteEstado || '').toUpperCase();
+      if (r.ocupaTransporte && (r.transporteMonto || 0) > 0 && est === 'CONFIRMADO')
+        pago('4x4', (ch ? ch.nombre : 'quien lleva el 4x4') + ' por el 4x4', r.transporteMonto, ch, () => { r.transporteEstado = 'PAGADO'; });
+      (r.gastos || []).filter(g => !g.pagado && g.proveedorId && (g.monto || 0) > 0 && String(g.id).indexOf('fz-') !== 0).forEach(g => {
+        const p = provDe(g.proveedorId);
+        pago('g' + g.id, (p ? p.nombre : 'proveedor') + ' por ' + (g.concepto || 'su trabajo'), g.monto, p, () => { g.pagado = true; g.pagadoEn = HOY; });
+      });
+      costosDe(r).filter(l => l.id && (l.id === 'dueno' || l.id === 'venta' || l.id.indexOf('ag-') === 0) && l.monto > 0 && !yaMandado(r, 'pago-' + l.id)).forEach(l => {
+        const p = l.id === 'dueno' && cab ? provDe(cab.propietarioId) : null;
+        pago(l.id, l.id === 'dueno' ? (p ? p.nombre : 'el dueño') + ' por la cabaña'
+          : l.id === 'venta' ? 'quien vendió (comisión)' : 'quien da el tour: ' + l.nombre, l.monto, p,
+          () => marcarMandado(r, 'pago-' + l.id, true));
+      });
+    }
+
+    // -- lo demás del checklist, tal cual
+    libres.filter(c => !temaDeTarea(c.tarea)).forEach(c => pon({ k: 'c' + c.id, tema: 'tareas', ico: '✅', critica: c.critica,
+      nivel: c.momento === 'antes' ? (c.critica ? por(1, 3) : d !== null && d <= 3 ? 1 : 3) : c.momento === 'durante' ? (adentro ? 1 : 3) : (yaSeFue ? 2 : 3),
+      t: String(c.tarea).split(':')[0], s: String(c.tarea).split(':').slice(1).join(':').trim(), hacer: () => palomea(c) }));
+    // una casilla con tema que no salió arriba (por permiso o por fecha) no se pierde
+    if (chk['4x4'] && !r.ocupaTransporte)
+      pon({ k: 'c4x4', tema: '4x4', ico: '🚙', nivel: 1, t: 'Confirmar el 4x4', s: 'La reserva dice que llegan por su cuenta', hacer: () => palomea(chk['4x4']) });
+    if (chk.saldo && (!ver || (saldo > 0 && !out.some(x => x.k === id + '/saldo'))))
+      pon({ k: 'csaldo', tema: 'dinero', ico: '💰', nivel: 3, t: 'Revisar el saldo y cobrar lo que falte', s: '', hacer: () => palomea(chk.saldo) });
+    return out.sort((a, b) => a.nivel - b.nivel);
+  }
+
+  // ---------- todas las tarjetas ----------
+  function avTarjetas() {
+    const T = [], tarjeta = o => { if (o.filas.length) T.push(o); };
+    const horas = n => n == null ? '' : n < 1 ? 'hace menos de una hora' : 'lleva ' + n + ' h esperando';
+    const veR = Datos.puedo('reservas'), veL = Datos.puedo('leads'), veD = Datos.puedo('dinero');
+    const bt = (act, id, txt, cls, mas) => '<button class="btn ' + (cls || '') + '" data-act="' + act + '" data-id="' + h(String(id)) + '"' + (mas || '') + '>' + txt + '</button>';
+
+    if (veD) comprobantes.forEach(c => tarjeta({ k: 'cmp-' + c.id, ico: '📄', t: (c.cliente || 'Un huésped') + ' dice que ya transfirió ' + fmtMonto(c.monto),
+      s: [c.folio, c.cabana, horas(c.horas)].filter(Boolean).join(' · '), filas: [{ k: 'cmp-' + c.id, tema: 'dinero', nivel: 0, ico: '🏦',
+        t: 'Revisa en el banco que el dinero sí llegó', s: c.referencia ? 'Referencia ' + c.referencia : '',
+        extra: (c.ruta ? bt('comp-ver', c.id, 'Ver comprobante') : '') + bt('comp-validar', c.id, '✓ Sí llegó', 'primary') +
+               '<button class="btn ghost" data-act="plan-ir" data-vista="reservas">No llegó</button>' }] }));
+
+    if (veR) pedidos.forEach(x => tarjeta({ k: 'ped-' + x.id, ico: '🐴', t: (x.cliente || 'Un huésped') + ' pidió ' + (x.servicio || 'un tour'),
+      s: [x.personas ? x.personas + ' personas' : '', x.llegada ? 'llega ' + fmtFecha(x.llegada) : '', horas(x.horas)].filter(Boolean).join(' · '),
+      filas: [{ k: 'ped-' + x.id, tema: 'huesped', nivel: 0, ico: '💬', t: 'Contéstale para ver fechas y confirmar', s: x.nota ? 'Dijo: ' + x.nota : '',
+        extra: (x.celular ? bt('ped-wa', x.id, WA_SVG + 'Mandar WhatsApp', 'wa') : '') + bt('ped-estado', x.id, 'Ya le hablé', '', ' data-e="contactado"') +
+               bt('ped-estado', x.id, '✓ Confirmado', 'primary', ' data-e="confirmada"') + bt('ped-estado', x.id, 'No se pudo', 'ghost', ' data-e="rechazada"') }] }));
+
+    if (veR) disponibilidades.filter(d => ['enviada', 'no_disponible', 'con_condiciones', 'contactar'].indexOf(d.estado) >= 0).forEach(d => {
+      const e = d.estado === 'enviada';
+      tarjeta({ k: 'dsp-' + d.id, ico: '🏚️', t: (d.propietario || 'El dueño') + (e ? ' no ha contestado por ' : ' contestó por ') + d.cabana,
+        s: fmtFecha(d.llegada) + ' al ' + fmtFecha(d.salida) + (d.huesped ? ' · para ' + d.huesped : '') + (e && d.horas != null ? ' · ' + horas(d.horas) : ''),
+        filas: [{ k: 'dsp-' + d.id, tema: 'tareas', nivel: e ? 1 : 0, ico: e ? '⏳' : '❗', t: (EST_DISP[d.estado] || ['', d.estado])[1], s: d.respuesta ? '“' + d.respuesta + '”' : '',
+          extra: (d.celular ? bt('disp-wa', d.id, WA_SVG + (e ? 'Insistirle' : 'Escribirle'), 'wa') : bt('disp-liga', d.id, 'Copiar enlace')) +
+                 (d.reservaId ? bt('ver-reserva-id', d.reservaId, 'Ver la reserva') : '') }] });
+    });
+
+    if (veL) {
+      const ls = pendientesHoy().sort((a, b) => cmp(a.proxima, b.proxima));
+      tarjeta({ k: 'leads', ico: '💬', t: ls.length + (ls.length === 1 ? ' cliente por contestar' : ' clientes por contestar'),
+        s: 'El mensaje de su paso ya va escrito', ir: ['hoy', 'Ver la lista completa'],
+        filas: ls.map(l => { const at = dias(HOY, l.proxima), p = pasoLead(l) || { nombre: '' };
+          return { k: 'lead-' + l.id, tema: 'leads', nivel: l.enviado && at >= 3 ? 0 : 1, ico: !l.enviado ? '🆕' : at > 0 ? '⏰' : '💬',
+            t: nombreDe(l) + (l.destino && l.destino !== 'Sin definir' ? ' · ' + l.destino : ''),
+            s: 'Paso ' + l.paso + ' · ' + p.nombre + ' · ' + (!l.enviado ? 'sin enviar' : at > 0 ? at + (at === 1 ? ' día' : ' días') + ' de retraso' : 'le toca hoy'),
+            extra: acciones(l) + bt('ficha', l.id, 'Ver', 'ghost') }; }) });
+    }
+
+    if (veR) (S.reservas || []).forEach(r => {
+      const f = avFilas(r); if (!f.length) return;
+      const q = pendientesDe(r);
+      tarjeta({ k: 'res-' + r.id, res: r, ico: q.dentro || q.llegaHoy ? '🛎️' : q.saleHoy ? '👋' : q.porVenir ? '📅' : '🏡',
+        t: (r.nombre || 'Sin nombre') + ' · ' + cuandoEs(r, q),
+        s: nombreCabana(r.cabana) + (r.personas ? ' · ' + r.personas + ' personas' : '') + ' · ' + fmtFecha(r.llegada) + ' al ' + fmtFecha(r.salida), filas: f });
+    });
+
+    if (veR) {
+      const cot = (S.reservas || []).filter(r => r.borrador && r.estado !== 'cancelada')
+        .sort((a, b) => cmp(a.llegada < HOY ? '' : a.llegada, b.llegada < HOY ? '' : b.llegada));
+      tarjeta({ k: 'cotiz', ico: '🧾', t: cot.length + (cot.length === 1 ? ' cotización sin cerrar' : ' cotizaciones sin cerrar'), s: 'No apartan la cabaña hasta que las confirmes',
+        filas: cot.map(r => ({ k: 'cot-' + r.id, tema: 'leads', nivel: r.llegada && r.llegada >= HOY && dias(r.llegada, HOY) <= 14 ? 1 : 2, ico: '🧾',
+          t: (r.nombre || 'Sin nombre') + (Datos.puedo('dinero') ? ' · ' + fmtMonto(r.total || 0) : ''),
+          s: nombreCabana(r.cabana) + ' · ' + (!r.llegada ? 'sin fecha' : r.llegada < HOY ? 'la fecha ya pasó (' + fmtFecha(r.llegada) + ')' : 'para el ' + fmtFecha(r.llegada)),
+          res: String(r.id), wa: r.llegada && r.llegada < HOY ? null : { boton: 'Darle seguimiento', lada: r.lada, cel: r.celular, falta: !r.celular, texto: () => armarRecordatorio(r, 'cotizacion') },
+          extra: bt('ver-reserva', r.id, 'Ver', 'ghost') })) });
+    }
+
+    if (veD) {
+      const ps = (S.proveedores || []).map(p => ({ p: p, debe: cuentasProveedor(p.id).debe })).filter(x => x.debe > 0);
+      tarjeta({ k: 'prov', ico: '🏦', t: 'Lo que les debes a tus proveedores', s: 'La suma de todo, no solo de esta semana', ir: ['ajustes:proveedores', 'Ver proveedores'],
+        filas: ps.map(x => ({ k: 'prov-' + x.p.id, tema: 'dinero', nivel: 2, ico: '🧾', t: x.p.nombre + ': ' + fmtMonto(x.debe), s: x.p.notas || '',
+          wa: x.p.celular ? { boton: 'Escribirle', lada: x.p.lada, cel: x.p.celular, suave: true,
+            texto: () => 'Hola ' + primerNombre(x.p.nombre) + ' 👋 Según mis cuentas te debo ' + fmtMonto(x.debe) + '. ¿Lo tienes igual?' } : null })) });
+    }
+
+    // Rutina, publicaciones y tareas de eventos: las mismas del Plan del día.
+    const its = itemsDelDia(HOY).filter(i => !i.hecho);
+    const deItem = (i, tema, ico) => ({ k: i.clave, tema: tema, nivel: i.vencida ? 0 : 1, ico: ico, t: i.texto.replace(' · ' + ((i.ev || {}).nombre || '\u0000'), ''),
+      s: i.tipo === 'evento' ? (i.vencida ? 'venció el ' : 'vence el ') + fmtFecha(i.ref.limite) + (i.resp ? ' · ' + i.resp : '') : '',
+      item: i.clave, hacer: () => marcarItem(HOY, i, true) });
+    if (Datos.puedo('eventos')) S.eventos.forEach(e => tarjeta({ k: 'ev-' + e.id, ico: '🎪', t: e.nombre + ' · ' + enDias(e.fecha), s: e.inscritos.length + ' inscritos' + (e.cupo ? ' de ' + e.cupo : ''),
+      ir: ['eventos', 'Ver eventos'], filas: its.filter(i => i.tipo === 'evento' && i.ev === e).map(i => deItem(i, 'eventos', '📌')) }));
+    tarjeta({ k: 'rutina', ico: '📋', t: 'Tu rutina de hoy', s: 'Lo de todos los días y las publicaciones', ir: ['plan', 'Abrir el plan del día'],
+      filas: its.filter(i => i.tipo === 'publicacion' || i.tipo === 'rutina').map(i => deItem(i, 'tareas', i.tipo === 'rutina' ? '☑️' : '📣')) });
+
+    if (avisoHoy && avisoHoy.texto && !avisoHoy.enviado) tarjeta({ k: 'grupo', ico: '📣', t: 'Manda el resumen al grupo', s: 'Ya está escrito', filas: [{ k: 'grupo', tema: 'tareas', nivel: 1, ico: '📣',
+      t: 'Resumen de hoy para el equipo', s: '', wa: { boton: 'Mandar al grupo', texto: () => avisoHoy.texto },
+      extra: '<button class="btn" data-act="resumen-copiar">Copiar</button><button class="btn primary" data-act="resumen-enviado">✓ Ya lo mandé</button>' }] });
+
+    const av = (S.avisos || []).filter(a => String(a.texto || '').trim() && (!a.hasta || a.hasta >= HOY));
+    tarjeta({ k: 'equipo', ico: '📌', t: 'Avisos del equipo', s: '', ir: ['ajustes:avisos', 'Cambiarlos'],
+      filas: av.map((a, i) => ({ k: 'av-' + i, tema: 'tareas', nivel: 2, ico: '📌', t: a.texto, s: a.hasta ? 'hasta el ' + fmtFecha(a.hasta) : '' })) });
+
+    const inc = (S.incidencias || []).filter(x => !x.resuelta);
+    tarjeta({ k: 'inc', ico: '⚠️', t: inc.length + (inc.length === 1 ? ' problema sin resolver' : ' problemas sin resolver'), s: '', ir: ['plan', 'Ver el registro'],
+      filas: inc.map(x => ({ k: 'inc-' + x.id, tema: 'tareas', nivel: x.gravedad === 'grave' ? 0 : 2, ico: '⚠️', t: x.nota || TIPOS_INC[x.tipo] || x.tipo, s: 'del ' + fmtFecha(x.fecha),
+        hacer: () => { x.resuelta = true; x.resueltaEn = HOY; x.resueltaPor = USUARIO; }, deshacer: () => { x.resuelta = false; x.resueltaEn = null; x.resueltaPor = ''; }, ya: 'Ya se resolvió' })) });
+
+    if (veD && S.metas.length) {
+      const sm = semaforoMes(MES_ACTUAL);
+      if (sm.nivel === 'ojo' || sm.nivel === 'mal') tarjeta({ k: 'meta', ico: '🎯', t: sm.nivel === 'mal' ? 'El mes va atrasado' : 'El mes va lento', s: 'Etapa: ' + sm.etapa.nombre, ir: ['tablero', 'Ver el tablero'],
+        filas: ideasDe(sm.etapa.clave, MES_ACTUAL, 2).map((i, n) => ({ k: 'meta-' + n, tema: 'leads', nivel: 2, ico: '💡', t: i[0], s: i[1] })) });
+    }
+    T.forEach(c => { c.nivel = Math.min.apply(null, c.filas.map(f => f.nivel)); });
+    const orden = c => c.res && c.res.llegada ? Math.abs(dias(c.res.llegada, HOY)) : c.k === 'rutina' ? 90 : c.k === 'leads' ? 0.5 : 5;
+    return T.sort((a, b) => a.nivel - b.nivel || orden(a) - orden(b));
+  }
+  function cuandoEs(r, q) {
+    return q.llegaHoy ? 'llega HOY' : q.saleHoy ? 'sale HOY' : q.dentro ? 'está en la cabaña' : q.dias === 1 ? 'llega mañana'
+      : q.porVenir ? 'llega en ' + q.dias + ' días' : r.salida && r.salida < HOY ? 'ya se fue' : 'sin fecha';
+  }
+
+  // ---------- pintar ----------
+  function avFilaHtml(f, chica) {
+    avAcc.set(f.k, f);
+    const k = h(f.k), r = f.res ? resId(f.res) : null, esc = r && f.wa ? avEscrito(r, f.k.split('/').pop()) : null;
+    const bot = [];
+    if (f.wa) bot.push(f.wa.falta
+      ? '<button class="btn" data-act="av-ir" data-sec="huesped" data-id="' + h(f.res) + '">Falta su celular</button>'
+      : '<button class="btn ' + (f.wa.suave ? '' : 'wa') + '" data-act="av-wa" data-k="' + k + '">' + WA_SVG + h(f.wa.boton) + '</button>');
+    if (f.ir) bot.push('<button class="btn" data-act="av-ir" data-sec="' + f.ir + '" data-id="' + h(f.res) + '">' + h(f.irTxt) + '</button>');
+    if (f.extra) bot.push(f.extra);
+    if (f.hacer) bot.push('<button class="btn primary" data-act="av-hecho" data-k="' + k + '">✓ ' + h(f.ya || 'Ya quedó') + '</button>');
+    return '<div class="av-fila n' + f.nivel + (chica ? ' chica' : '') + '"><span class="av-ico" aria-hidden="true">' + f.ico + '</span>' +
+      '<div class="av-tx"><b>' + h(f.t) + '</b>' + (f.s ? '<small>' + h(f.s) + '</small>' : '') +
+      (esc ? '<small class="av-esc">✓ Le escribiste ' + (esc === HOY ? 'hoy' : 'el ' + fmtFecha(esc)) + '</small>' : '') + '</div>' +
+      (bot.length ? '<div class="av-bot">' + bot.join('') + '</div>' : '') + '</div>';
+  }
+  function avVerMas(clave, titulo, html) {
+    return '<details class="av-mas" data-av="' + h(clave) + '"' + (avAbiertos.has(clave) ? ' open' : '') + '><summary>' + h(titulo) + '</summary>' + html + '</details>';
+  }
+  function avTarjetaHtml(c, filtro) {
+    const fs = filtro ? c.filas.filter(f => f.tema === filtro) : c.filas;
+    const cerca = fs.filter(f => f.nivel <= Math.max(2, c.nivel)), lejos = fs.filter(f => cerca.indexOf(f) < 0);
+    const tope = 3, ver = cerca.slice(0, tope), resto = cerca.slice(tope).concat(lejos);
+    const p = c.res ? luces(c.res).chk : null;
+    return '<article class="av-card n' + c.nivel + '"><header><span class="av-gran" aria-hidden="true">' + c.ico + '</span><div><h3>' + h(c.t) + '</h3>' +
+      (c.s ? '<p>' + h(c.s) + '</p>' : '') + '</div>' + (p && p.total ? '<span class="av-prog" title="Checklist">' + p.t + '</span>' : '') + '</header>' +
+      ver.map(f => avFilaHtml(f)).join('') +
+      (resto.length ? avVerMas('c-' + c.k, 'Ver ' + resto.length + ' más', resto.map(f => avFilaHtml(f)).join('')) : '') +
+      '<footer>' +
+        (c.res ? '<button class="btn" data-act="av-ir" data-id="' + h(String(c.res.id)) + '">Abrir la reserva</button>' +
+                 '<button class="btn" data-act="av-equipo" data-id="' + h(String(c.res.id)) + '">Mandar esta lista al equipo</button>' : '') +
+        (c.ir ? '<button class="btn" data-act="av-vista" data-v="' + h(c.ir[0]) + '">' + h(c.ir[1]) + '</button>' : '') +
+        '<button class="btn ghost" data-act="av-luego" data-k="' + h(c.k) + '">Recordármelo mañana</button></footer></article>';
+  }
+
+  // Se llama en cada dibujo: cuenta siempre, pero sólo pinta si se está viendo.
+  function renderAvisosGrandes() {
+    const luego = leeLocal(AV_LUEGO);
+    const todas = avTarjetas();
+    avTodos = todas.filter(c => !(luego[c.k] > HOY));
+    const dormidas = todas.length - avTodos.length;
+    const n = k => avTodos.filter(c => c.nivel === k).length, urg = n(0), deHoy = n(1);
+    const pon = (id, v, rojo) => { const e = $(id); if (e) { e.textContent = v > 99 ? '99+' : v; e.hidden = !v; e.classList.toggle('urge', !!rojo); } };
+    pon('#sec-n-hoy', urg + deHoy, urg); pon('#campana-n', urg + deHoy);
+    pon('#sec-n-clientes', Datos.puedo('leads') ? pendientesHoy().length : 0);
+    pon('#sec-n-reservas', comprobantes.length, true);
+    const c = $('#campana'); if (c) c.classList.toggle('hay', urg > 0);
+    document.title = (urg + deHoy ? '(' + (urg + deHoy) + ') ' : '') + 'Panel El Cielo';
+
+    const caja = $('#avisos-cuerpo');
+    if (!caja || $('#vista-avisos').hidden) return;
+    $('#avisos-titulo').textContent = 'Hoy, ' + fmtLargo(hoy());
+    const cuenta = t => avTodos.reduce((a, x) => a + x.filas.filter(f => f.tema === t && f.nivel <= 2).length, 0);
+    const lista = avFiltro ? avTodos.filter(x => x.filas.some(f => f.tema === avFiltro)) : avTodos;
+    const grupo = k => { const l = lista.filter(x => (avFiltro ? Math.min.apply(null, x.filas.filter(f => f.tema === avFiltro).map(f => f.nivel)) : x.nivel) === k);
+      if (!l.length) return '';
+      const html = l.map(x => avTarjetaHtml(x, avFiltro)).join('');
+      return k === 3 ? avVerMas('lejos', 'Más adelante: ' + l.length + (l.length === 1 ? ' pendiente' : ' con pendientes'), html)
+                     : '<h3 class="av-tit n' + k + '">' + AV_NIVEL[k] + ' <span>' + l.length + '</span></h3>' + html; };
+    caja.innerHTML =
+      '<div class="av-hero ' + (urg ? 'mal' : deHoy ? 'ojo' : 'bien') + '"><b class="num">' + (urg || deHoy || '✓') + '</b><div><h3>' +
+        (urg ? (urg === 1 ? 'cosa urgente' : 'cosas urgentes') : deHoy ? (deHoy === 1 ? 'cosa para hoy' : 'cosas para hoy') : 'Todo al día') + '</h3><p>' +
+        (urg ? (deHoy ? 'y ' + deHoy + ' más para hoy' : 'Después de eso, estás al día') : deHoy ? 'Nada urgente' : 'No hay nada que atender hoy') + '</p></div></div>' +
+      '<div class="av-temas" role="group" aria-label="Ver solo un tema">' +
+        '<button type="button" data-act="av-filtro" data-t="" aria-pressed="' + !avFiltro + '"><span>🔔</span><b class="num">' + AV_TEMAS.reduce((a, t) => a + cuenta(t[0]), 0) + '</b><small>Todo</small></button>' +
+        AV_TEMAS.map(t => { const k = cuenta(t[0]); return '<button type="button" data-act="av-filtro" data-t="' + t[0] + '" aria-pressed="' + (avFiltro === t[0]) + '"' + (k ? '' : ' class="cero"') + '>' +
+          '<span>' + t[1] + '</span><b class="num">' + k + '</b><small>' + t[2] + '</small></button>'; }).join('') + '</div>' +
+      ([0, 1, 2, 3].map(grupo).join('') || '<div class="vacio">Nada pendiente aquí.</div>') +
+      (dormidas ? '<p class="av-dorm">' + dormidas + (dormidas === 1 ? ' aviso lo dejaste' : ' avisos los dejaste') + ' para mañana. <button class="btn small" data-act="av-despertar">Verlos ya</button></p>' : '');
+    // Los mismos números del Resumen, sólo los cuatro de diario.
+    const tira = $('#avisos-numeros');
+    if (tira) tira.innerHTML = Datos.puedo('reservas') ? numerosRapidos() : '';
+  }
+
+  // ---------- acciones ----------
+  const AV_CAMPOS = ['transporteEstado', 'limpiezaHecha', 'limpiezaPor', 'limpiezaEn', 'checklist', 'gastos'];
+  let avDeshacer = null;
+  function avFoto(f) {
+    const marcas = (S.recordatoriosHechos || []).slice(), r = f.res ? resId(f.res) : null;
+    const copia = r ? JSON.stringify(AV_CAMPOS.map(c => r[c] === undefined ? null : r[c])) : null;
+    return () => {
+      const x = f.res ? resId(f.res) : null;
+      if (x && copia) {
+        JSON.parse(copia).forEach((v, i) => { x[AV_CAMPOS[i]] = v; });
+        (S.recordatoriosHechos || []).forEach(m => { if (marcas.indexOf(m) < 0) marcaLocal(m, false); });
+        S.recordatoriosHechos = marcas;
+      }
+      if (f.item) { const it = itemsDelDia(HOY).find(y => y.clave === f.item); if (it) marcarItem(HOY, it, false); }
+      if (f.deshacer) f.deshacer();
+      guardar(); render();
+    };
+  }
+  function toastDeshacer(msg, fn) {
+    avDeshacer = fn; toast(msg);
+    const t = $('#toast');
+    t.insertAdjacentHTML('beforeend', ' <button type="button" data-act="av-deshacer">Deshacer</button>');
+    clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; avDeshacer = null; }, 8000);
+  }
+  const AV_LLEVA_A = { huesped: 'Huésped', dinero: 'Dinero' };
+  function clicAvisos(act, b) {
+    if (act.indexOf('av-') !== 0) return false;
+    if (act === 'av-filtro') { avFiltro = b.dataset.t; renderAvisosGrandes(); return true; }
+    if (act === 'av-vista') { const p = b.dataset.v.split(':'); cerrarAvison(); verVista(p[0]); if (p[1]) verAjuste(p[1]); window.scrollTo(0, 0); return true; }
+    if (act === 'av-ir') {
+      const r = resId(b.dataset.id); if (!r) return true;
+      if (b.dataset.sec) fichaAbrir(r.id, AV_LLEVA_A[b.dataset.sec]);
+      abrirSheet('reserva', r.id); renderReserva(r.id);
+      if (b.dataset.sec) irABloque(AV_LLEVA_A[b.dataset.sec]);
+      return true;
+    }
+    if (act === 'av-luego') {
+      const m = leeLocal(AV_LUEGO); Object.keys(m).forEach(k => { if (m[k] <= HOY) delete m[k]; });
+      const k = b.dataset.k; m[k] = iso(addDays(hoy(), 1)); ponLocal(AV_LUEGO, m); renderAvisosGrandes();
+      toastDeshacer('Te lo recuerdo mañana.', () => { const x = leeLocal(AV_LUEGO); delete x[k]; ponLocal(AV_LUEGO, x); renderAvisosGrandes(); });
+      return true;
+    }
+    if (act === 'av-despertar') { ponLocal(AV_LUEGO, {}); renderAvisosGrandes(); return true; }
+    if (act === 'av-deshacer') { const f = avDeshacer; avDeshacer = null; $('#toast').hidden = true; if (f) { f(); toast('Listo, quedó como estaba.'); } return true; }
+    if (act === 'av-cerrar') { cerrarAvison(); return true; }
+    if (act === 'av-equipo') {
+      const r = resId(b.dataset.id); if (!r) return true;
+      const fs = avFilas(r).filter(f => f.nivel <= 2);
+      // Los montos no van: el grupo del equipo no siempre debe ver dinero.
+      const ls = fs.filter(f => f.tema !== 'dinero').map(f => '☐ ' + f.t);
+      if (!ls.length) { toast('Lo que falta es de dinero, y eso no se manda al grupo.'); return true; }
+      abrirWhats('', '', '*' + (r.nombre || 'Reserva') + '* · ' + cuandoEs(r, pendientesDe(r)) + '\n🏡 ' + nombreCabana(r.cabana) +
+        '\n📅 ' + fmtFecha(r.llegada) + ' al ' + fmtFecha(r.salida) + (r.personas ? '\n👥 ' + r.personas + ' personas' : '') + '\n\nFalta:\n' + ls.join('\n'));
+      return true;
+    }
+    const f = avAcc.get(b.dataset.k); if (!f) return true;
+    const r = f.res ? resId(f.res) : null;
+    if (act === 'av-wa') {
+      abrirWhats(f.wa.lada, f.wa.cel, f.wa.texto());
+      if (!r) return true;
+      const atras = avFoto(f);
+      if (f.alMandar) f.alMandar();
+      avAnotaEscrito(r, f.k.split('/').pop());
+      guardar(); render();
+      if (f.alMandar) toastDeshacer('Marcado como mandado.', atras);
+      return true;
+    }
+    if (act === 'av-hecho') {
+      const atras = avFoto(f);
+      f.hacer(); guardar(); render();
+      toastDeshacer('Listo: ' + f.t + '.', atras);
+      return true;
+    }
+    return true;
+  }
+  document.addEventListener('toggle', e => {
+    const d = e.target; if (!d.dataset) return;
+    if (d.dataset.av) { if (d.open) avAbiertos.add(d.dataset.av); else avAbiertos.delete(d.dataset.av); }
+    if (d.dataset.fb) { if (d.open) fichaAbiertos.add(d.dataset.fb); else fichaAbiertos.delete(d.dataset.fb); }
+  }, true);
+
+  // ---------- el aviso que sale encima, en grande ----------
+  const avLlaves = () => { const s = new Map(); avTodos.forEach(c => c.filas.forEach(f => { if (f.nivel <= 1) s.set(f.k, c.t + ' — ' + f.t); })); return s; };
+  function avisonAbre(titulo, lineas) {
+    const caja = $('#avison'); if (!caja) return;
+    $('#avison-t').textContent = titulo;
+    $('#avison-l').innerHTML = lineas.slice(0, 3).map(x => '<li>' + h(x) + '</li>').join('') +
+      (lineas.length > 3 ? '<li>y ' + (lineas.length - 3) + ' más</li>' : '');
+    caja.hidden = false;
+  }
+  function cerrarAvison() { const c = $('#avison'); if (c) c.hidden = true; }
+  // Corre algo que trae información de fuera y, si apareció un pendiente que
+  // no estaba, lo enseña en grande en la pantalla que sea.
+  async function avisandoLoNuevo(fn) {
+    renderAvisosGrandes();
+    const antes = avLlaves();
+    await fn();
+    renderAvisosGrandes();
+    const nuevos = [...avLlaves()].filter(x => !antes.has(x[0])).map(x => x[1]);
+    if (nuevos.length) avisonAbre(nuevos.length === 1 ? 'Hay algo nuevo' : 'Hay ' + nuevos.length + ' cosas nuevas', nuevos);
+  }
+  const avOcupado = () => document.hidden || !Datos.yo() || escribiendoAhora() || hayPendiente || guardando;
+  // Lo que mandan los huéspedes desde su portal no lo escribe el panel: se pregunta aparte.
+  async function avRevisarPortal() {
+    if (avOcupado()) return;
+    // Panel abierto desde ayer: las cuentas son de otro día. Se vuelve a abrir.
+    if (iso(hoy()) !== HOY) { if ($('#ficha').hidden) location.reload(); return; }
+    await avisandoLoNuevo(async () => { await cargarComprobantes(); await cargarPedidos(); if (!avOcupado()) await cargarDisponibilidades(); });
+  }
+  function avInsistir() {
+    if (avOcupado() || !$('#vista-avisos').hidden || !$('#ficha').hidden) return;
+    const u = avTodos.filter(c => c.nivel === 0);
+    if (u.length) avisonAbre(u.length === 1 ? 'Sigue pendiente algo urgente' : 'Siguen ' + u.length + ' cosas urgentes', u.map(c => c.t));
+  }
+  setInterval(avRevisarPortal, 120000);
+  setInterval(avInsistir, 3600000);
+
+  /* =========================================================================
+     RESUMEN GENERAL: todas las reservas y todo en números
+     Cuenta por mes de LLEGADA, igual que Tablero y Dinero. "Cobrado" es sólo
+     dinero validado. El semáforo (pago, 4x4, limpieza, checklist) es el mismo
+     de la lista de Reservas y de la ficha.
+     ========================================================================= */
+  const LUZ = { bien: '✓', ojo: '!', mal: '✕', na: '–' };
+  function luces(r) {
+    const q = pendientesDe(r), d = q.dias, cerca = d !== null && d <= 3, saldo = saldoDe(r);
+    const muerta = r.borrador || r.estado === 'cancelada', seFue = r.salida && r.salida <= HOY;
+    const na = t => ({ c: 'na', t: t });
+    const lista = r.checklist || [], de = m => lista.filter(c => c.momento === m);
+    const toca = d === null || d > 0 ? de('antes') : q.dentro ? de('antes').concat(de('durante')) : lista;
+    const hechas = toca.filter(c => c.hecho).length;
+    const prep = de('antes').find(c => temaDeTarea(c.tarea) === 'preparar');
+    return {
+      pago: !Datos.puedo('dinero') ? null : muerta ? na('no aplica') : saldo <= 0 ? { c: 'bien', t: 'pagado' }
+        : { c: cerca ? 'mal' : 'ojo', t: 'debe ' + fmtMonto(saldo) },
+      t4x4: muerta ? na('no aplica') : !r.ocupaTransporte ? na('no ocupa')
+        : CONFIRMADO.indexOf(String(r.transporteEstado || '').toUpperCase()) >= 0 ? { c: 'bien', t: String(r.transporteEstado).toLowerCase() }
+        : seFue ? na('sin anotar') : { c: cerca ? 'mal' : 'ojo', t: 'por confirmar' },
+      limp: muerta ? na('no aplica')
+        : seFue ? (r.limpiezaHecha ? { c: 'bien', t: 'limpia' } : q.faltaLimpiar ? { c: 'mal', t: 'sin limpiar' } : na('sin anotar'))
+        : q.dentro && !q.llegaHoy ? na('al salir') : !prep ? na('sin tarea') : prep.hecho ? { c: 'bien', t: 'lista' } : { c: d !== null && d <= 1 ? 'mal' : 'ojo', t: 'por preparar' },
+      chk: muerta || !toca.length ? na(muerta ? 'no aplica' : 'sin checklist')
+        : { c: hechas === toca.length ? 'bien' : cerca && q.prep.criticas.length ? 'mal' : 'ojo', t: hechas + ' de ' + toca.length, total: toca.length }
+    };
+  }
+  const LUZ_NOMBRE = [['pago', '💰', 'Pago'], ['t4x4', '🚙', '4x4'], ['limp', '🧹', 'Limpieza'], ['chk', '✅', 'Checklist']];
+  function lucesHtml(r, grande) {
+    const l = luces(r), va = { pago: 'Dinero', t4x4: 'Transporte 4x4', limp: 'Limpieza', chk: 'Checklist de la estancia' };
+    return '<div class="luces' + (grande ? ' grande' : '') + '">' + LUZ_NOMBRE.filter(x => l[x[0]]).map(x => {
+      const y = l[x[0]], dentro = '<span class="l-i" aria-hidden="true">' + x[1] + '</span><span class="l-n">' + x[2] + '</span><span class="l-t">' + h(y.t) + '</span>';
+      return grande ? '<button type="button" class="luz ' + y.c + '" data-act="ficha-bloque" data-b="' + h(va[x[0]]) + '">' + dentro + '</button>'
+                    : '<span class="luz ' + y.c + '">' + dentro + '</span>';
+    }).join('') + '</div>';
+  }
+
+  let resPeriodo = 'mes', resLista = 'todas', resTope = 30;
+  const mesMas = n => { const d = parse(MES_ACTUAL + '-01'); d.setMonth(d.getMonth() + n); return iso(d).slice(0, 7); };
+  const PERIODOS_RES = {
+    pasado: ['Mes pasado', () => [mesMas(-1), mesMas(-1)]], mes: ['Este mes', () => [MES_ACTUAL, MES_ACTUAL]],
+    sigue: ['Mes que entra', () => [mesMas(1), mesMas(1)]], ano: ['Este año', () => [HOY.slice(0, 4) + '-01', HOY.slice(0, 4) + '-12']],
+    todo: ['Desde siempre', () => ['0000-00', '9999-99']]
+  };
+  const suma = (l, f) => l.reduce((a, x) => a + (f(x) || 0), 0);
+  // Noches que de verdad caen dentro del periodo: para la ocupación.
+  function nochesEntre(r, desde, hasta) {
+    if (!r.llegada || !r.salida) return 0;
+    const a = r.llegada > desde ? r.llegada : desde, b = r.salida < hasta ? r.salida : hasta;
+    return Math.max(0, dias(b, a) || 0);
+  }
+  function numerosDe(per) {
+    const [d, hta] = PERIODOS_RES[per][1](), en = f => !!f && String(f).slice(0, 7) >= d && String(f).slice(0, 7) <= hta;
+    const todas = (S.reservas || []).filter(r => en(r.llegada)), vivas = todas.filter(reservaReal);
+    const n = { todas, vivas, canceladas: todas.filter(r => r.estado === 'cancelada' && !r.borrador), cotiz: todas.filter(r => r.borrador && r.estado !== 'cancelada'),
+      noches: suma(vivas, nochesDe), gente: suma(vivas, r => r.personas), vendido: suma(vivas, r => r.total), cobrado: suma(vivas, pagadoDe), falta: suma(vivas, saldoDe) };
+    if (Datos.puedo('dinero')) {
+      const rep = vivas.map(repartoDe);
+      n.ganancia = suma(rep, x => x.ganancia); n.faltanCostos = rep.some(x => x.faltan.length) || fin().fijos.every(f => !Object.keys(f.meses || {}).length);
+    }
+    if (per !== 'todo') {
+      const ini = d + '-01', fx = parse(hta + '-01'); fx.setMonth(fx.getMonth() + 1);
+      const finP = iso(fx), cabs = (S.catalogo.cabanas || []).filter(c => !/camping/i.test(c.nombre || ''));
+      const ids = new Set(cabs.map(c => String(c.id)));
+      const oc = suma((S.reservas || []).filter(r => reservaReal(r) && ids.has(String(r.cabana))), r => nochesEntre(r, ini, finP));
+      const cap = cabs.length * dias(finP, ini);
+      n.ocup = cap ? Math.round(100 * oc / cap) : null; n.ocupTxt = oc + ' de ' + cap + ' noches';
+    }
+    n.leads = (S.leads || []).filter(l => en(l.creado)).length;
+    n.ventas = (S.reservas || []).filter(r => en(fechaVenta(r))).length;
+    return n;
+  }
+  const tileRes = (ico, t, v, s, cls) => '<div class="rg-tile ' + (cls || '') + '"><span aria-hidden="true">' + ico + '</span><small>' + h(t) + '</small><b class="num">' + h(String(v)) + '</b><em>' + h(s || '') + '</em></div>';
+
+  // Los cuatro de diario, arriba de los avisos.
+  function numerosRapidos() {
+    const q = (S.reservas || []).filter(r => !r.borrador).map(pendientesDe), n = numerosDe('mes'), ver = Datos.puedo('dinero');
+    const sem = q.filter(x => (x.llegaHoy || x.porVenir) && x.dias <= 7).length;
+    return '<button type="button" class="rg-tira" data-act="av-vista" data-v="resumen" title="Ver el resumen general">' +
+      tileRes('📅', 'Llegan en 7 días', sem, '') + tileRes('🏡', 'En la cabaña', q.filter(x => x.dentro).length, '') +
+      (ver ? tileRes('💵', 'Vendido del mes', fmtMonto(n.vendido), '') + tileRes('⏳', 'Falta cobrar del mes', fmtMonto(n.falta), '', n.falta ? 'mal' : '')
+           : tileRes('🛏️', 'Reservas del mes', n.vivas.length, '') + tileRes('👥', 'Personas del mes', n.gente, '')) + '</button>';
+  }
+
+  const RES_LISTAS = {
+    todas: ['Todas', () => true], pendientes: ['Con algo pendiente', r => { const l = luces(r); return LUZ_NOMBRE.some(x => l[x[0]] && (l[x[0]].c === 'mal' || l[x[0]].c === 'ojo')); }],
+    deben: ['Deben dinero', r => reservaReal(r) && saldoDe(r) > 0], porllegar: ['Por llegar', r => reservaReal(r) && r.llegada >= HOY], yafueron: ['Ya se fueron', r => reservaReal(r) && r.salida < HOY]
+  };
+  function renderResumen() {
+    const caja = $('#resumen-cuerpo');
+    if (!caja || $('#vista-resumen').hidden) return;
+    const n = numerosDe(resPeriodo), ver = Datos.puedo('dinero'), pc = (a, b) => b ? Math.round(100 * a / b) + ' %' : '—';
+    const chips = (act, o, sel) => '<div class="rg-chips" role="group">' + Object.keys(o).filter(k => ver || k !== 'deben').map(k =>
+      '<button type="button" data-act="' + act + '" data-k="' + k + '" aria-pressed="' + (k === sel) + '">' + o[k][0] + '</button>').join('') + '</div>';
+
+    const tiles = '<div class="rg-tiles">' +
+      tileRes('🏡', 'Reservas', n.vivas.length, n.noches + ' noches · ' + n.gente + ' personas', 'fuerte') +
+      (ver ? tileRes('💵', 'Vendido', fmtMonto(n.vendido), n.vivas.length ? fmtMonto(Math.round(n.vendido / n.vivas.length)) + ' por reserva' : '', 'fuerte') +
+        tileRes('✅', 'Ya cobrado', fmtMonto(n.cobrado), pc(n.cobrado, n.vendido) + ' de lo vendido', 'fuerte') +
+        tileRes('⏳', 'Falta cobrar', fmtMonto(n.falta), n.vivas.filter(r => saldoDe(r) > 0).length + ' reservas deben', 'fuerte' + (n.falta ? ' mal' : '')) +
+        tileRes('📈', 'Te queda', pesos(n.ganancia), n.faltanCostos ? 'faltan costos por capturar' : pc(n.ganancia, n.vendido) + ' de lo vendido', n.ganancia < 0 ? 'mal' : '') : '') +
+      (n.ocup == null ? '' : tileRes('🛏️', 'Ocupación', n.ocup + ' %', n.ocupTxt)) +
+      tileRes('💬', 'Clientes nuevos', n.leads, 'escribieron en el periodo') +
+      tileRes('🤝', 'Ventas cerradas', n.ventas, pc(n.ventas, n.leads) + ' de los que escribieron') +
+      tileRes('🧾', 'Cotizaciones abiertas', n.cotiz.length, 'no apartan la cabaña') +
+      tileRes('🚫', 'Canceladas', n.canceladas.length, '') + '</div>';
+
+    // mes por mes: los que tengan algo, en orden
+    const meses = {}; (S.reservas || []).filter(r => reservaReal(r) && r.llegada).forEach(r => { const m = r.llegada.slice(0, 7); (meses[m] = meses[m] || []).push(r); });
+    const ano = HOY.slice(0, 4), claves = Object.keys(meses).sort().filter(m => resPeriodo === 'todo' || (m >= mesMas(-6) && m <= mesMas(5)) || (resPeriodo === 'ano' && m.slice(0, 4) === ano));
+    const fm = claves.map(m => { const l = meses[m]; return { m, n: l.length, noches: suma(l, nochesDe), v: suma(l, r => r.total), c: suma(l, pagadoDe), f: suma(l, saldoDe), g: ver ? suma(l, r => repartoDe(r).ganancia) : 0 }; });
+    const tope = Math.max.apply(null, [1].concat(fm.map(x => ver ? x.v : x.n)));
+    const celda = x => '<td class="r num">' + x + '</td>';
+    const porMes = '<div class="chart"><header><h3>Mes por mes</h3></header><div class="fuente">' + (ver ? 'Barra completa: vendido. Parte oscura: ya cobrado.' : 'Reservas por mes de llegada.') + '</div>' +
+      '<div class="tabla-wrap"><table class="rg-tabla"><thead><tr><th>Mes</th><th class="rg-b"></th><th class="r">Reservas</th><th class="r">Noches</th>' + (ver ? '<th class="r">Vendido</th><th class="r">Cobrado</th><th class="r">Falta</th><th class="r">Te queda</th>' : '') + '</tr></thead><tbody>' +
+      (fm.map(x => '<tr' + (x.m === MES_ACTUAL ? ' class="hoy"' : '') + '><td>' + h(parse(x.m + '-01').toLocaleDateString('es-MX', { month: 'short', year: 'numeric' })) + '</td>' +
+        '<td class="rg-b"><i style="width:' + Math.round(100 * (ver ? x.v : x.n) / tope) + '%">' + (ver ? '<u style="width:' + (x.v ? Math.min(100, Math.round(100 * x.c / x.v)) : 0) + '%"></u>' : '') + '</i></td>' +
+        celda(x.n) + celda(x.noches) + (ver ? celda(fmtMonto(x.v)) + celda(fmtMonto(x.c)) + '<td class="r num' + (x.f ? ' debe' : '') + '">' + fmtMonto(x.f) + '</td>' + celda(pesos(x.g)) : '') + '</tr>').join('') ||
+        '<tr><td colspan="8">Todavía no hay reservas.</td></tr>') + '</tbody></table></div></div>';
+
+    const agrupa = (titulo, clave) => { const g = {}; n.vivas.forEach(r => { const k = clave(r) || 'Sin anotar'; (g[k] = g[k] || []).push(r); });
+      const ks = Object.keys(g).sort((a, b) => ver ? suma(g[b], r => r.total) - suma(g[a], r => r.total) : g[b].length - g[a].length);
+      return '<div class="chart"><header><h3>' + titulo + '</h3></header><div class="fuente">' + PERIODOS_RES[resPeriodo][0] + '</div><div class="tabla-wrap"><table class="rg-tabla corta"><thead><tr><th></th><th class="r">Reservas</th><th class="r">Noches</th>' + (ver ? '<th class="r">Vendido</th>' : '') + '</tr></thead><tbody>' +
+        (ks.map(k => '<tr><td>' + h(k) + '</td>' + celda(g[k].length) + celda(suma(g[k], nochesDe)) + (ver ? celda(fmtMonto(suma(g[k], r => r.total))) : '') + '</tr>').join('') || '<tr><td colspan="4">Sin reservas en este periodo.</td></tr>') + '</tbody></table></div></div>'; };
+
+    const filtra = RES_LISTAS[resLista][1], ls = n.todas.filter(filtra).sort((a, b) => resPeriodo === 'todo' || resPeriodo === 'ano' ? cmp(b.llegada, a.llegada) : cmp(a.llegada, b.llegada));
+    const vivasLs = ls.filter(reservaReal), luzTd = y => '<td class="c"><span class="luz solo ' + y.c + '"><i aria-hidden="true">' + LUZ[y.c] + '</i>' + h(y.t) + '</span></td>';
+    const tabla = '<div class="rg-cab"><h3>Todas las reservas, una por una</h3>' + chips('rg-lista', RES_LISTAS, resLista) + '</div>' +
+      '<div class="tabla-wrap"><table class="rg-tabla rg-todas"><thead><tr><th>Huésped</th><th>Fechas</th>' + (ver ? '<th class="r">Total</th><th class="r">Pagado</th><th class="c">💰 Pago</th>' : '') + '<th class="c">🚙 4x4</th><th class="c">🧹 Limpieza</th><th class="c">✅ Checklist</th>' + (ver ? '<th class="r">Te queda</th>' : '') + '</tr></thead><tbody>' +
+      (ls.slice(0, resTope).map(r => { const l = luces(r), viva = reservaReal(r);
+        return '<tr class="toca' + (viva ? '' : ' apagada') + '" data-act="ver-reserva" data-id="' + h(String(r.id)) + '"><td><b>' + h(r.nombre || 'Sin nombre') + '</b><small>' + h(nombreCabana(r.cabana)) + (r.borrador ? ' · cotización' : r.estado === 'cancelada' ? ' · cancelada' : '') + '</small></td>' +
+          '<td>' + fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + '<small>' + h(viva ? cuandoEs(r, pendientesDe(r)) : '') + '</small></td>' +
+          (ver ? celda(fmtMonto(r.total)) + celda(fmtMonto(pagadoDe(r))) + luzTd(l.pago) : '') + luzTd(l.t4x4) + luzTd(l.limp) + luzTd(l.chk) + (ver ? celda(viva ? pesos(repartoDe(r).ganancia) : '—') : '') + '</tr>'; }).join('') ||
+        '<tr><td colspan="9">Ninguna reserva aquí.</td></tr>') + '</tbody>' +
+      (ver && vivasLs.length ? '<tfoot><tr><td>' + vivasLs.length + (vivasLs.length === 1 ? ' reserva' : ' reservas') + '</td><td>sin canceladas ni cotizaciones</td>' + celda(fmtMonto(suma(vivasLs, r => r.total))) + celda(fmtMonto(suma(vivasLs, pagadoDe))) +
+        '<td class="c">falta ' + fmtMonto(suma(vivasLs, saldoDe)) + '</td><td></td><td></td><td></td>' + celda(pesos(suma(vivasLs, r => repartoDe(r).ganancia))) + '</tr></tfoot>' : '') + '</table></div>' +
+      (ls.length > resTope ? '<p><button class="btn" data-act="rg-mas">Ver las ' + (ls.length - resTope) + ' que faltan</button></p>' : '');
+
+    caja.innerHTML = chips('rg-periodo', PERIODOS_RES, resPeriodo) + tiles + tabla + '<div class="rg-dos">' + agrupa('Por cabaña', r => nombreCabana(r.cabana)) + agrupa('De dónde llegaron', r => r.origen) + '</div>' + porMes +
+      (ver ? '<p class="sub">Se cuenta por el día en que llega la reserva y solo con pagos ya validados. “Te queda” ya descuenta costos y la parte de gastos fijos que capturaste en <b>Dinero</b>.</p>' : '');
+  }
+  function clicResumen(act, b) {
+    if (act === 'rg-periodo') { resPeriodo = b.dataset.k; resTope = 30; }
+    else if (act === 'rg-lista') { resLista = b.dataset.k; resTope = 30; }
+    else if (act === 'rg-mas') resTope = 1e9;
+    else if (act === 'ficha-bloque') { irABloque(b.dataset.b); return true; }
+    else return false;
+    renderResumen(); return true;
+  }
+
+  // ---------- la ficha de la reservación, en bloques que se abren ----------
+  // Los bloques son los mismos de siempre; aquí sólo se pliegan y se les pone
+  // al lado cómo van, para no tener que abrirlos todos.
+  const fichaAbiertos = new Set();
+  const fichaAbrir = (id, cual) => { if (cual) fichaAbiertos.add(id + '/' + cual); };
+  function plegarFicha(r) {
+    const l = luces(r), como = {
+      'En qué se va este dinero': Datos.puedo('dinero') && reservaReal(r) ? 'te queda ' + pesos(repartoDe(r).ganancia) : '',
+      'Huésped': (r.celular || 'sin celular') + (r.hora ? ' · llega ' + r.hora : ''), 'Estancia': fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida),
+      'Dinero': l.pago ? l.pago.t : '', 'Transporte 4x4': l.t4x4.t, 'Limpieza': l.limp.t, 'Checklist de la estancia': l.chk.t, 'Notas': String(r.nota || 'sin notas').slice(0, 40)
+    };
+    const color = { 'Dinero': l.pago, 'Transporte 4x4': l.t4x4, 'Limpieza': l.limp, 'Checklist de la estancia': l.chk };
+    document.querySelectorAll('#ficha > .bloque').forEach(b => {
+      const t = b.querySelector(':scope > h4'); if (!t) return;
+      const nombre = t.textContent, k = r.id + '/' + nombre, d = document.createElement('details');
+      d.className = b.className; d.dataset.fb = k; d.dataset.nombre = nombre; d.open = fichaAbiertos.has(k);
+      const s = document.createElement('summary'), x = document.createElement('span');
+      x.className = 'como ' + (color[nombre] ? color[nombre].c : ''); x.textContent = como[nombre] || '';
+      s.append(t, x); d.append(s);
+      while (b.firstChild) d.append(b.firstChild);
+      b.replaceWith(d);
+    });
+  }
+  function irABloque(nombre) {
+    const d = [...document.querySelectorAll('#ficha > details.bloque')].find(x => x.dataset.nombre === nombre);
+    if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   }
 
   // ---------- resumen del día que arma sola la base a las 7:30 ----------
@@ -3994,7 +4779,7 @@
   async function cargarResumenDia() {
     try { avisoHoy = await Datos.avisoDelDia(); }
     catch (e) { avisoHoy = null; }
-    renderResumenDia();
+    renderResumenDia(); renderBandeja();
   }
   function renderResumenDia() {
     const caja = $('#resumen-dia'); if (!caja) return;
@@ -4015,16 +4800,6 @@
       '<button class="btn ghost" data-act="resumen-refrescar">Volver a armarlo</button></div>' +
       '<p class="nota">Esto lo arma sola la base de datos todos los d\u00edas a las 7:30 de la ma\u00f1ana, ' +
       'abra alguien el panel o no. C\u00f3pialo y p\u00e9galo en el grupo de WhatsApp del equipo.</p>';
-  }
-
-  function renderAnuncios() {
-    const caja = $('#anuncios'); if (!caja) return;
-    const lista = anuncios();
-    caja.innerHTML = lista.map(a =>
-      '<div class="anuncio ' + a.t + '"' + (a.id ? ' data-act="ver-reserva" data-id="' + h(String(a.id)) + '" style="cursor:pointer"' : '') + '>' +
-      '<span class="ico">' + a.ico + '</span><span>' + a.txt + '</span>' +
-      '<span class="cuando">' + h(a.cuando) + '</span></div>').join('');
-    caja.hidden = !lista.length;
   }
 
   // ---------- pantalla de Reservas ----------
@@ -4387,7 +5162,7 @@
     const sinPreparar = enVista.filter(x => !x.r.borrador && (x.q.porVenir || x.q.llegaHoy) &&
                                             x.q.prep.criticas.length).length;
     $('#res-resumen').innerHTML =
-      '<span><b class="num">' + fmtMonto(porCobrar) + '</b> por cobrar en lo que ves</span>' +
+      (Datos.puedo('dinero') ? '<span><b class="num">' + fmtMonto(porCobrar) + '</b> por cobrar en lo que ves</span>' : '') +
       (sinPreparar ? '<span class="alerta">' + sinPreparar +
         (sinPreparar === 1 ? ' llegada con un pendiente cr\u00edtico' : ' llegadas con pendientes cr\u00edticos') + '</span>' : '') +
       '<span class="explica-filtro">' + h(EXPLICA[filtroRes] || '') + '</span>';
@@ -4407,19 +5182,6 @@
       else if (q.saleHoy) pills.push('<span class="pill sol">sale hoy</span>');
       else if (q.dentro) pills.push('<span class="pill azul">en la cabaña</span>');
       else if (q.porVenir && q.dias <= 7) pills.push('<span class="pill sol">' + (q.dias === 1 ? 'mañana' : 'en ' + q.dias + ' días') + '</span>');
-      if (q.debe) pills.push('<span class="pill rojo">debe ' + fmtMonto(q.saldo) + '</span>');
-      if (q.faltaTransporte) pills.push('<span class="pill rojo">4x4 sin confirmar</span>');
-      if (q.faltaLimpiar) pills.push('<span class="pill rojo">sin limpiar</span>');
-      // Antes decía "12 tareas", que no dice nada: no todas pesan igual.
-      if ((q.dentro || q.porVenir) && q.prep.total) {
-        if (q.prep.criticas.length)
-          pills.push('<span class="pill rojo" title="' + h(q.prep.criticas.join(' \u00b7 ')) + '">' +
-            q.prep.pct + ' % listo \u00b7 falta ' + h(primeraPalabras(q.prep.criticas[0])) + '</span>');
-        else if (q.prep.lista)
-          pills.push('<span class="pill verde">lista para recibir</span>');
-        else
-          pills.push('<span class="pill">' + q.prep.pct + ' % listo</span>');
-      }
       if (r.estado === 'cancelada') pills.push('<span class="pill">cancelada</span>');
       if (r.borrador) pills.unshift('<span class="pill sol">cotizaci\u00f3n</span>');
       return '<div class="res-card" data-act="ver-reserva" data-id="' + h(String(r.id)) + '">' +
@@ -4427,7 +5189,7 @@
         '<div class="donde">' + h(nombreCabana(r.cabana)) + (r.personas ? ' · ' + r.personas + ' personas' : '') + '</div></div>' +
         '<div><div class="cuando">' + fmtFecha(r.llegada) + ' → ' + fmtFecha(r.salida) + '</div>' +
         '<div class="plata num">' + fmtMonto(r.total) + '</div></div>' +
-        (pills.length ? '<div class="avisos">' + pills.join('') + '</div>' : '') + '</div>';
+        '<div class="avisos">' + pills.join('') + (reservaReal(r) ? lucesHtml(r) : '') + '</div></div>';
     }).join('') : '<p style="color:var(--ink-2);padding:24px 0">Nada por aquí.</p>';
   }
 
@@ -4440,23 +5202,23 @@
       out.push(['ojo', 'Todav\u00eda es una cotizaci\u00f3n: no aparta la caba\u00f1a hasta que la conviertas en reservaci\u00f3n.']);
     if (r.estado === 'cancelada')
       out.push(['mal', 'Esta reservaci\u00f3n est\u00e1 cancelada.']);
-    q.prep.criticas.forEach(t => out.push(['mal', t]));
+    q.prep.criticas.forEach(t => out.push(['mal', t, 1]));
     if (q.debe && q.dias !== null && q.dias >= 0 && q.dias <= 3)
       out.push(['mal', 'Debe ' + fmtMonto(q.saldo) + ' y llega ' +
-        (q.dias === 0 ? 'hoy' : q.dias === 1 ? 'ma\u00f1ana' : 'en ' + q.dias + ' d\u00edas') + '.']);
+        (q.dias === 0 ? 'hoy' : q.dias === 1 ? 'ma\u00f1ana' : 'en ' + q.dias + ' d\u00edas') + '.', 1]);
     else if (q.debe)
-      out.push(['ojo', 'Le falta pagar ' + fmtMonto(q.saldo) + '.']);
+      out.push(['ojo', 'Le falta pagar ' + fmtMonto(q.saldo) + '.', 1]);
     if (q.faltaTransporte)
-      out.push(['mal', 'Pidi\u00f3 4x4 y todav\u00eda no se confirma con qui\u00e9n va.']);
+      out.push(['mal', 'Pidi\u00f3 4x4 y todav\u00eda no se confirma con qui\u00e9n va.', 1]);
     if (!r.hora && (q.porVenir || q.llegaHoy))
-      out.push(['ojo', 'No ha dicho a qu\u00e9 hora llega.']);
+      out.push(['ojo', 'No ha dicho a qu\u00e9 hora llega.', 1]);
     if (q.faltaLimpiar)
-      out.push(['mal', 'Ya se fue y la caba\u00f1a sigue sin limpiar.']);
+      out.push(['mal', 'Ya se fue y la caba\u00f1a sigue sin limpiar.', 1]);
     if (cab && cab.capacidad && r.personas > cab.capacidad)
       out.push(['mal', 'Son ' + r.personas + ' personas y ' + cab.nombre + ' es para ' + cab.capacidad + '.']);
     (r.gastos || []).forEach(g => {
       if (!g.pagado && g.proveedorId && (g.monto || 0) > 0)
-        out.push(['ojo', 'Falta pagarle ' + fmtMonto(g.monto) + ' a ' + (nombreProveedor(g.proveedorId) || 'un proveedor') + '.']);
+        out.push(['ojo', 'Falta pagarle ' + fmtMonto(g.monto) + ' a ' + (nombreProveedor(g.proveedorId) || 'un proveedor') + '.', 1]);
     });
     return out;
   }
@@ -4535,7 +5297,8 @@
     }).join('');
 
     const pagos = (r.pagos || []).map(g =>
-      '<div class="chk-item"><span>' + h(g.tipo) + (g.fecha ? ' · ' + fmtFecha(g.fecha) : '') + '</span>' +
+      '<div class="chk-item"><span>' + h(g.tipo) + (g.fecha ? ' · ' + fmtFecha(g.fecha) : '') +
+      (pagoValido(g) ? '' : ' · <b style="color:var(--rojo)">' + (g.estado === 'pendiente' ? 'por revisar, no cuenta todavía' : h(g.estado) + ', no cuenta') + '</b>') + '</span>' +
       '<span class="firma num">' + fmtMonto(g.monto) + '</span></div>').join('') ||
       '<div style="color:var(--ink-2);font-size:13px">Sin pagos registrados.</div>';
 
@@ -4546,18 +5309,14 @@
       '<button class="x" data-act="cerrar" aria-label="Cerrar">✕</button></header>' +
 
       (function () {
-        const q = pendientesDe(r), at = queNecesitaAtencion(r);
-        const barra = q.prep.total
-          ? '<div class="prep"><div class="prep-cab"><span>Preparaci\u00f3n para recibirlo</span>' +
-            '<b>' + q.prep.pct + ' %</b></div>' +
-            '<div class="prog' + (q.prep.lista ? ' done' : '') + '"><b style="width:' + q.prep.pct + '%"></b></div>' +
-            '<small>' + q.prep.hechas + ' de ' + q.prep.total + ' cosas de antes de que llegue' +
-            (q.prep.lista ? ' \u00b7 lista para recibir' : '') + '</small></div>'
-          : '';
-        const lista = at.length
-          ? '<div class="atencion"><h4>Qu\u00e9 necesita atenci\u00f3n</h4>' +
-            at.map(x => '<div class="at ' + x[0] + '">' + h(x[1]) + '</div>').join('') + '</div>'
-          : (q.prep.total ? '<div class="atencion"><div class="at bien">Nada pendiente: esta reservaci\u00f3n est\u00e1 al d\u00eda.</div></div>' : '');
+        // Lo marcado con 1 ya sale abajo como renglón con su botón.
+        const filas = avFilas(r, true), at = queNecesitaAtencion(r).filter(x => !x[2] || !filas.length);
+        const ya = filas.filter(f => f.nivel <= 2), luego = filas.filter(f => f.nivel > 2);
+        const barra = r.borrador || r.estado === 'cancelada' ? '' : lucesHtml(r, true);
+        const lista = '<div class="atencion">' + at.map(x => '<div class="at ' + x[0] + '">' + h(x[1]) + '</div>').join('') +
+          (ya.length ? '<h4>Qué sigue</h4>' + ya.map(f => avFilaHtml(f, true)).join('')
+            : reservaReal(r) ? '<div class="at bien">Nada pendiente por ahora.</div>' : '') +
+          (luego.length ? avVerMas('f-' + r.id, 'Más adelante: ' + luego.length, luego.map(f => avFilaHtml(f, true)).join('')) : '') + '</div>';
         return barra + lista;
       })() +
 
@@ -4597,10 +5356,10 @@
 
       '<div class="bloque"><h4>Dinero</h4>' +
       '<div class="campo"><label>Total</label>' + inp('total', r.total, 'number') + '</div>' +
-      '<div class="campo"><label>Pagado</label><b class="num">' + fmtMonto(r.pagado) + '</b></div>' +
+      '<div class="campo"><label>Pagado</label><b class="num">' + fmtMonto(pagadoDe(r)) + '</b></div>' +
       '<div class="campo"><label>Saldo</label><b class="num" style="color:' + (q.saldo > 0 ? 'var(--rojo)' : 'var(--accent-ink)') + '">' + fmtMonto(q.saldo) + '</b></div>' +
       pagos +
-      (q.saldo > 0 ? '<p style="margin:12px 0 0;display:flex;gap:6px">' +
+      (q.saldo > 0 ? '<p style="margin-top:12px;margin-bottom:0;display:flex;gap:6px">' +
         '<input type="number" id="rp-' + r.id + '" value="' + q.saldo + '" min="1" style="max-width:120px">' +
         '<button class="btn small" data-act="res-cobrar" data-id="' + h(String(r.id)) + '">Registrar pago</button></p>' : '') +
       '</div>' +
@@ -4636,6 +5395,7 @@
           'Si s\u00f3lo se ech\u00f3 para atr\u00e1s, es mejor ponerle <b>Cancelada</b> arriba: as\u00ed queda el registro.</p>' +
           btnConfirm('resx:' + r.id, 'Borrar', '\u00bfBorrar de verdad?') + '</div>'
         : '');
+    plegarFicha(r);
   }
 
   // ---------- ajustes: precios, proveedores, preguntas y equipo ----------
@@ -4753,7 +5513,7 @@
   // No manda nada a ningún servidor: son respuestas escritas aquí mismo, que
   // se buscan por palabras. Si no encuentra nada, ofrece preguntarle a quien
   // administra el sistema por WhatsApp.
-  const AYUDA = [{"p": "¿Cómo sé cuánto me queda de cada reserva?","k": "dinero ganancia comision reparto costo costos gasto fijo salario anuncios queda division utilidad","r": "1) En la pestaña Dinero escribe una vez tus costos: comisiones, transporte, tours, salarios y anuncios.\n\n2) Abre una reserva: en En qué se va este dinero sale cada concepto, el porcentaje y tu ganancia, del total y de lo que ya pagó.\n\n3) Si en esa reserva algo costó distinto, cámbialo ahí mismo: solo cambia esa reserva.\n\nLo que escribas en Dinero vale desde el mes que tengas abierto en adelante."}, {"p": "¿Cómo le mando un video a un prospecto?","k": "video videos contenido contenidos biblioteca mandar compartir subir recuperar prospecto","r": "1) Sube el video en la pestaña Contenidos, en el tema que le toque, con el botón + Video o foto (máximo 50 MB).\n\n2) En Hoy toca Contenidos junto al prospecto. Los que dicen Sugerido van con lo que le interesa.\n\n3) Toca Mandar: se abre WhatsApp con el mensaje y el link del video.\n\nPara que un video salga siempre en un paso, ve a Embudo, abre el paso y palomea el video en Fotos y archivos que van con este mensaje."}, {"p": "¿Cómo le mando a un cliente su enlace de pago?","k": "pago enlace link liga portal cobrar transferencia comprobante mandar enviar whatsapp","r": "Hay dos caminos:\n\n1) Si ya es reservación: entra a Reservas, toca la reservación y arriba, junto a \"Escribirle por WhatsApp\", está el botón Enlace de pago. Al tocarlo se copia solo; pégalo en WhatsApp.\n\n2) Si apenas le cotizaste: ve al Cotizador, arma la cotización y hasta abajo toca \"Generar el enlace para compartir\".\n\nEn ese enlace el cliente ve su saldo, a dónde transferir, las políticas y puede subirte su comprobante."},{"p": "¿Para qué sirve el Cotizador?","k": "cotizador cotizar precio presupuesto cotizacion para que sirve","r": "Para sacar el precio bien hecho sin cuentas a mano: toma el precio de la cabaña, las personas de más, las noches, la temporada, el transporte y las actividades.\n\nY de ahí salen tres cosas:\n• El mensaje listo para pegar en WhatsApp.\n• El enlace con la página del cliente (botón \"Generar el enlace para compartir\").\n• Si eliges un lead arriba, puedes guardarle la cotización en su ficha."},{"p": "Generé un enlace de cotización. ¿Ya aparté la cabaña?","k": "cotizacion borrador aparta bloquea ocupa cabana disponibilidad","r": "No. Una cotización NO aparta la cabaña: aparece en Reservas con la etiqueta \"cotización\" y puedes seguir cotizando esas mismas fechas a otra persona.\n\nLa cabaña se aparta cuando abres esa cotización y tocas \"Convertir en reservación\"."},{"p": "¿Qué quiere decir \"Con saldo\"?","k": "con saldo deben dinero debe cuanto falta numero casilla filtro reservas","r": "Son las reservaciones a las que todavía les falta dinero por cobrar: el total no está cubierto, hayan pagado algo o nada.\n\nEl número de arriba es cuántas son. Tócalo y abajo salen cuáles, con cuánto debe cada una.\n\nDebajo de las casillas siempre hay un renglón que explica la que tienes elegida."},{"p": "¿Cómo hago una reservación nueva?", "k": "reservacion nueva crear apartar cabana registrar reservar huesped como hago", "r": "En Reservas, arriba a la derecha: \"+ Nueva reservación\".\n\nSe abre un formulario cortito: nombre, celular, cabaña, fechas y personas. El total se calcula solo (cabaña, noches, personas de más y temporada) y lo puedes corregir a mano.\n\nMientras llenas te va diciendo si la cabaña está libre esas fechas y si te pasas del cupo. Al darle \"Apartar la cabaña\" se crea la reservación con su checklist, y si ese celular todavía no estaba en el embudo también se registra como lead, para no perder de dónde salió.\n\nEl \"Anticipo que YA pagó\" déjalo en 0 si todavía no te deposita: no es lo que debe, es lo que ya tienes en la mano.\n\nEl otro camino sigue estando: desde el Cotizador, o desde la ficha de un lead con \"Convertir en reservación\"."},{"p": "¿Cómo borro una reservación?","k": "borrar eliminar quitar reservacion reserva cancelar","r": "Abre la reservación en Reservas y baja hasta el final: ahí está \"Borrar esta reservación\". Te pregunta si estás seguro.\n\nOjo: borrarla la quita para siempre, con sus pagos y su checklist. Si el cliente sólo se echó para atrás, es mejor ponerle Estado = Cancelada: así queda el registro de lo que pasó.\n\nSi no te aparece el botón, es que tu usuario no tiene el permiso de borrar."},{"p": "¿Cómo subo las reseñas de Google?","k": "resenas reviews google metas calificaciones estrellas subir capturar","r": "Google todavía no nos las manda solas, se anotan a mano.\n\nVe a Metas. Arriba, debajo del trimestre, está la tarjeta \"Reseñas de Google\" con un campo por mes. Abre tu ficha de Google (busca \"Glamping El Cielo Adventures\" en Google Maps), cuenta cuántas reseñas nuevas te dejaron ese mes, escríbelo y toca \"Guardar las reseñas\".\n\nLa barra del trimestre se actualiza sola con lo que anotes."},{"p": "Cambié una meta y no se guardó","k": "metas no se guarda guardar editar cambiar meta valor","r": "Las metas se editan en Metas, en la tabla \"Todas las metas\" (ya viene abierta), con el botón Editar de cada renglón. Cambia lo que quieras y toca Guardar.\n\nAbajo a la izquierda del panel siempre dice cómo va el guardado: \"Guardando…\" y luego \"Todo guardado\". Si dice otra cosa, avísale a quien administra el sistema."},{"p": "¿Cómo agrego un lead?","k": "lead nuevo agregar registrar cliente prospecto contacto","r": "Desde dos lados, es el mismo formulario:\n• En Hoy, botón \"+ Registrar lead\".\n• En Leads, botón \"+ Agregar lead\".\n\nCon el celular basta. Todo lo demás (nombre, personas, noches, mes) se puede llenar después desde su ficha."},{"p": "¿Para qué es la franja verde de arriba?","k": "franja anuncios avisos barra arriba movimiento letrero recordatorio","r": "Es para que no se olvide lo importante. Va pasando sola en todas las pantallas.\n\nTrae dos cosas: los avisos que tú escribes (Ajustes › Franja de avisos › + Agregar aviso) y lo que el sistema detecta solo ese día: quién llega hoy, qué falta limpiar, el 4x4 sin confirmar y los saldos.\n\nSi le pones fecha a un aviso tuyo, se quita solo al día siguiente. El botón de la derecha la pausa."},{"p": "¿Dónde veo quién cambió algo?","k": "historial cambios quien modifico auditoria registro movimientos","r": "En dos lugares:\n• Ajustes › Historial: todo, con quién lo hizo, a qué hora y qué cambió exactamente.\n• Calendario: toca cualquier día y abajo sale \"Lo que se modificó este día\".\n\nEso lo escribe la base de datos sola, nadie lo puede editar ni borrar desde el panel."},{"p": "¿Dónde veo los pendientes del día?","k": "pendientes tareas plan del dia rutina checklist calendario que hacer","r": "En Plan del día está la lista completa: la rutina diaria, lo que toca ese día de la semana, las tareas de eventos, las publicaciones y el checklist de las estancias.\n\nEn el Calendario, cada día de la semana que viene trae una marca roja con cuántos pendientes quedan; al tocar el día los ves todos y puedes saltar al Plan del día."},{"p": "Llegó un comprobante, ¿dónde lo valido?","k": "comprobante pago validar rechazar bandeja deposito transferencia foto","r": "En Reservas, arriba, aparece la bandeja de comprobantes cuando hay alguno esperando. Ahí ves la foto que subió el cliente, el monto y de qué reservación es.\n\nAl validarlo, el saldo se actualiza solo. Si está mal, lo rechazas y tienes que escribir el motivo: el cliente lo ve en su página."},{"p": "¿Cómo cambio los precios?","k": "precios tarifas cambiar cabaña costo temporada transporte actividades anticipo","r": "En Ajustes › Precios. Ahí están las cabañas, las temporadas, el transporte, las actividades, el porcentaje de anticipo y la plantilla del mensaje de cotización.\n\nLo que cambies se aplica de inmediato al Cotizador. No hay que tocar nada más."},{"p": "¿Cómo subo fotos o un PDF de una cabaña?","k": "fotos pdf archivos subir imagenes cabaña tarifario documento","r": "En Ajustes › Fotos y PDFs. Eliges la cabaña, subes el archivo y te queda un enlace para pegar en WhatsApp.\n\nSe aceptan fotos (JPG, PNG, WEBP, HEIC) y PDF, hasta 25 MB cada uno. La primera foto de cada cabaña es la que ve el cliente en su página de pago.\n\nAhí sólo van cosas que puede ver cualquiera: nunca identificaciones ni comprobantes."},{"p": "¿Qué ve el cliente en su página?","k": "portal cliente huesped pagina pago que ve politicas tours","r": "Su folio, la cabaña, las fechas, cuánto va pagado y cuánto falta, a dónde transferir con botón de copiar, las políticas para aceptar, los tours que tengas encendidos y un botón para subirte su comprobante.\n\nNunca ve tus costos, tu ganancia ni tus notas internas. Y sólo ve SU reservación, ninguna otra."},{"p": "¿Cómo cambio las políticas o enciendo un tour?","k": "politicas tours experiencias portal encender apagar reglas","r": "En Ajustes › Portal del huésped. Arriba están las políticas (la de no devoluciones, la luz solar, el agua del manantial, las mascotas y la de pagar lo que se rompa) y abajo las experiencias.\n\nUna experiencia sólo aparece en la página del cliente si la enciendes ahí."},{"p": "¿Qué hago si alguien del equipo no debe ver el dinero?","k": "permisos equipo usuarios accesos dinero borrar quien puede","r": "En Ajustes › Equipo (sólo lo ve el dueño). Cada persona tiene sus palomitas: leads, reservas, dinero, eventos, metas, embudos, catálogos y borrar.\n\nQuitarle una palomita le esconde esa parte del panel, y además la base de datos se lo impide aunque intente entrar por otro lado."},{"p": "Trabajé desde el celular, ¿se guardó?","k": "celular telefono movil guardar no se guarda internet","r": "Sí. El panel guarda solo unos segundos después de cada cambio y lo avisa abajo a la izquierda: \"Guardando…\" y luego \"Todo guardado\".\n\nSi te cambias de aplicación, igual guarda antes de irse. Lo único importante: espera a ver \"Todo guardado\" antes de cerrar, sobre todo si tienes mala señal."},{"p": "¿Cómo cambio mi contraseña?","k": "contrasena password clave cambiar entrar acceso","r": "Hasta abajo del panel, junto a tu correo, está \"Cambiar mi contraseña\".\n\nSi se te olvidó y no puedes entrar, pídele a quien administra el sistema que te la reponga."},{"p": "¿Cómo anoto a un proveedor y lo que hace?","k": "proveedor proveedores camioneta 4x4 guia limpieza que hace anotar","r": "En Ajustes › Proveedores. En el primer renglón escribes su nombre y debajo, en letra chica, \"qué hace\" (por ejemplo: lleva gente en 4x4 a San José). Los dos se editan ahí mismo.\n\nEn esa misma tabla ves cuántos trabajos lleva, cuánto le has pagado y cuánto se le debe."}];
+  const AYUDA = [{"p": "¿Cómo sé cuánto me queda de cada reserva?","k": "dinero ganancia comision reparto costo costos gasto fijo salario anuncios queda division utilidad","r": "1) En la pestaña Dinero escribe una vez tus costos: comisiones, transporte, tours, salarios y anuncios.\n\n2) Abre una reserva: en En qué se va este dinero sale cada concepto, el porcentaje y tu ganancia, del total y de lo que ya pagó.\n\n3) Si en esa reserva algo costó distinto, cámbialo ahí mismo: solo cambia esa reserva.\n\nLo que escribas en Dinero vale desde el mes que tengas abierto en adelante."}, {"p": "¿Cómo le mando un video a un prospecto?","k": "video videos contenido contenidos biblioteca mandar compartir subir recuperar prospecto","r": "1) Sube el video en la pestaña Contenidos, en el tema que le toque, con el botón + Video o foto (máximo 50 MB).\n\n2) En Clientes, Por contestar, toca Contenidos junto al prospecto. Los que dicen Sugerido van con lo que le interesa.\n\n3) Toca Mandar: se abre WhatsApp con el mensaje y el link del video.\n\nPara que un video salga siempre en un paso, ve a Embudo, abre el paso y palomea el video en Fotos y archivos que van con este mensaje."}, {"p": "¿Cómo le mando a un cliente su enlace de pago?","k": "pago enlace link liga portal cobrar transferencia comprobante mandar enviar whatsapp","r": "Hay dos caminos:\n\n1) Si ya es reservación: entra a Reservas, toca la reservación y arriba, junto a \"Escribirle por WhatsApp\", está el botón Enlace de pago. Al tocarlo se copia solo; pégalo en WhatsApp.\n\n2) Si apenas le cotizaste: ve al Cotizador, arma la cotización y hasta abajo toca \"Generar el enlace para compartir\".\n\nEn ese enlace el cliente ve su saldo, a dónde transferir, las políticas y puede subirte su comprobante."},{"p": "¿Para qué sirve el Cotizador?","k": "cotizador cotizar precio presupuesto cotizacion para que sirve","r": "Para sacar el precio bien hecho sin cuentas a mano: toma el precio de la cabaña, las personas de más, las noches, la temporada, el transporte y las actividades.\n\nY de ahí salen tres cosas:\n• El mensaje listo para pegar en WhatsApp.\n• El enlace con la página del cliente (botón \"Generar el enlace para compartir\").\n• Si eliges un lead arriba, puedes guardarle la cotización en su ficha."},{"p": "Generé un enlace de cotización. ¿Ya aparté la cabaña?","k": "cotizacion borrador aparta bloquea ocupa cabana disponibilidad","r": "No. Una cotización NO aparta la cabaña: aparece en Reservas con la etiqueta \"cotización\" y puedes seguir cotizando esas mismas fechas a otra persona.\n\nLa cabaña se aparta cuando abres esa cotización y tocas \"Convertir en reservación\"."},{"p": "¿Qué quiere decir \"Con saldo\"?","k": "con saldo deben dinero debe cuanto falta numero casilla filtro reservas","r": "Son las reservaciones a las que todavía les falta dinero por cobrar: el total no está cubierto, hayan pagado algo o nada.\n\nEl número de arriba es cuántas son. Tócalo y abajo salen cuáles, con cuánto debe cada una.\n\nDebajo de las casillas siempre hay un renglón que explica la que tienes elegida."},{"p": "¿Cómo hago una reservación nueva?", "k": "reservacion nueva crear apartar cabana registrar reservar huesped como hago", "r": "En Reservas, arriba a la derecha: \"+ Nueva reservación\".\n\nSe abre un formulario cortito: nombre, celular, cabaña, fechas y personas. El total se calcula solo (cabaña, noches, personas de más y temporada) y lo puedes corregir a mano.\n\nMientras llenas te va diciendo si la cabaña está libre esas fechas y si te pasas del cupo. Al darle \"Apartar la cabaña\" se crea la reservación con su checklist, y si ese celular todavía no estaba en el embudo también se registra como lead, para no perder de dónde salió.\n\nEl \"Anticipo que YA pagó\" déjalo en 0 si todavía no te deposita: no es lo que debe, es lo que ya tienes en la mano.\n\nEl otro camino sigue estando: desde el Cotizador, o desde la ficha de un lead con \"Convertir en reservación\"."},{"p": "¿Cómo borro una reservación?","k": "borrar eliminar quitar reservacion reserva cancelar","r": "Abre la reservación en Reservas y baja hasta el final: ahí está \"Borrar esta reservación\". Te pregunta si estás seguro.\n\nOjo: borrarla la quita para siempre, con sus pagos y su checklist. Si el cliente sólo se echó para atrás, es mejor ponerle Estado = Cancelada: así queda el registro de lo que pasó.\n\nSi no te aparece el botón, es que tu usuario no tiene el permiso de borrar."},{"p": "¿Cómo subo las reseñas de Google?","k": "resenas reviews google metas calificaciones estrellas subir capturar","r": "Google todavía no nos las manda solas, se anotan a mano.\n\nVe a Metas. Arriba, debajo del trimestre, está la tarjeta \"Reseñas de Google\" con un campo por mes. Abre tu ficha de Google (busca \"Glamping El Cielo Adventures\" en Google Maps), cuenta cuántas reseñas nuevas te dejaron ese mes, escríbelo y toca \"Guardar las reseñas\".\n\nLa barra del trimestre se actualiza sola con lo que anotes."},{"p": "Cambié una meta y no se guardó","k": "metas no se guarda guardar editar cambiar meta valor","r": "Las metas se editan en Metas, en la tabla \"Todas las metas\" (ya viene abierta), con el botón Editar de cada renglón. Cambia lo que quieras y toca Guardar.\n\nAbajo a la izquierda del panel siempre dice cómo va el guardado: \"Guardando…\" y luego \"Todo guardado\". Si dice otra cosa, avísale a quien administra el sistema."},{"p": "¿Cómo agrego un lead?","k": "lead nuevo agregar registrar cliente prospecto contacto","r": "Desde dos lados, es el mismo formulario:\n• En Clientes, Por contestar, botón \"+ Registrar lead\".\n• En Clientes, Todos los leads, botón \"+ Agregar lead\".\n\nCon el celular basta. Todo lo demás (nombre, personas, noches, mes) se puede llenar después desde su ficha."},{"p": "¿Para qué es la franja verde de arriba?","k": "franja anuncios avisos barra arriba movimiento letrero recordatorio","r": "Es para que no se olvide lo importante. Va pasando sola en todas las pantallas.\n\nTrae dos cosas: los avisos que tú escribes (Ajustes › Franja de avisos › + Agregar aviso) y lo que el sistema detecta solo ese día: quién llega hoy, qué falta limpiar, el 4x4 sin confirmar y los saldos.\n\nSi le pones fecha a un aviso tuyo, se quita solo al día siguiente. El botón de la derecha la pausa."},{"p": "¿Dónde veo quién cambió algo?","k": "historial cambios quien modifico auditoria registro movimientos","r": "En dos lugares:\n• Ajustes › Historial: todo, con quién lo hizo, a qué hora y qué cambió exactamente.\n• Calendario: toca cualquier día y abajo sale \"Lo que se modificó este día\".\n\nEso lo escribe la base de datos sola, nadie lo puede editar ni borrar desde el panel."},{"p": "¿Dónde veo los pendientes del día?","k": "pendientes tareas plan del dia rutina checklist calendario que hacer","r": "En Hoy, Avisos sale todo lo que urge, en grande y con su botón. En Plan del día está la lista completa: la rutina diaria, lo que toca ese día de la semana, las tareas de eventos, las publicaciones y el checklist de las estancias.\n\nEn el Calendario, cada día de la semana que viene trae una marca roja con cuántos pendientes quedan; al tocar el día los ves todos y puedes saltar al Plan del día."},{"p": "Llegó un comprobante, ¿dónde lo valido?","k": "comprobante pago validar rechazar bandeja deposito transferencia foto","r": "En Reservas, arriba, aparece la bandeja de comprobantes cuando hay alguno esperando. Ahí ves la foto que subió el cliente, el monto y de qué reservación es.\n\nAl validarlo, el saldo se actualiza solo. Si está mal, lo rechazas y tienes que escribir el motivo: el cliente lo ve en su página."},{"p": "¿Cómo cambio los precios?","k": "precios tarifas cambiar cabaña costo temporada transporte actividades anticipo","r": "En Ajustes › Precios. Ahí están las cabañas, las temporadas, el transporte, las actividades, el porcentaje de anticipo y la plantilla del mensaje de cotización.\n\nLo que cambies se aplica de inmediato al Cotizador. No hay que tocar nada más."},{"p": "¿Cómo subo fotos o un PDF de una cabaña?","k": "fotos pdf archivos subir imagenes cabaña tarifario documento","r": "En Ajustes › Fotos y PDFs. Eliges la cabaña, subes el archivo y te queda un enlace para pegar en WhatsApp.\n\nSe aceptan fotos (JPG, PNG, WEBP, HEIC) y PDF, hasta 25 MB cada uno. La primera foto de cada cabaña es la que ve el cliente en su página de pago.\n\nAhí sólo van cosas que puede ver cualquiera: nunca identificaciones ni comprobantes."},{"p": "¿Qué ve el cliente en su página?","k": "portal cliente huesped pagina pago que ve politicas tours","r": "Su folio, la cabaña, las fechas, cuánto va pagado y cuánto falta, a dónde transferir con botón de copiar, las políticas para aceptar, los tours que tengas encendidos y un botón para subirte su comprobante.\n\nNunca ve tus costos, tu ganancia ni tus notas internas. Y sólo ve SU reservación, ninguna otra."},{"p": "¿Cómo cambio las políticas o enciendo un tour?","k": "politicas tours experiencias portal encender apagar reglas","r": "En Ajustes › Portal del huésped. Arriba están las políticas (la de no devoluciones, la luz solar, el agua del manantial, las mascotas y la de pagar lo que se rompa) y abajo las experiencias.\n\nUna experiencia sólo aparece en la página del cliente si la enciendes ahí."},{"p": "¿Qué hago si alguien del equipo no debe ver el dinero?","k": "permisos equipo usuarios accesos dinero borrar quien puede","r": "En Ajustes › Equipo (sólo lo ve el dueño). Cada persona tiene sus palomitas: leads, reservas, dinero, eventos, metas, embudos, catálogos y borrar.\n\nQuitarle una palomita le esconde esa parte del panel, y además la base de datos se lo impide aunque intente entrar por otro lado."},{"p": "Trabajé desde el celular, ¿se guardó?","k": "celular telefono movil guardar no se guarda internet","r": "Sí. El panel guarda solo unos segundos después de cada cambio y lo avisa abajo a la izquierda: \"Guardando…\" y luego \"Todo guardado\".\n\nSi te cambias de aplicación, igual guarda antes de irse. Lo único importante: espera a ver \"Todo guardado\" antes de cerrar, sobre todo si tienes mala señal."},{"p": "¿Cómo cambio mi contraseña?","k": "contrasena password clave cambiar entrar acceso","r": "Hasta abajo del panel, junto a tu correo, está \"Cambiar mi contraseña\".\n\nSi se te olvidó y no puedes entrar, pídele a quien administra el sistema que te la reponga."},{"p": "¿Cómo anoto a un proveedor y lo que hace?","k": "proveedor proveedores camioneta 4x4 guia limpieza que hace anotar","r": "En Ajustes › Proveedores. En el primer renglón escribes su nombre y debajo, en letra chica, \"qué hace\" (por ejemplo: lleva gente en 4x4 a San José). Los dos se editan ahí mismo.\n\nEn esa misma tabla ves cuántos trabajos lleva, cuánto le has pagado y cuánto se le debe."}];
   /* =========================================================================
      Pregúntale al sistema
      -------------------------------------------------------------------------
@@ -4848,7 +5608,7 @@
         return { html: 'Tienes <span class="cifra">' + total + (total === 1 ? ' cosa' : ' cosas') + ' por atender</span>' +
           trozo(g.esperan, 'Te están esperando') + trozo(g.hoy, 'Es de hoy') +
           trozo(g.atora, 'Se va a atorar') + trozo(g.abierto, 'Sin cerrar'),
-          ir: ['hoy', 'Ir a Hoy'] };
+          ir: ['avisos', 'Ver los avisos'] };
       } },
 
     { n: 'llegan',
@@ -5969,7 +6729,9 @@
     ver('#tab-blog', Datos.puedo('catalogos'));
     ver('#tab-leads', Datos.puedo('leads'));
     ver('#tab-hoy', Datos.puedo('leads'));
+    ver('#tab-resumen', Datos.puedo('reservas'));
     ver('#tab-contenidos', Datos.puedo('leads'));
+    document.querySelectorAll('nav.secciones button').forEach(b => { b.hidden = !pantallasDe(b.dataset.sec).length; });
     // Si la pestaña abierta ya no se puede ver, mandar a una que sí.
     const abierta = document.querySelector('nav.tabs button[aria-selected="true"]');
     if (abierta && abierta.hidden) {
@@ -5981,7 +6743,7 @@
   function render() {
     renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero(); renderDinero();
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
-    renderReservas(); renderDisponibilidad(); renderBandeja(); renderAnuncios(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
+    renderReservas(); renderDisponibilidad(); renderBandeja(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
     renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
     renderPedidos(); renderPortalEd(); renderBlog(); renderContenidos(); renderEquipoHizo();
     renderRecordatorios(); renderRecordatoriosEd(); acomodarPorPermisos();
@@ -6444,6 +7206,20 @@
   };
   const TEXTO_RECORDATORIO = { tres: "¡Hola {nombre}! 👋 Les escribimos de Glamping El Cielo Adventures.\n\nYa falta poquito: los esperamos el {llegada} 🌿\n\n🏡 {cabana}\n📍 {lugar}\n👥 {personas} personas\n🌙 {noches} noches\n\nPara que vengan preparados:\n• Ropa abrigadora, en la sierra refresca de noche\n• Zapato cerrado y cómodo para caminar\n• Repelente, lámpara de mano y sus cosas de aseo\n• La señal de celular es poquita, avísenle a su familia\n\n{saldoLinea}\n\nCualquier duda por aquí andamos. ¡Los esperamos! 🐆", uno: "¡Hola {nombre}! 👋 Mañana los esperamos en El Cielo 🌿\n\n🏡 {cabana}\n📍 {lugar}\n🕒 Llegada: {hora}\n\nTips para el camino:\n• Carguen gasolina antes de subir, allá arriba no hay\n• Traigan efectivo: no hay cajero y a veces no entra la señal\n• Si viene lloviendo, márquennos antes de subir y les decimos cómo está el camino\n\n{saldoLinea}\n\nManejen con cuidado. ¡Mañana nos vemos! 🐆", salida: "¡Hola {nombre}! 👋 Hoy es su día de salida.\n\nOjalá la hayan pasado bonito en El Cielo 🌿\nLa salida es a las 12:00 del día. Si necesitan un ratito más, nomás nos dicen.\n\nAntes de irse, denle una revisada al clóset y a los enchufes, que no se les quede nada.\n\nSi nos quieren echar la mano, una reseñita suya nos ayuda muchísimo a que más gente conozca este lugar:\n{resenas}\n\n¡Gracias por venir! Aquí tienen su casa. 🐆" };
 
+  // Los demás mensajes que mandan los botones de Avisos. Se editan en el mismo lugar.
+  const MENSAJES_AVISOS = [
+    ['bienvenida', 'Bienvenida al reservar', 'Cuando la reserva ya es firme.', "¡Hola {nombre}! 👋 Gracias por reservar con Glamping El Cielo Adventures 🌿\n\nSu estancia quedó así:\n🏡 {cabana}\n📍 {lugar}\n📅 {llegada} al {salida}\n👥 {personas} personas\n\n{saldoLinea}\n\n¿Van a necesitar transporte 4x4 o les interesa algún tour? Por aquí se los apartamos. 🐆"],
+    ['hora', 'Preguntar la hora de llegada', 'Si todavía no la dicen.', "¡Hola {nombre}! 👋 Para tener todo listo el {llegada}, ¿como a qué hora llegan? 🌿"],
+    ['cobro', 'Cobrar lo que falta', 'Solo sale si debe algo.', "¡Hola {nombre}! 👋 Les escribimos de Glamping El Cielo Adventures.\n\nDe su estancia del {llegada} les falta por pagar {saldo}.\nLo pueden liquidar por transferencia y mandarnos aquí su comprobante.\n\n¡Gracias! 🐆"],
+    ['cortesia', 'Preguntar si todo va bien', 'El primer día de su estancia.', "¡Hola {nombre}! 👋 ¿Cómo van? ¿Todo bien en la cabaña?\n\nSi les hace falta algo, aquí andamos. 🌿"],
+    ['gracias', 'Agradecer y pedir reseña', 'Cuando ya se fueron.', "¡Hola {nombre}! 👋 Gracias por venir a El Cielo, ojalá la hayan pasado bonito 🌿\n\nSi nos regalan una reseña en Google, nos ayudan muchísimo a que más gente conozca este lugar.\n{resenas}\n\n¡Aquí tienen su casa! 🐆"],
+    ['cotizacion', 'Dar seguimiento a una cotización', 'Para quien cotizó y no ha apartado.', "¡Hola {nombre}! 👋 ¿Pudieron ver su cotización?\n\n🏡 {cabana}\n📅 {llegada} al {salida}\n💵 {total}\n\nEsas fechas todavía no están apartadas. Si gustan, se las apartamos con el anticipo 🙂"],
+    ['chofer', 'Confirmar el 4x4 con el chofer', 'Aquí {nombre} es el huésped y {chofer} quien maneja.', "¡Hola {chofer}!\n¿Me confirmas este viaje en 4x4? 🚙\n\n👤 {nombre}\n👥 {personas} personas\n📍 {lugar}\n⬆️ Suben el {llegada}\n🕒 Hora: {hora}\n⬇️ Bajan el {salida}\n\n¿Te queda bien?"],
+    ['preparar', 'Pedir que preparen la cabaña', 'Para quien limpia.', "¡Hola! 👋 Hay que dejar lista esta cabaña:\n\n🏡 {cabana}\n📅 Llegan el {llegada}\n🕒 Hora: {hora}\n👥 {personas} personas\n\nLimpieza, sábanas, toallas y revisar que todo sirva. Me avisas cuando quede 🙌"],
+    ['limpieza', 'Pedir la limpieza de salida', 'Para quien limpia.', "¡Hola! 👋 Ya se puede limpiar esta cabaña:\n\n🏡 {cabana}\n📅 Salida: {salida}\n⏭️ Siguiente llegada: {siguiente}\n\nRevisa si falta algo o hay daños, y me avisas cuando quede 🙌"]
+  ];
+  MENSAJES_AVISOS.forEach(m => { TEXTO_RECORDATORIO[m[0]] = m[3]; });
+
   const recordatorioTexto = tipo => {
     const g = (S.recordatorios || {})[tipo];
     return (typeof g === 'string' && g.trim()) ? g : (TEXTO_RECORDATORIO[tipo] || '');
@@ -6455,16 +7231,19 @@
 
   function valoresDeReserva(r) {
     const cab = S.catalogo.cabanas.find(c => mismoId(c.id, r.cabana)) || {};
-    const saldo = Math.max(0, Number(r.total || 0) - Number(r.pagado || 0));
+    const saldo = saldoDe(r), ve = Datos.puedo('dinero'), ch = provDe(r.transporteCon);
+    const sig = (S.reservas || []).filter(x => reservaReal(x) && x !== r && mismoId(x.cabana, r.cabana) && x.llegada >= r.salida).map(x => x.llegada).sort()[0];
     const n = dias(r.salida, r.llegada) || 1;
     const dl = s => { const d = parse(s); return d ? fmtLargo(d) : ''; };
     return {
       nombre: primerNombre(r.nombre), cabana: cab.nombre || '', lugar: cab.ubicacion || '',
       llegada: dl(r.llegada), salida: dl(r.salida),
       personas: r.personas ? String(r.personas) : '', noches: String(n),
-      hora: r.hora || '', total: fmtMonto(r.total), pagado: fmtMonto(r.pagado),
-      saldo: saldo ? fmtMonto(saldo) : '',
-      saldoLinea: saldo
+      hora: r.hora || '', total: fmtMonto(r.total), pagado: ve ? fmtMonto(pagadoDe(r)) : '',
+      chofer: ch ? primerNombre(ch.nombre) : '', siguiente: sig ? dl(sig) : '',
+      // Quien no puede ver dinero no recibe los pagos: diría que deben todo.
+      saldo: ve && saldo ? fmtMonto(saldo) : '',
+      saldoLinea: !ve ? '' : saldo
         ? '💵 Les falta por pagar ' + fmtMonto(saldo) + '. Lo pueden liquidar al llegar o antes por transferencia.'
         : '✅ Su pago ya está completo, no deben nada.',
       resenas: String((S.recordatorios || {}).liga || '').trim()
@@ -6487,10 +7266,11 @@
   }
 
   const claveRec = (r, tipo) => String(r.id) + '|' + tipo;
-  const yaMandado = (r, tipo) => (S.recordatoriosHechos || []).indexOf(claveRec(r, tipo)) >= 0;
+  const yaMandado = (r, tipo) => (S.recordatoriosHechos || []).indexOf(claveRec(r, tipo)) >= 0 || !!leeLocal(AV_LOCAL)[claveRec(r, tipo)];
 
   function marcarMandado(r, tipo, si) {
     const k = claveRec(r, tipo);
+    marcaLocal(k, si);
     let l = (S.recordatoriosHechos || []).filter(x => x !== k);
     if (si) l.push(k);
     // No dejamos que la lista crezca para siempre: se van las de hace más de
@@ -6570,16 +7350,18 @@
         '<textarea data-act="rec-campo" data-t="' + tipo + '"' + (puede ? '' : ' disabled') + '>' +
           h(recordatorioTexto(tipo)) + '</textarea></label>';
     caja.innerHTML =
-      '<p class="sub" style="margin:0 0 14px">Éstos son los tres mensajes que le llegan al huésped. ' +
+      '<p class="sub" style="margin:0 0 14px">Los mensajes que arman los botones de WhatsApp. ' +
         'Cámbiales lo que quieras: se guardan solos. Lo que va entre llaves se rellena con los datos ' +
         'de cada reservación.</p>' +
       '<p class="claves">Puedes usar: <code>{nombre}</code> <code>{cabana}</code> <code>{lugar}</code> ' +
         '<code>{llegada}</code> <code>{salida}</code> <code>{personas}</code> <code>{noches}</code> ' +
         '<code>{hora}</code> <code>{total}</code> <code>{saldo}</code> <code>{saldoLinea}</code> ' +
-        '<code>{resenas}</code><br>Si un dato está vacío, ese renglón no se manda.</p><br>' +
+        '<code>{resenas}</code> <code>{chofer}</code> <code>{siguiente}</code><br>Si un dato está vacío, ese renglón no se manda.</p><br>' +
       campo('tres', 'Tres días antes de llegar', 'Para que preparen maleta.') +
       campo('uno', 'Un día antes de llegar', 'Los tips del camino.') +
       campo('salida', 'El día de la salida', 'Despedida y reseña.') +
+      '<h3 style="margin:22px 0 10px">Los demás mensajes de la pantalla de Avisos</h3>' +
+      MENSAJES_AVISOS.map(m => campo(m[0], m[1], m[2])).join('') +
       '<label class="f"><b>Liga para pedir reseñas</b>' +
         '<small style="display:block;color:var(--ink-2);margin:2px 0 6px">Búscate en Google Maps, ' +
         'dale a Compartir y pega aquí la liga. Si lo dejas vacío, ese renglón no se manda.</small>' +
@@ -6605,8 +7387,7 @@
     try {
       const nuevo = await Datos.leerTodo();
       if (!nuevo) return;
-      S = nuevo;
-      render();
+      await avisandoLoNuevo(async () => { S = nuevo; render(); });
       $('#avisito').hidden = true;
       hayNovedad = null;
       if (avisar) toast(avisar);
@@ -6819,7 +7600,7 @@
         const idc = 'pl-' + it.clave;
         let meta = it.hecho ? 'hecho' + (it.hora ? ' a las ' + it.hora : '') + (it.por ? ' por ' + it.por : '') : '';
         if (it.tipo === 'evento') meta = (it.vencida && !it.hecho ? 'vencida el ' + fmtFecha(it.ref.limite) : 'vence el ' + fmtFecha(it.ref.limite)) + ' · ' + it.resp + (it.hecho ? ' · hecho' : '');
-        if (it.tipo === 'rutina' && it.texto.startsWith('Seguimiento del embudo') && f === HOY) meta = (pend ? pend + ' leads pendientes en Hoy' : 'lista de hoy al día') + (it.hecho ? ' · hecho' + (it.hora ? ' a las ' + it.hora : '') : '');
+        if (it.tipo === 'rutina' && it.texto.startsWith('Seguimiento del embudo') && f === HOY) meta = (pend ? pend + ' leads pendientes en Clientes' : 'lista de hoy al día') + (it.hecho ? ' · hecho' + (it.hora ? ' a las ' + it.hora : '') : '');
         const ev = it.evidencia ? bloqueEvidencia(it) : '';
         const form = evAbierta === it.clave ? formEvidencia(it) : '';
         if (it.tipo === 'estancia') meta = (it.hecho ? 'hecho' + (it.ref.por ? ' por ' + it.ref.por : '') : it.nota);
@@ -6892,18 +7673,33 @@
   // ---------- interacción ----------
   let toastT;
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3600); }
+  const SECCIONES = { hoy: ['avisos', 'plan'], reservas: ['reservas', 'calendario', 'cotizador', 'eventos'],
+                      clientes: ['hoy', 'leads', 'embudo', 'contenidos'], numeros: ['resumen', 'tablero', 'dinero', 'metas'], mas: ['ajustes', 'blog'] };
+  const seccionDe = v => Object.keys(SECCIONES).find(k => SECCIONES[k].indexOf(v) >= 0) || 'hoy';
+  const pantallasDe = sec => SECCIONES[sec].filter(v => !$('#tab-' + v).hidden);
   function verVista(v) {
     document.querySelectorAll('.vista').forEach(s => { s.hidden = s.id !== 'vista-' + v; });
-    document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.vista === v ? 'true' : 'false'));
-    try { localStorage.setItem(CLAVE + '-vista', v); } catch (e) { /* nada */ }
+    const sec = seccionDe(v);
+    document.querySelectorAll('nav.tabs button').forEach(b => {
+      b.setAttribute('aria-selected', b.dataset.vista === v ? 'true' : 'false');
+      b.classList.toggle('fuera', b.dataset.sec !== sec);
+    });
+    document.querySelectorAll('nav.secciones button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sec === sec ? 'true' : 'false'));
+    $('header.top').classList.toggle('en-avisos', v === 'avisos');
+    // Estas dos sólo se pintan cuando se ven: hacen muchas cuentas.
+    if (v === 'avisos') { cerrarAvison(); renderAvisosGrandes(); } else if (v === 'resumen') renderResumen();
   }
   document.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('button[data-vista]'); if (b) verVista(b.dataset.vista); });
+  document.querySelector('nav.secciones').addEventListener('click', e => {
+    const b = e.target.closest('button[data-sec]'); if (!b) return;
+    const v = pantallasDe(b.dataset.sec)[0]; if (v) { verVista(v); window.scrollTo(0, 0); }
+  });
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.tagName === 'INPUT' || b.tagName === 'SELECT') return; // los checkbox y select se atienden en "change"
     const act = b.dataset.act, l = b.dataset.id ? porId(b.dataset.id) : null, ev = b.dataset.id ? evId(b.dataset.id) : null;
-    if (clicContenidos(act, b) || clicDinero(act, b)) return;
+    if (clicAvisos(act, b) || clicResumen(act, b) || clicContenidos(act, b) || clicDinero(act, b)) return;
     // confirmaciones de borrado
     if (act === 'rec-wa' || act === 'rec-copiar' || act === 'rec-ver' || act === 'rec-hecho') {
       const parte = String(b.dataset.k || '').split('|');
@@ -7121,6 +7917,7 @@
     }
     if (act === 'plan-ir') {
       verVista(b.dataset.vista || 'reservas');
+      if (b.dataset.vista === 'reservas' && !b.dataset.id) $('#res-buzones').open = true;
       if (b.dataset.id) { abrirSheet('reserva', b.dataset.id); renderReserva(b.dataset.id); }
       return;
     }
@@ -7372,12 +8169,6 @@
         .then(nuevo => { if (nuevo) { S = nuevo; render(); } return cargarPortal(); })
         .catch(e => alert(e.message))
         .then(() => { b.disabled = false; });
-      return;
-    }
-    else if (act === 'bandeja-ir') {
-      abrirBandeja(false);
-      verVista(b.dataset.vista || 'hoy');
-      if (b.dataset.id) { abrirSheet('reserva', b.dataset.id); renderReserva(b.dataset.id); }
       return;
     }
     else if (act === 'resumen-copiar') {
@@ -7681,11 +8472,9 @@
     $(cancel).addEventListener('click', () => { $(panel).hidden = true; });
   };
   (function () {
-    const btn = $('#campana'), cerrar = $('#bandeja-cerrar'), fondo = $('#bandeja-fondo');
-    if (btn) btn.addEventListener('click', () => abrirBandeja($('#bandeja-caja').hidden));
-    if (cerrar) cerrar.addEventListener('click', () => abrirBandeja(false));
-    if (fondo) fondo.addEventListener('click', () => abrirBandeja(false));
-    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') abrirBandeja(false); });
+    const btn = $('#campana');
+    if (btn) btn.addEventListener('click', () => { avFiltro = ''; verVista('avisos'); window.scrollTo(0, 0); });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarAvison(); });
   })();
 
   $('#franja-pausa').addEventListener('click', () => {
@@ -8090,9 +8879,7 @@
       cargarPortal();
       cargarResumenDia();       // el resumen del día lo arma sola la base a las 7:30
       cargarDisponibilidades(); // lo que contestaron los dueños de las cabañas
-      let v = 'hoy';
-      try { v = localStorage.getItem(CLAVE + '-vista') || 'hoy'; } catch (e) { /* nada */ }
-      verVista(v);
+      verVista('avisos');       // siempre abre con lo que hay que atender
     } catch (e) {
       // El detalle completo va a la consola del navegador: sirve para saber
       // exactamente qué dato está fallando sin tener que adivinar.
