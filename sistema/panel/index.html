@@ -644,6 +644,37 @@
   .fz-semana td small { color: var(--ink-2); font-weight: 400; }
   .fz-conv { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--ink-2); margin-top: 10px; }
   .fz-conv b { color: var(--ink); }
+  /* ---------- dinero: en qué se va cada reserva ---------- */
+  .din-nav { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+  .din-nav b { font-family: var(--titulo); font-size: 19px; min-width: 150px; text-align: center; }
+  .din-nav b::first-letter { text-transform: uppercase; }
+  .din-tabla td small, .din-rep td small { display: block; font-size: 11.5px; color: var(--ink-2); }
+  .din-sub td { background: var(--panel); font-weight: 600; }
+  #dinero-cuerpo tfoot td, .din-rep tfoot td { font-weight: 700; border-top: 2px solid var(--line-2); }
+  small.din-falta, .din-falta { color: var(--sun-ink) !important; font-weight: 700; }
+  .din-barra { width: 26%; vertical-align: middle; }
+  .din-barra i { display: block; height: 10px; border-radius: 99px; background: var(--terracota); }
+  .din-sub .din-barra i, tfoot .din-barra i { background: var(--accent); }
+  .din-liga { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--accent-ink); text-decoration: underline; cursor: pointer; text-align: left; }
+  .din-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 22px; align-items: start; }
+  .din-dos > div { min-width: 0; }
+  .din-dos h4 { margin: 0 0 8px; font-size: 15px; }
+  .din-dos .btn { margin-top: 10px; } .din-dos td .btn { margin-top: 0; }
+  .din-dos table, .din-rep table { min-width: 0; }
+  .din-edit td { padding: 6px 8px; vertical-align: middle; }
+  .din-edit input, .din-edit select { width: 100%; min-width: 92px; box-sizing: border-box; padding: 6px 8px; font: inherit; font-size: 13.5px; }
+  .din-edit td:first-child input { min-width: 150px; }
+  .din-reparto { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .din-rep td, .din-rep th { padding: 7px 8px; font-size: 13px; vertical-align: middle; }
+  .din-rep th { font-size: 11px; }
+  .din-rep td.num, .din-tabla td.num { white-space: nowrap; }
+  .din-celda .del { border: 0; background: none; color: var(--ink-2); cursor: pointer; padding: 4px; }
+  .din-ancho { grid-column: 1 / -1; }
+  .din-celda { display: inline-flex; gap: 2px; align-items: center; justify-content: flex-end; }
+  .din-celda input { width: 84px; text-align: right; padding: 5px 7px; }
+  .din-mas { display: grid; grid-template-columns: 1fr 90px auto; gap: 6px; margin-top: 10px; }
+  .din-mas select { grid-column: span 2; } .din-mas select + span { display: none; }
+  .din-mas input, .din-mas select { min-width: 0; padding: 6px 8px; }
   @media (max-width: 760px) { .fz-ideas { grid-template-columns: 1fr; } .fz-tramo small { display: none; } }
 
   /* ---------- resumen del día para el grupo ---------- */
@@ -1102,6 +1133,7 @@
     <nav class="tabs" role="tablist" aria-label="Secciones">
       <button role="tab" aria-selected="true" data-vista="hoy" id="tab-hoy">Hoy <span class="cnt" id="cnt-hoy">0</span></button>
       <button role="tab" aria-selected="false" data-vista="tablero" id="tab-tablero">Tablero</button>
+      <button role="tab" aria-selected="false" data-vista="dinero" id="tab-dinero" hidden>Dinero</button>
       <button role="tab" aria-selected="false" data-vista="metas" id="tab-metas">Metas</button>
       <button role="tab" aria-selected="false" data-vista="leads" id="tab-leads">Leads</button>
       <button role="tab" aria-selected="false" data-vista="embudo" id="tab-embudo">Embudo</button>
@@ -1295,6 +1327,12 @@
         <div class="metas-mini" id="eventos-mini"></div>
       </div>
     </div>
+  </section>
+
+  <!-- ================= DINERO ================= -->
+  <section class="vista" id="vista-dinero" role="tabpanel" aria-labelledby="tab-dinero" hidden>
+    <div class="head"><div><h2>Dinero</h2><div class="sub">En qué se va lo que paga cada huésped: comisiones, transporte, tours, gastos fijos y lo que te queda. Se cuenta por el mes en que llega la reserva.</div></div></div>
+    <div id="dinero-cuerpo" class="fz"></div>
   </section>
 
   <!-- ================= COTIZADOR ================= -->
@@ -1594,7 +1632,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 18 · 22 dic</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 20 · 1 ene</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -1663,8 +1701,8 @@
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
-<script src="datos.js"></script>
+<script src="config.js?v=20"></script>
+<script src="datos.js?v=20"></script>
 <script>
 (function () {
   'use strict';
@@ -2696,7 +2734,8 @@
     const estancias = S.reservas.filter(r => reservaReal(r) && en(r.llegada));
     const evs = S.eventos.filter(e => e.estado !== 'cancelado' && en(e.fecha));
     const ingresos = estancias.reduce((a, r) => a + (r.total || 0), 0) + evs.reduce((a, e) => a + ingresosEv(e), 0);
-    const gastos = estancias.reduce((a, r) => a + (r.gastos || []).reduce((b, g) => b + (g.monto || 0), 0), 0) + evs.reduce((a, e) => a + gastosEv(e), 0);
+    // Costos de cada reserva + gastos fijos del mes: lo mismo que enseña la pestaña Dinero.
+    const gastos = estancias.reduce((a, r) => a + sumaCostos(costosDe(r)), 0) + evs.reduce((a, e) => a + gastosEv(e), 0) + fijosDe(ym);
     let cobrado = 0;
     S.reservas.filter(reservaReal).forEach(r => (r.pagos || []).forEach(p => { if (pagoValido(p) && en(p.fecha)) cobrado += p.monto || 0; }));
     S.eventos.forEach(e => (e.inscritos || []).forEach(i => (i.pagos || []).forEach(p => { if (en(p.fecha)) cobrado += p.monto || 0; })));
@@ -2842,7 +2881,7 @@
       ['Ingresos del mes', fmtMonto(fz.ingresos), fz.reservas + ' estancias que llegan en ' + nombreMes],
       ['Cobrado en el mes', fmtMonto(fz.cobrado), 'pagos validados con fecha de este mes'],
       ['Por cobrar', fmtMonto(fz.porCobrar), 'saldo de quien llega este mes'],
-      ['Gastos', fmtMonto(fz.gastos), 'de las estancias y eventos del mes'],
+      ['Gastos', fmtMonto(fz.gastos), 'costos de las reservas, eventos y gastos fijos'],
       ['Ganancia', fmtMonto(fz.ganancia), fz.ingresos ? Math.round(100 * fz.ganancia / fz.ingresos) + ' % de margen' : 'sin ingresos aún'],
       ['Ticket promedio', fmtMonto(fz.ticket), 'por estancia'],
       ['Vendido este mes', fmtMonto(fz.vendidoMes), fz.ventasMes + ' ventas cerradas (cualquier fecha de viaje)']
@@ -2879,6 +2918,405 @@
     caja.innerHTML = aviso + linea + (metas ? '<div class="fz-metas">' + metas + '</div>' : '') +
       '<h3 class="fz-titulo">Dinero de ' + h(nombreMes) + '</h3><div class="tiles fz-tiles">' + tiles + '</div>' +
       '<div class="charts">' + semana + hist + '</div>';
+  }
+
+  // =====================================================================
+  //  DINERO: EN QUÉ SE VA CADA RESERVA
+  //  El reparto de una reservación sale de tres lados:
+  //  · Costos por reserva: reglas (un % o una cantidad) que se escriben una vez.
+  //    Aquí también van lo del dueño de la cabaña y lo que cuesta cada tour.
+  //  · Lo real: si se corrige un renglón en la reservación, se guarda como
+  //    gasto de ESA reservación (gastos_reserva) y manda sobre la regla.
+  //  · Gastos fijos del mes: anuncios, salarios... se reparten entre las reservas.
+  //
+  //  Cada cantidad se guarda con el mes desde el que vale ({'2027-01': 10}).
+  //  Así, subir un sueldo en marzo no le cambia la ganancia a enero.
+  //  Todo se cuenta por mes de LLEGADA, igual que el tablero.
+  // =====================================================================
+  const FINANZAS_BASE = {
+    reglas: [
+      { id: 'venta',      nombre: 'Comisión de quien vende',   grupo: 'comision',  tipo: 'pct',     aplica: 'directas', meses: {} },
+      { id: 'airbnb',     nombre: 'Comisión de Airbnb',        grupo: 'comision',  tipo: 'pct',     aplica: 'airbnb',   meses: {} },
+      { id: 'transporte', nombre: 'Transporte 4x4',            grupo: 'servicio',  tipo: 'reserva', aplica: '4x4',      meses: {} },
+      { id: 'limpieza',   nombre: 'Limpieza',                  grupo: 'operacion', tipo: 'reserva', aplica: 'todas',    meses: {} },
+      { id: 'insumos',    nombre: 'Leña, gas e insumos',       grupo: 'operacion', tipo: 'noche',   aplica: 'todas',    meses: {} },
+      { id: 'impuestos',  nombre: 'Impuestos',                 grupo: 'impuesto',  tipo: 'pct',     aplica: 'todas',    meses: {} }
+    ],
+    fijos: [
+      { id: 'ads',      nombre: 'Anuncios de Facebook e Instagram', meses: {} },
+      { id: 'salarios', nombre: 'Salarios',                         meses: {} },
+      { id: 'mant',     nombre: 'Mantenimiento de cabañas',         meses: {} },
+      { id: 'luz',      nombre: 'Luz, agua, teléfono e internet',   meses: {} }
+    ],
+    duenos: {}, tours: {}, reparto: 'igual', esperadas: {}
+  };
+  const GRUPOS_COSTO = { comision: 'Comisiones', dueno: 'Dueño de la cabaña', servicio: 'Transporte y tours',
+                         operacion: 'Limpieza e insumos', impuesto: 'Impuestos', otro: 'Otros gastos' };
+  const TIPOS_COSTO = { pct: '% del total', reserva: '$ por reserva', noche: '$ por noche', persona: '$ por persona' };
+  const APLICA_COSTO = { todas: 'Todas', directas: 'Todas menos Airbnb', airbnb: 'Solo Airbnb',
+                         '4x4': 'Solo si piden 4x4', ajena: 'Solo cabañas de otro dueño' };
+  // Gastos que ya se habían anotado a mano (o vinieron del Excel): si uno dice
+  // "limpieza", la regla de limpieza ya no se suma encima.
+  const YA_ANOTADO = { venta: /comisi/, airbnb: /airbnb/, transporte: /4x4|transport|camioneta|traslad/,
+                       limpieza: /limpi/, insumos: /lena|insumo|\bgas\b/, impuestos: /impuest|\biva\b|\bisr\b/ };
+
+  const llano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+  const fin = () => S.finanzas || FINANZAS_BASE;
+  const puedeCostos = () => Datos.puedo('dinero') && Datos.puedo('catalogos');
+  // Mientras nadie capture nada, no se guarda nada: la copia nace al primer cambio.
+  function finEditable() {
+    if (!S.finanzas) S.finanzas = JSON.parse(JSON.stringify(FINANZAS_BASE));
+    return S.finanzas;
+  }
+  // Lo que valía algo en un mes: el último dato capturado hasta ese mes.
+  function valeEn(meses, ym) {
+    const k = Object.keys(meses || {}).filter(x => x <= ym).sort().pop();
+    return k === undefined ? null : Number(meses[k]);
+  }
+  const mesDeReserva = r => String(r.llegada || r.creado || HOY).slice(0, 7);
+  const cabDe = r => (S.catalogo.cabanas || []).find(c => String(c.id) === String(r.cabana)) || null;
+  const pagadoDe = r => (r.pagos || []).filter(pagoValido).reduce((a, p) => a + (p.monto || 0), 0);
+  const nochesDe = r => Math.max(1, (r.llegada && r.salida && dias(r.salida, r.llegada)) || 1);
+
+  function aplicaCosto(aplica, r) {
+    const cab = cabDe(r), airbnb = /airbnb/i.test(r.origen || '');
+    return aplica === 'directas' ? !airbnb : aplica === 'airbnb' ? airbnb
+         : aplica === '4x4' ? !!r.ocupaTransporte
+         : aplica === 'ajena' ? !!(cab && cab.esPropia === false) : true;
+  }
+  function calculaCosto(tipo, v, r) {
+    if (v === null) return null;
+    return Math.round(tipo === 'pct' ? (r.total || 0) * v / 100 : tipo === 'noche' ? v * nochesDe(r)
+         : tipo === 'persona' ? v * (r.personas || 1) : v);
+  }
+  // Tours de la agenda que son de este huésped: mismo nombre y dentro de su estancia.
+  function toursDe(r) {
+    const quien = llano(r.nombre || '');
+    if (!quien || !r.llegada) return [];
+    return (S.agenda || []).filter(a => a.actividadId && llano(a.para || '') === quien &&
+      a.fecha >= r.llegada && a.fecha <= (r.salida || r.llegada));
+  }
+
+  // Los costos propios de una reservación, renglón por renglón.
+  // monto null = todavía no se captura cuánto cuesta.
+  function costosDe(r) {
+    const F = fin(), ym = mesDeReserva(r), usados = new Set(), out = [];
+    const gastos = r.gastos || [];
+    const libres = gastos.filter(g => String(g.id).indexOf('fz-') !== 0);
+    const linea = (id, nombre, grupo, auto, yaEsta) => {
+      const g = gastos.find(x => String(x.id) === 'fz-' + id);
+      if (g) { usados.add(g); out.push({ id, nombre, grupo, monto: g.monto || 0, auto, real: true }); return; }
+      if (yaEsta && libres.some(x => yaEsta.test(llano(x.concepto || '')))) return;
+      out.push({ id, nombre, grupo, monto: auto, auto, real: false });
+    };
+    F.reglas.forEach(x => {
+      if (!aplicaCosto(x.aplica, r)) return;
+      const auto = calculaCosto(x.tipo, valeEn(x.meses, ym), r);
+      // Lo que cobra el del 4x4 ya tiene su lugar en la reservación: se usa ese.
+      if (x.id === 'transporte' && (r.transporteMonto || 0) > 0) {
+        out.push({ id: x.id, nombre: x.nombre, grupo: x.grupo, monto: r.transporteMonto, auto, real: true });
+        return;
+      }
+      linea(x.id, x.nombre, x.grupo, auto, YA_ANOTADO[x.id]);
+    });
+    const cab = cabDe(r);
+    if (cab && cab.esPropia === false) {
+      const d = F.duenos[cab.id] || { tipo: 'noche', meses: {} };
+      linea('dueno', 'Pago al dueño de ' + cab.nombre, 'dueno', calculaCosto(d.tipo, valeEn(d.meses, ym), r), /duen|propietari/);
+    }
+    toursDe(r).forEach(a => {
+      const sv = (S.catalogo.actividades || []).find(x => String(x.id) === String(a.actividadId));
+      const v = valeEn((F.tours[a.actividadId] || {}).meses, ym);
+      linea('ag-' + a.id, a.nombre, 'servicio', v === null ? null : Math.round(sv && sv.por === 'persona' ? v * (a.personas || 1) : v));
+    });
+    // Todo lo demás que se haya anotado como gasto de esta reservación.
+    gastos.forEach(g => { if (!usados.has(g)) out.push({ gasto: g.id, nombre: g.concepto, grupo: grupoDeGasto(g.concepto), monto: g.monto || 0, real: true }); });
+    return out;
+  }
+  function grupoDeGasto(c) {
+    const t = llano(c || '');
+    return /comisi/.test(t) ? 'comision' : /duen|propietari/.test(t) ? 'dueno'
+      : /4x4|transport|camioneta|traslad|tour|guia|caballo|sender/.test(t) ? 'servicio'
+      : /limpi|lena|insumo|\bgas\b/.test(t) ? 'operacion' : /impuest|\biva\b|\bisr\b/.test(t) ? 'impuesto' : 'otro';
+  }
+  const sumaCostos = l => l.reduce((a, x) => a + (x.monto || 0), 0);
+  const fijosDe = ym => fin().fijos.reduce((a, f) => a + (valeEn(f.meses, ym) || 0), 0);
+  const estanciasDe = ym => S.reservas.filter(r => reservaReal(r) && r.llegada && String(r.llegada).slice(0, 7) === ym);
+
+  // Entre cuántas reservas se reparten los gastos fijos. En un mes que ya pasó,
+  // entre las que hubo. En el mes en curso o uno futuro, entre las que se
+  // esperan: si no, la primera reserva del mes cargaría con todo el gasto.
+  function esperadasDe(ym) {
+    const v = valeEn(fin().esperadas, ym);
+    if (v) return v;
+    const m = S.metas.find(x => x.periodo === 'mes' && x.indicador === 'reservas' && x.desde === ym);
+    return m ? m.meta : 0;
+  }
+  function entreCuantas(ym) {
+    const n = estanciasDe(ym).length;
+    return Math.max(1, n, ym >= MES_ACTUAL ? esperadasDe(ym) : 0);
+  }
+  function parteFija(r) {
+    const ym = mesDeReserva(r), F = fijosDe(ym), N = entreCuantas(ym);
+    if (!F) return 0;
+    if (fin().reparto === 'ingreso') {
+      const l = estanciasDe(ym); if (l.indexOf(r) < 0) l.push(r);
+      const prom = l.reduce((a, x) => a + (x.total || 0), 0) / l.length;
+      if (prom) return Math.round(F * (r.total || 0) / (prom * Math.max(N, l.length)));
+    }
+    return Math.round(F / N);
+  }
+  // El reparto completo de una reservación.
+  function repartoDe(r) {
+    const lineas = costosDe(r), total = r.total || 0, pagado = pagadoDe(r);
+    const costos = sumaCostos(lineas), fijo = parteFija(r);
+    return { lineas, total, pagado, costos, fijo, queda: total - costos, ganancia: total - costos - fijo,
+             faltan: lineas.filter(x => x.monto === null) };
+  }
+  // El mes completo. Aquí los gastos fijos entran enteros, no por partes.
+  function dineroMes(ym) {
+    const res = estanciasDe(ym).sort((a, b) => cmp(a.llegada, b.llegada)).map(r => ({ r, x: repartoDe(r) }));
+    const grupos = {};
+    res.forEach(o => o.x.lineas.forEach(l => { grupos[l.grupo] = (grupos[l.grupo] || 0) + (l.monto || 0); }));
+    const evs = S.eventos.filter(e => e.estado !== 'cancelado' && String(e.fecha || '').slice(0, 7) === ym);
+    const hosp = res.reduce((a, o) => a + o.x.total, 0), ingEv = evs.reduce((a, e) => a + ingresosEv(e), 0);
+    const gasEv = evs.reduce((a, e) => a + gastosEv(e), 0);
+    const fijos = fin().fijos.map(f => ({ f, monto: valeEn(f.meses, ym) }));
+    const totFijos = fijosDe(ym), costos = res.reduce((a, o) => a + o.x.costos, 0);
+    const canceladas = S.reservas.filter(r => r.estado === 'cancelada' && !r.borrador && String(r.llegada || '').slice(0, 7) === ym)
+      .reduce((a, r) => a + pagadoDe(r), 0);
+    const ingresos = hosp + ingEv;
+    return { ym, res, grupos, evs, hosp, ingEv, gasEv, fijos, totFijos, costos, canceladas, ingresos,
+             ganancia: ingresos - costos - gasEv - totFijos };
+  }
+  // Qué falta capturar para que la ganancia sea de verdad.
+  function faltaCapturar(D) {
+    const t = new Set();
+    D.res.forEach(o => o.x.faltan.forEach(l => t.add(l.nombre)));
+    D.fijos.forEach(x => { if (x.monto === null) t.add(x.f.nombre); });
+    return [...t];
+  }
+
+  const pesos = n => (n < 0 ? '−' : '') + fmtMonto(Math.abs(Math.round(n)));
+  const colorGan = n => n < 0 ? 'var(--rojo)' : 'var(--accent-ink)';
+  const nombreMesDe = ym => parse(ym + '-01').toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+  let dinMes = MES_ACTUAL;
+
+  // ---------- en la ficha de la reservación ----------
+  function bloqueReparto(r) {
+    if (!Datos.puedo('dinero') || r.estado === 'cancelada') return '';
+    const x = repartoDe(r), id = h(String(r.id)), f = x.total ? Math.min(1, x.pagado / x.total) : 0;
+    const ya = n => Math.round(n * f);
+    const sumaYa = x.lineas.reduce((a, l) => a + ya(l.monto || 0), 0) + ya(x.fijo);
+    const pct = n => x.total ? Math.round(100 * n / x.total) + ' %' : '—';
+    const quita = Datos.puedo('borrar');
+    const filas = x.lineas.map(l => {
+      const ref = l.gasto !== undefined ? 'data-g="' + h(String(l.gasto)) + '"' : 'data-l="' + h(l.id) + '"';
+      const nota = l.monto === null ? '<small class="din-falta">falta capturar</small>'
+        : l.real ? (l.auto !== undefined && l.auto !== null && l.auto !== l.monto ? '<small>real · calculado ' + fmtMonto(l.auto) + '</small>' : '<small>real</small>')
+        : '<small>calculado</small>';
+      const atras = l.gasto !== undefined
+        ? (quita ? '<button class="del" type="button" data-act="din-quitar" data-id="' + id + '" ' + ref + ' title="Quitar este gasto" aria-label="Quitar ' + h(l.nombre) + '">✕</button>' : '')
+        : (l.real && (quita || l.id === 'transporte') ? '<button class="del" type="button" data-act="din-auto" data-id="' + id + '" ' + ref + ' title="Volver al calculado" aria-label="Volver al calculado">↺</button>' : '');
+      return '<tr><td>' + h(l.nombre) + nota + '</td><td class="r"><span class="din-celda">' + atras +
+        '<input type="number" min="0" step="any" class="num" data-act="din-real" data-id="' + id + '" ' + ref + ' data-k="' + id + '/' + h(String(l.gasto !== undefined ? l.gasto : l.id)) +
+        '" value="' + (l.monto === null ? '' : l.monto) + '" placeholder="$" aria-label="' + h(l.nombre) + '"></span></td>' +
+        '<td class="r num">' + (l.monto === null ? '—' : pct(l.monto)) + '</td><td class="r num">' + (l.monto === null ? '—' : fmtMonto(ya(l.monto))) + '</td></tr>';
+    }).join('');
+    const tours = (S.catalogo.actividades || []);
+    return '<div class="bloque din-rep"><h4>En qué se va este dinero</h4>' +
+      (x.faltan.length ? '<div class="at ojo" style="margin-bottom:10px">Falta capturar ' + h(x.faltan.map(l => l.nombre).join(', ')) + '. Hasta entonces la ganancia sale más alta de lo real.</div>' : '') +
+      '<div class="tabla-wrap"><table><thead><tr><th>Concepto</th><th class="r">Del total</th><th class="r">%</th><th class="r">De lo ya pagado</th></tr></thead><tbody>' +
+      '<tr class="din-sub"><td>Lo que paga el huésped</td><td class="r num">' + fmtMonto(x.total) + '</td><td class="r num">100 %</td><td class="r num">' + fmtMonto(x.pagado) + '</td></tr>' +
+      filas +
+      '<tr class="din-sub"><td>Queda después de costos</td><td class="r num">' + pesos(x.queda) + '</td><td class="r num">' + pct(x.queda) + '</td><td class="r num">' + pesos(x.pagado - sumaYa + ya(x.fijo)) + '</td></tr>' +
+      '<tr><td>Su parte de gastos fijos<small>' + fmtMonto(fijosDe(mesDeReserva(r))) + ' de ' + h(nombreMesDe(mesDeReserva(r))) + ' entre ' + entreCuantas(mesDeReserva(r)) + ' reservas</small></td><td class="r num">' + fmtMonto(x.fijo) + '</td><td class="r num">' + pct(x.fijo) + '</td><td class="r num">' + fmtMonto(ya(x.fijo)) + '</td></tr>' +
+      '</tbody><tfoot><tr><td>Ganancia</td><td class="r num" style="color:' + colorGan(x.ganancia) + '">' + pesos(x.ganancia) + '</td><td class="r num">' + pct(x.ganancia) + '</td><td class="r num">' + pesos(x.pagado - sumaYa) + '</td></tr></tfoot></table></div>' +
+      '<div class="din-mas"><input id="dg-concepto" placeholder="Otro gasto: guía, comida…" aria-label="Concepto del gasto"><input id="dg-monto" type="number" min="0" step="any" placeholder="$" aria-label="Monto del gasto">' +
+      '<button class="btn small" type="button" data-act="din-agregar" data-id="' + id + '">+ Gasto</button></div>' +
+      (tours.length ? '<div class="din-mas"><select id="dg-tour" aria-label="Tour que se llevó">' + tours.map(t => '<option value="' + h(String(t.id)) + '">' + h(t.nombre) + '</option>').join('') + '</select><span></span>' +
+        '<button class="btn small" type="button" data-act="din-tour" data-id="' + id + '">+ Tour</button></div>' : '') +
+      '<p class="sub" style="margin:10px 0 0;font-size:12px">Cambia cualquier cantidad si en esta reserva costó distinto: solo cambia aquí. ' +
+      '“De lo ya pagado” reparte en la misma proporción lo que el huésped lleva abonado. Los costos de siempre se ponen en la pestaña <b>Dinero</b>.</p></div>';
+  }
+
+  // ---------- la pestaña Dinero ----------
+  function renderDinero() {
+    const caja = $('#dinero-cuerpo'); if (!caja) return;
+    if (!Datos.puedo('dinero')) { caja.innerHTML = ''; return; }
+    const D = dineroMes(dinMes), F = fin(), puede = puedeCostos(), falta = faltaCapturar(D);
+    const mes = nombreMesDe(dinMes), pct = n => D.ingresos ? Math.round(100 * n / D.ingresos) : null;
+    const dis = puede ? '' : ' disabled';
+
+    const nav = '<div class="din-nav"><button class="btn small" type="button" data-act="din-mes" data-n="-1" aria-label="Mes anterior">←</button>' +
+      '<b>' + h(mes) + '</b><button class="btn small" type="button" data-act="din-mes" data-n="1" aria-label="Mes siguiente">→</button>' +
+      (dinMes !== MES_ACTUAL ? '<button class="btn small ghost" type="button" data-act="din-mes" data-n="0">Este mes</button>' : '') + '</div>';
+    const aviso = falta.length ? '<div class="fz-aviso ojo"><b>' + (falta.length === 1 ? 'Falta 1 dato' : 'Faltan ' + falta.length + ' datos') + ' para que la ganancia sea exacta:</b> ' +
+      h(falta.join(', ')) + '. Escríbelos abajo; si alguno no aplica, pon 0.</div>' : '';
+
+    const costoOp = D.costos + D.gasEv;
+    const tiles = [
+      ['Entra', pesos(D.ingresos), D.res.length + (D.res.length === 1 ? ' reserva llega' : ' reservas llegan') + ' este mes' + (D.ingEv ? ' + eventos' : '')],
+      ['Costos de las reservas', pesos(costoOp), D.ingresos ? pct(costoOp) + ' % de lo que entra' : 'sin ingresos aún'],
+      ['Gastos fijos', pesos(D.totFijos), 'anuncios, salarios y demás'],
+      ['Ganancia', pesos(D.ganancia), (falta.length ? 'incompleta: faltan datos' : D.ingresos ? pct(D.ganancia) + ' % de lo que entra' : 'sin ingresos aún')]
+    ].map((t, i) => '<div class="tile"><div class="lbl">' + h(t[0]) + '</div><div class="val num fz-val"' + (i === 3 ? ' style="color:' + colorGan(D.ganancia) + '"' : '') + '>' + h(t[1]) + '</div><div class="sub">' + h(t[2]) + '</div></div>').join('');
+
+    // En qué se va, de mayor detalle a la ganancia
+    const fila = (n, m, clase) => '<tr' + (clase ? ' class="' + clase + '"' : '') + '><td>' + h(n) + '</td><td class="r num">' + (m === null ? '<small class="din-falta">falta</small>' : pesos(m)) + '</td><td class="r num">' + (m === null || pct(m) === null ? '—' : pct(m) + ' %') + '</td>' +
+      '<td class="din-barra"><i style="width:' + Math.max(0, Math.min(100, pct(m || 0) || 0)) + '%"></i></td></tr>';
+    const resumen = '<div class="tabla-wrap"><table class="din-tabla"><thead><tr><th>En qué se va</th><th class="r">Pesos</th><th class="r">De cada $100</th><th></th></tr></thead><tbody>' +
+      fila('Hospedaje y servicios vendidos', D.hosp, 'din-sub') + (D.ingEv ? fila('Eventos (ya cobrado)', D.ingEv, 'din-sub') : '') +
+      Object.keys(GRUPOS_COSTO).filter(k => D.grupos[k]).map(k => fila('− ' + GRUPOS_COSTO[k], D.grupos[k])).join('') +
+      (D.gasEv ? fila('− Gastos de eventos', D.gasEv) : '') +
+      D.fijos.map(x => fila('− ' + x.f.nombre, x.monto)).join('') +
+      '</tbody><tfoot><tr><td>= Ganancia</td><td class="r num" style="color:' + colorGan(D.ganancia) + '">' + pesos(D.ganancia) + '</td><td class="r num">' + (pct(D.ganancia) === null ? '—' : pct(D.ganancia) + ' %') + '</td><td class="din-barra"><i style="width:' + Math.max(0, Math.min(100, pct(D.ganancia) || 0)) + '%"></i></td></tr></tfoot></table></div>' +
+      (D.canceladas ? '<p class="sub">Aparte hay ' + fmtMonto(D.canceladas) + ' de anticipos de reservas canceladas. No están sumados arriba.</p>' : '');
+
+    // Reserva por reserva
+    const g = (o, ks) => o.x.lineas.filter(l => ks.indexOf(l.grupo) >= 0).reduce((a, l) => a + (l.monto || 0), 0);
+    const COLS = [['Comisión', ['comision']], ['Transporte y tours', ['servicio']], ['Dueño', ['dueno']], ['Limpieza y otros', ['operacion', 'impuesto', 'otro']]];
+    const tot = f => D.res.reduce((a, o) => a + f(o), 0);
+    const sinCubrir = D.totFijos - tot(o => o.x.fijo);
+    const lista = D.res.length ? '<div class="tabla-wrap"><table class="din-tabla"><thead><tr><th>Reserva</th><th class="r">Total</th><th class="r">Ya pagó</th>' +
+      COLS.map(c => '<th class="r">' + c[0] + '</th>').join('') + '<th class="r">Gastos fijos</th><th class="r">Ganancia</th></tr></thead><tbody>' +
+      D.res.map(o => '<tr><td><button type="button" class="din-liga" data-act="ver-reserva" data-id="' + h(String(o.r.id)) + '">' + h(o.r.nombre || 'Sin nombre') + '</button><small>' + fmtFecha(o.r.llegada) + ' · ' + h(nombreCabana(o.r.cabana)) + (o.x.faltan.length ? ' · <span class="din-falta">faltan datos</span>' : '') + '</small></td>' +
+        '<td class="r num">' + fmtMonto(o.x.total) + '</td><td class="r num">' + fmtMonto(o.x.pagado) + '</td>' +
+        COLS.map(c => '<td class="r num">' + fmtMonto(g(o, c[1])) + '</td>').join('') +
+        '<td class="r num">' + fmtMonto(o.x.fijo) + '</td><td class="r num"><b style="color:' + colorGan(o.x.ganancia) + '">' + pesos(o.x.ganancia) + '</b></td></tr>').join('') +
+      '</tbody><tfoot><tr><td>Total</td><td class="r num">' + fmtMonto(D.hosp) + '</td><td class="r num">' + fmtMonto(tot(o => o.x.pagado)) + '</td>' +
+      COLS.map(c => '<td class="r num">' + fmtMonto(tot(o => g(o, c[1]))) + '</td>').join('') +
+      '<td class="r num">' + fmtMonto(tot(o => o.x.fijo)) + '</td><td class="r num">' + pesos(tot(o => o.x.ganancia)) + '</td></tr></tfoot></table></div>' +
+      (sinCubrir > D.res.length ? '<p class="sub">Todavía quedan <b>' + fmtMonto(sinCubrir) + '</b> de gastos fijos sin cubrir: les tocan a las reservas que faltan por llegar este mes.</p>' : '')
+      : '<div class="vacio">Ninguna reserva llega en ' + h(mes) + '.</div>';
+
+    // Lo que se puede cambiar
+    const campo = (quien, id, k, v, extra) => '<input type="number" min="0" step="any" class="num" data-act="fin-valor" data-quien="' + quien + '" data-id="' + h(String(id)) + '" data-k="' + quien + '/' + h(String(id)) + '" value="' + (v === null ? '' : v) + '" placeholder="¿cuánto?"' + (extra || '') + dis + '>';
+    const sel = (quien, id, c, ops, v) => '<select data-act="fin-campo" data-quien="' + quien + '" data-id="' + h(String(id)) + '" data-campo="' + c + '" data-k="' + quien + '/' + h(String(id)) + '/' + c + '" aria-label="' + (c === 'tipo' ? 'Cómo se cobra' : 'A cuáles aplica') + '"' + dis + '>' +
+      Object.keys(ops).map(k => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + h(ops[k]) + '</option>').join('') + '</select>';
+    const nom = (quien, x) => '<input data-act="fin-campo" data-quien="' + quien + '" data-id="' + h(x.id) + '" data-campo="nombre" data-k="' + quien + '/' + h(x.id) + '/nombre" value="' + h(x.nombre) + '" aria-label="Concepto"' + dis + '>';
+    const quitar = (quien, x) => puede ? '<td class="r">' + btnConfirm('fin-' + quien + ':' + x.id, 'Quitar', '¿De todos los meses?') + '</td>' : '<td></td>';
+    const reglas = '<div class="tabla-wrap"><table class="din-tabla din-edit"><thead><tr><th>Concepto</th><th>Cuánto</th><th>Cómo</th><th>A cuáles</th><th></th></tr></thead><tbody>' +
+      F.reglas.map(x => '<tr><td>' + nom('reglas', x) + '</td><td>' + campo('reglas', x.id, '', valeEn(x.meses, dinMes), ' aria-label="Cuánto: ' + h(x.nombre) + '"') + '</td><td>' + sel('reglas', x.id, 'tipo', TIPOS_COSTO, x.tipo) + '</td><td>' + sel('reglas', x.id, 'aplica', APLICA_COSTO, x.aplica) + '</td>' + quitar('reglas', x) + '</tr>').join('') +
+      '</tbody></table></div>' + (puede ? '<button class="btn small" type="button" data-act="fin-nuevo" data-quien="reglas">+ Otro costo por reserva</button>' : '');
+    const fijos = '<div class="tabla-wrap"><table class="din-tabla din-edit"><thead><tr><th>Concepto</th><th>$ al mes</th><th></th></tr></thead><tbody>' +
+      F.fijos.map(x => '<tr><td>' + nom('fijos', x) + '</td><td>' + campo('fijos', x.id, '', valeEn(x.meses, dinMes), ' aria-label="Al mes: ' + h(x.nombre) + '"') + '</td>' + quitar('fijos', x) + '</tr>').join('') +
+      '</tbody><tfoot><tr><td>Total al mes</td><td class="num">' + fmtMonto(D.totFijos) + '</td><td></td></tr></tfoot></table></div>' +
+      (puede ? '<button class="btn small" type="button" data-act="fin-nuevo" data-quien="fijos">+ Otro gasto fijo</button>' : '') +
+      '<div class="din-reparto"><label class="f">Reservas que esperas al mes' + campo('esperadas', 'x', '', esperadasDe(dinMes) || null) + '</label>' +
+      '<label class="f">Cómo se reparten<select data-act="fin-campo" data-quien="reparto" data-k="reparto"' + dis + '>' +
+      '<option value="igual"' + (F.reparto !== 'ingreso' ? ' selected' : '') + '>Partes iguales por reserva</option><option value="ingreso"' + (F.reparto === 'ingreso' ? ' selected' : '') + '>Según lo que paga cada una</option></select></label></div>' +
+      '<p class="sub">Con ' + entreCuantas(dinMes) + ' reservas, a cada una le tocan en promedio <b>' + fmtMonto(Math.round(D.totFijos / entreCuantas(dinMes))) + '</b>.</p>';
+    const ajenas = (S.catalogo.cabanas || []).filter(c => c.esPropia === false);
+    const duenos = ajenas.length ? '<div class="tabla-wrap"><table class="din-tabla din-edit"><thead><tr><th>Cabaña</th><th>Le pagas</th><th>Cómo</th></tr></thead><tbody>' +
+      ajenas.map(c => { const d = F.duenos[c.id] || { tipo: 'noche', meses: {} };
+        return '<tr><td>' + h(c.nombre) + '</td><td>' + campo('duenos', c.id, '', valeEn(d.meses, dinMes), ' aria-label="Pago al dueño de ' + h(c.nombre) + '"') + '</td><td>' + sel('duenos', c.id, 'tipo', TIPOS_COSTO, d.tipo) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+      : '<p class="sub">Todas tus cabañas están marcadas como propias. Si alguna es de otra persona, márcalo en <b>Ajustes › Precios</b> y aquí pones cuánto le pagas.</p>';
+    const acts = S.catalogo.actividades || [];
+    const tours = acts.length ? '<div class="tabla-wrap"><table class="din-tabla din-edit"><thead><tr><th>Tour</th><th class="r">Lo vendes en</th><th>Te cuesta</th><th class="r">Te queda</th></tr></thead><tbody>' +
+      acts.map(a => { const v = valeEn((F.tours[a.id] || {}).meses, dinMes);
+        return '<tr><td>' + h(a.nombre) + '<small>' + (a.por === 'persona' ? 'por persona' : 'por grupo') + '</small></td><td class="r num">' + fmtMonto(a.precio) + '</td><td>' + campo('tours', a.id, '', v, ' aria-label="Costo de ' + h(a.nombre) + '"') + '</td><td class="r num">' + (v === null ? '—' : pesos(a.precio - v)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sub">No hay tours en Ajustes › Precios.</p>';
+
+    caja.innerHTML = nav + aviso + '<div class="tiles fz-tiles">' + tiles + '</div>' + resumen +
+      '<h3 class="fz-titulo">Reserva por reserva</h3><p class="sub">Toca un nombre para ver y corregir su reparto.</p>' + lista +
+      '<h3 class="fz-titulo">Tus costos</h3><p class="sub">' + (puede
+        ? 'Lo que escribas vale desde <b>' + h(mes) + '</b> en adelante, hasta que lo cambies en otro mes. Los meses anteriores no se mueven.'
+        : 'Solo puedes verlos. Para cambiarlos hace falta el permiso “Editar precios”.') + '</p>' +
+      '<div class="din-dos"><div class="din-ancho"><h4>Se descuenta de cada reserva</h4>' + reglas + '</div><div><h4>Gastos fijos del mes</h4>' + fijos + '</div>' +
+      '<div><h4>Lo que te cuestan los tours</h4>' + tours + '</div><div><h4>Pago a dueños de cabañas</h4>' + duenos + '</div></div>';
+  }
+
+  // Redibuja sin sacar a la persona de la casilla a la que acaba de pasar.
+  function repintaDinero() {
+    setTimeout(() => {
+      const k = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+      render();
+      if (k) { const e = [...document.querySelectorAll('[data-k]')].find(x => x.dataset.k === k && x.offsetParent); if (e) e.focus(); }
+    }, 0);
+  }
+
+  function cambioDinero(t) {
+    const act = t.dataset.act;
+    if (act === 'din-real') {
+      const r = resId(t.dataset.id); if (!r || !Datos.puedo('dinero')) return true;
+      if (t.value === '' || !(+t.value >= 0)) { repintaDinero(); return true; }
+      const v = Math.round(+t.value * 100) / 100;
+      r.gastos = r.gastos || [];
+      if (t.dataset.g !== undefined) { const g = r.gastos.find(x => String(x.id) === t.dataset.g); if (g) g.monto = v; }
+      else if (t.dataset.l === 'transporte') {
+        r.transporteMonto = v;
+        if (!v) toast('Si no ocupa 4x4, quítale la palomita en Transporte 4x4.');
+      } else {
+        const id = 'fz-' + t.dataset.l, g = r.gastos.find(x => String(x.id) === id);
+        const l = costosDe(r).find(x => x.id === t.dataset.l);
+        if (g) g.monto = v;
+        else r.gastos.push({ id, concepto: l ? l.nombre : 'Gasto', monto: v, fecha: HOY, proveedorId: null, pagado: false, pagadoEn: null });
+      }
+      guardar(); repintaDinero(); return true;
+    }
+    if (act === 'fin-valor') {
+      if (!puedeCostos()) return true;
+      const q = t.dataset.quien, id = t.dataset.id, F = finEditable();
+      const x = q === 'esperadas' ? { meses: F.esperadas }
+        : q === 'duenos' ? (F.duenos[id] = F.duenos[id] || { tipo: 'noche', meses: {} })
+        : q === 'tours' ? (F.tours[id] = F.tours[id] || { meses: {} })
+        : F[q].find(y => y.id === id);
+      if (!x) return true;
+      if (t.value === '') delete x.meses[dinMes];
+      else if (+t.value >= 0) x.meses[dinMes] = +t.value;
+      guardar(); repintaDinero(); return true;
+    }
+    if (act === 'fin-campo') {
+      if (!puedeCostos()) return true;
+      const q = t.dataset.quien, id = t.dataset.id, F = finEditable();
+      if (q === 'reparto') F.reparto = t.value;
+      else {
+        const x = q === 'duenos' ? (F.duenos[id] = F.duenos[id] || { tipo: 'noche', meses: {} }) : F[q].find(y => y.id === id);
+        if (x && (t.dataset.campo !== 'nombre' || t.value.trim())) x[t.dataset.campo] = t.value.trim();
+      }
+      guardar(); repintaDinero(); return true;
+    }
+    return false;
+  }
+
+  function clicDinero(act, b) {
+    if (act === 'din-mes') {
+      const n = +b.dataset.n, d = parse(dinMes + '-01'); d.setMonth(d.getMonth() + n);
+      dinMes = n ? iso(d).slice(0, 7) : MES_ACTUAL; renderDinero(); return true;
+    }
+    if (act === 'fin-nuevo') {
+      if (!puedeCostos()) return true;
+      const q = b.dataset.quien, x = { id: nuevoId('c'), nombre: q === 'fijos' ? 'Gasto nuevo' : 'Costo nuevo', meses: {} };
+      if (q === 'reglas') Object.assign(x, { grupo: 'otro', tipo: 'reserva', aplica: 'todas' });
+      finEditable()[q].push(x); guardar(); render();
+      const e = document.querySelector('[data-k="' + q + '/' + x.id + '/nombre"]'); if (e) { e.focus(); e.select(); }
+      return true;
+    }
+    if (['din-auto', 'din-quitar', 'din-agregar', 'din-tour'].indexOf(act) < 0) return false;
+    const r = resId(b.dataset.id); if (!r || !Datos.puedo('dinero')) return true;
+    r.gastos = r.gastos || [];
+    if (act === 'din-auto') {
+      if (b.dataset.l === 'transporte') r.transporteMonto = 0;
+      r.gastos = r.gastos.filter(g => String(g.id) !== 'fz-' + b.dataset.l);
+    } else if (act === 'din-quitar') {
+      const g = r.gastos.find(x => String(x.id) === b.dataset.g);
+      if (!g || !confirm('¿Quitar "' + g.concepto + '" de esta reserva?')) return true;
+      r.gastos = r.gastos.filter(x => x !== g);
+    } else {
+      let concepto, monto;
+      if (act === 'din-tour') {
+        const t = (S.catalogo.actividades || []).find(x => String(x.id) === $('#dg-tour').value); if (!t) return true;
+        const v = valeEn((fin().tours[t.id] || {}).meses, mesDeReserva(r));
+        if (v === null) { toast('Primero pon cuánto te cuesta ese tour en la pestaña Dinero.'); return true; }
+        concepto = 'Tour: ' + t.nombre; monto = t.por === 'persona' ? v * (r.personas || 1) : v;
+      } else {
+        concepto = $('#dg-concepto').value.trim(); monto = +$('#dg-monto').value;
+        if (!concepto || !(monto > 0)) { toast('Escribe qué fue y cuánto costó.'); return true; }
+      }
+      r.gastos.push({ id: nuevoId('g'), concepto, monto, fecha: HOY, proveedorId: null, pagado: false, pagadoEn: null });
+    }
+    guardar(); render(); return true;
   }
 
   // Bloque de números para pegar en el grupo (lo usa "Enviar resumen al grupo").
@@ -4167,6 +4605,7 @@
         '<button class="btn small" data-act="res-cobrar" data-id="' + h(String(r.id)) + '">Registrar pago</button></p>' : '') +
       '</div>' +
 
+      bloqueReparto(r) +
       bloqueDisponibilidad(r) +
 
       '<div class="bloque"><h4>Transporte 4x4</h4>' +
@@ -4314,7 +4753,7 @@
   // No manda nada a ningún servidor: son respuestas escritas aquí mismo, que
   // se buscan por palabras. Si no encuentra nada, ofrece preguntarle a quien
   // administra el sistema por WhatsApp.
-  const AYUDA = [{"p": "¿Cómo le mando un video a un prospecto?","k": "video videos contenido contenidos biblioteca mandar compartir subir recuperar prospecto","r": "1) Sube el video en la pestaña Contenidos, en el tema que le toque, con el botón + Video o foto (máximo 50 MB).\n\n2) En Hoy toca Contenidos junto al prospecto. Los que dicen Sugerido van con lo que le interesa.\n\n3) Toca Mandar: se abre WhatsApp con el mensaje y el link del video.\n\nPara que un video salga siempre en un paso, ve a Embudo, abre el paso y palomea el video en Fotos y archivos que van con este mensaje."}, {"p": "¿Cómo le mando a un cliente su enlace de pago?","k": "pago enlace link liga portal cobrar transferencia comprobante mandar enviar whatsapp","r": "Hay dos caminos:\n\n1) Si ya es reservación: entra a Reservas, toca la reservación y arriba, junto a \"Escribirle por WhatsApp\", está el botón Enlace de pago. Al tocarlo se copia solo; pégalo en WhatsApp.\n\n2) Si apenas le cotizaste: ve al Cotizador, arma la cotización y hasta abajo toca \"Generar el enlace para compartir\".\n\nEn ese enlace el cliente ve su saldo, a dónde transferir, las políticas y puede subirte su comprobante."},{"p": "¿Para qué sirve el Cotizador?","k": "cotizador cotizar precio presupuesto cotizacion para que sirve","r": "Para sacar el precio bien hecho sin cuentas a mano: toma el precio de la cabaña, las personas de más, las noches, la temporada, el transporte y las actividades.\n\nY de ahí salen tres cosas:\n• El mensaje listo para pegar en WhatsApp.\n• El enlace con la página del cliente (botón \"Generar el enlace para compartir\").\n• Si eliges un lead arriba, puedes guardarle la cotización en su ficha."},{"p": "Generé un enlace de cotización. ¿Ya aparté la cabaña?","k": "cotizacion borrador aparta bloquea ocupa cabana disponibilidad","r": "No. Una cotización NO aparta la cabaña: aparece en Reservas con la etiqueta \"cotización\" y puedes seguir cotizando esas mismas fechas a otra persona.\n\nLa cabaña se aparta cuando abres esa cotización y tocas \"Convertir en reservación\"."},{"p": "¿Qué quiere decir \"Con saldo\"?","k": "con saldo deben dinero debe cuanto falta numero casilla filtro reservas","r": "Son las reservaciones a las que todavía les falta dinero por cobrar: el total no está cubierto, hayan pagado algo o nada.\n\nEl número de arriba es cuántas son. Tócalo y abajo salen cuáles, con cuánto debe cada una.\n\nDebajo de las casillas siempre hay un renglón que explica la que tienes elegida."},{"p": "¿Cómo hago una reservación nueva?", "k": "reservacion nueva crear apartar cabana registrar reservar huesped como hago", "r": "En Reservas, arriba a la derecha: \"+ Nueva reservación\".\n\nSe abre un formulario cortito: nombre, celular, cabaña, fechas y personas. El total se calcula solo (cabaña, noches, personas de más y temporada) y lo puedes corregir a mano.\n\nMientras llenas te va diciendo si la cabaña está libre esas fechas y si te pasas del cupo. Al darle \"Apartar la cabaña\" se crea la reservación con su checklist, y si ese celular todavía no estaba en el embudo también se registra como lead, para no perder de dónde salió.\n\nEl \"Anticipo que YA pagó\" déjalo en 0 si todavía no te deposita: no es lo que debe, es lo que ya tienes en la mano.\n\nEl otro camino sigue estando: desde el Cotizador, o desde la ficha de un lead con \"Convertir en reservación\"."},{"p": "¿Cómo borro una reservación?","k": "borrar eliminar quitar reservacion reserva cancelar","r": "Abre la reservación en Reservas y baja hasta el final: ahí está \"Borrar esta reservación\". Te pregunta si estás seguro.\n\nOjo: borrarla la quita para siempre, con sus pagos y su checklist. Si el cliente sólo se echó para atrás, es mejor ponerle Estado = Cancelada: así queda el registro de lo que pasó.\n\nSi no te aparece el botón, es que tu usuario no tiene el permiso de borrar."},{"p": "¿Cómo subo las reseñas de Google?","k": "resenas reviews google metas calificaciones estrellas subir capturar","r": "Google todavía no nos las manda solas, se anotan a mano.\n\nVe a Metas. Arriba, debajo del trimestre, está la tarjeta \"Reseñas de Google\" con un campo por mes. Abre tu ficha de Google (busca \"Glamping El Cielo Adventures\" en Google Maps), cuenta cuántas reseñas nuevas te dejaron ese mes, escríbelo y toca \"Guardar las reseñas\".\n\nLa barra del trimestre se actualiza sola con lo que anotes."},{"p": "Cambié una meta y no se guardó","k": "metas no se guarda guardar editar cambiar meta valor","r": "Las metas se editan en Metas, en la tabla \"Todas las metas\" (ya viene abierta), con el botón Editar de cada renglón. Cambia lo que quieras y toca Guardar.\n\nAbajo a la izquierda del panel siempre dice cómo va el guardado: \"Guardando…\" y luego \"Todo guardado\". Si dice otra cosa, avísale a quien administra el sistema."},{"p": "¿Cómo agrego un lead?","k": "lead nuevo agregar registrar cliente prospecto contacto","r": "Desde dos lados, es el mismo formulario:\n• En Hoy, botón \"+ Registrar lead\".\n• En Leads, botón \"+ Agregar lead\".\n\nCon el celular basta. Todo lo demás (nombre, personas, noches, mes) se puede llenar después desde su ficha."},{"p": "¿Para qué es la franja verde de arriba?","k": "franja anuncios avisos barra arriba movimiento letrero recordatorio","r": "Es para que no se olvide lo importante. Va pasando sola en todas las pantallas.\n\nTrae dos cosas: los avisos que tú escribes (Ajustes › Franja de avisos › + Agregar aviso) y lo que el sistema detecta solo ese día: quién llega hoy, qué falta limpiar, el 4x4 sin confirmar y los saldos.\n\nSi le pones fecha a un aviso tuyo, se quita solo al día siguiente. El botón de la derecha la pausa."},{"p": "¿Dónde veo quién cambió algo?","k": "historial cambios quien modifico auditoria registro movimientos","r": "En dos lugares:\n• Ajustes › Historial: todo, con quién lo hizo, a qué hora y qué cambió exactamente.\n• Calendario: toca cualquier día y abajo sale \"Lo que se modificó este día\".\n\nEso lo escribe la base de datos sola, nadie lo puede editar ni borrar desde el panel."},{"p": "¿Dónde veo los pendientes del día?","k": "pendientes tareas plan del dia rutina checklist calendario que hacer","r": "En Plan del día está la lista completa: la rutina diaria, lo que toca ese día de la semana, las tareas de eventos, las publicaciones y el checklist de las estancias.\n\nEn el Calendario, cada día de la semana que viene trae una marca roja con cuántos pendientes quedan; al tocar el día los ves todos y puedes saltar al Plan del día."},{"p": "Llegó un comprobante, ¿dónde lo valido?","k": "comprobante pago validar rechazar bandeja deposito transferencia foto","r": "En Reservas, arriba, aparece la bandeja de comprobantes cuando hay alguno esperando. Ahí ves la foto que subió el cliente, el monto y de qué reservación es.\n\nAl validarlo, el saldo se actualiza solo. Si está mal, lo rechazas y tienes que escribir el motivo: el cliente lo ve en su página."},{"p": "¿Cómo cambio los precios?","k": "precios tarifas cambiar cabaña costo temporada transporte actividades anticipo","r": "En Ajustes › Precios. Ahí están las cabañas, las temporadas, el transporte, las actividades, el porcentaje de anticipo y la plantilla del mensaje de cotización.\n\nLo que cambies se aplica de inmediato al Cotizador. No hay que tocar nada más."},{"p": "¿Cómo subo fotos o un PDF de una cabaña?","k": "fotos pdf archivos subir imagenes cabaña tarifario documento","r": "En Ajustes › Fotos y PDFs. Eliges la cabaña, subes el archivo y te queda un enlace para pegar en WhatsApp.\n\nSe aceptan fotos (JPG, PNG, WEBP, HEIC) y PDF, hasta 25 MB cada uno. La primera foto de cada cabaña es la que ve el cliente en su página de pago.\n\nAhí sólo van cosas que puede ver cualquiera: nunca identificaciones ni comprobantes."},{"p": "¿Qué ve el cliente en su página?","k": "portal cliente huesped pagina pago que ve politicas tours","r": "Su folio, la cabaña, las fechas, cuánto va pagado y cuánto falta, a dónde transferir con botón de copiar, las políticas para aceptar, los tours que tengas encendidos y un botón para subirte su comprobante.\n\nNunca ve tus costos, tu ganancia ni tus notas internas. Y sólo ve SU reservación, ninguna otra."},{"p": "¿Cómo cambio las políticas o enciendo un tour?","k": "politicas tours experiencias portal encender apagar reglas","r": "En Ajustes › Portal del huésped. Arriba están las políticas (la de no devoluciones, la luz solar, el agua del manantial, las mascotas y la de pagar lo que se rompa) y abajo las experiencias.\n\nUna experiencia sólo aparece en la página del cliente si la enciendes ahí."},{"p": "¿Qué hago si alguien del equipo no debe ver el dinero?","k": "permisos equipo usuarios accesos dinero borrar quien puede","r": "En Ajustes › Equipo (sólo lo ve el dueño). Cada persona tiene sus palomitas: leads, reservas, dinero, eventos, metas, embudos, catálogos y borrar.\n\nQuitarle una palomita le esconde esa parte del panel, y además la base de datos se lo impide aunque intente entrar por otro lado."},{"p": "Trabajé desde el celular, ¿se guardó?","k": "celular telefono movil guardar no se guarda internet","r": "Sí. El panel guarda solo unos segundos después de cada cambio y lo avisa abajo a la izquierda: \"Guardando…\" y luego \"Todo guardado\".\n\nSi te cambias de aplicación, igual guarda antes de irse. Lo único importante: espera a ver \"Todo guardado\" antes de cerrar, sobre todo si tienes mala señal."},{"p": "¿Cómo cambio mi contraseña?","k": "contrasena password clave cambiar entrar acceso","r": "Hasta abajo del panel, junto a tu correo, está \"Cambiar mi contraseña\".\n\nSi se te olvidó y no puedes entrar, pídele a quien administra el sistema que te la reponga."},{"p": "¿Cómo anoto a un proveedor y lo que hace?","k": "proveedor proveedores camioneta 4x4 guia limpieza que hace anotar","r": "En Ajustes › Proveedores. En el primer renglón escribes su nombre y debajo, en letra chica, \"qué hace\" (por ejemplo: lleva gente en 4x4 a San José). Los dos se editan ahí mismo.\n\nEn esa misma tabla ves cuántos trabajos lleva, cuánto le has pagado y cuánto se le debe."}];
+  const AYUDA = [{"p": "¿Cómo sé cuánto me queda de cada reserva?","k": "dinero ganancia comision reparto costo costos gasto fijo salario anuncios queda division utilidad","r": "1) En la pestaña Dinero escribe una vez tus costos: comisiones, transporte, tours, salarios y anuncios.\n\n2) Abre una reserva: en En qué se va este dinero sale cada concepto, el porcentaje y tu ganancia, del total y de lo que ya pagó.\n\n3) Si en esa reserva algo costó distinto, cámbialo ahí mismo: solo cambia esa reserva.\n\nLo que escribas en Dinero vale desde el mes que tengas abierto en adelante."}, {"p": "¿Cómo le mando un video a un prospecto?","k": "video videos contenido contenidos biblioteca mandar compartir subir recuperar prospecto","r": "1) Sube el video en la pestaña Contenidos, en el tema que le toque, con el botón + Video o foto (máximo 50 MB).\n\n2) En Hoy toca Contenidos junto al prospecto. Los que dicen Sugerido van con lo que le interesa.\n\n3) Toca Mandar: se abre WhatsApp con el mensaje y el link del video.\n\nPara que un video salga siempre en un paso, ve a Embudo, abre el paso y palomea el video en Fotos y archivos que van con este mensaje."}, {"p": "¿Cómo le mando a un cliente su enlace de pago?","k": "pago enlace link liga portal cobrar transferencia comprobante mandar enviar whatsapp","r": "Hay dos caminos:\n\n1) Si ya es reservación: entra a Reservas, toca la reservación y arriba, junto a \"Escribirle por WhatsApp\", está el botón Enlace de pago. Al tocarlo se copia solo; pégalo en WhatsApp.\n\n2) Si apenas le cotizaste: ve al Cotizador, arma la cotización y hasta abajo toca \"Generar el enlace para compartir\".\n\nEn ese enlace el cliente ve su saldo, a dónde transferir, las políticas y puede subirte su comprobante."},{"p": "¿Para qué sirve el Cotizador?","k": "cotizador cotizar precio presupuesto cotizacion para que sirve","r": "Para sacar el precio bien hecho sin cuentas a mano: toma el precio de la cabaña, las personas de más, las noches, la temporada, el transporte y las actividades.\n\nY de ahí salen tres cosas:\n• El mensaje listo para pegar en WhatsApp.\n• El enlace con la página del cliente (botón \"Generar el enlace para compartir\").\n• Si eliges un lead arriba, puedes guardarle la cotización en su ficha."},{"p": "Generé un enlace de cotización. ¿Ya aparté la cabaña?","k": "cotizacion borrador aparta bloquea ocupa cabana disponibilidad","r": "No. Una cotización NO aparta la cabaña: aparece en Reservas con la etiqueta \"cotización\" y puedes seguir cotizando esas mismas fechas a otra persona.\n\nLa cabaña se aparta cuando abres esa cotización y tocas \"Convertir en reservación\"."},{"p": "¿Qué quiere decir \"Con saldo\"?","k": "con saldo deben dinero debe cuanto falta numero casilla filtro reservas","r": "Son las reservaciones a las que todavía les falta dinero por cobrar: el total no está cubierto, hayan pagado algo o nada.\n\nEl número de arriba es cuántas son. Tócalo y abajo salen cuáles, con cuánto debe cada una.\n\nDebajo de las casillas siempre hay un renglón que explica la que tienes elegida."},{"p": "¿Cómo hago una reservación nueva?", "k": "reservacion nueva crear apartar cabana registrar reservar huesped como hago", "r": "En Reservas, arriba a la derecha: \"+ Nueva reservación\".\n\nSe abre un formulario cortito: nombre, celular, cabaña, fechas y personas. El total se calcula solo (cabaña, noches, personas de más y temporada) y lo puedes corregir a mano.\n\nMientras llenas te va diciendo si la cabaña está libre esas fechas y si te pasas del cupo. Al darle \"Apartar la cabaña\" se crea la reservación con su checklist, y si ese celular todavía no estaba en el embudo también se registra como lead, para no perder de dónde salió.\n\nEl \"Anticipo que YA pagó\" déjalo en 0 si todavía no te deposita: no es lo que debe, es lo que ya tienes en la mano.\n\nEl otro camino sigue estando: desde el Cotizador, o desde la ficha de un lead con \"Convertir en reservación\"."},{"p": "¿Cómo borro una reservación?","k": "borrar eliminar quitar reservacion reserva cancelar","r": "Abre la reservación en Reservas y baja hasta el final: ahí está \"Borrar esta reservación\". Te pregunta si estás seguro.\n\nOjo: borrarla la quita para siempre, con sus pagos y su checklist. Si el cliente sólo se echó para atrás, es mejor ponerle Estado = Cancelada: así queda el registro de lo que pasó.\n\nSi no te aparece el botón, es que tu usuario no tiene el permiso de borrar."},{"p": "¿Cómo subo las reseñas de Google?","k": "resenas reviews google metas calificaciones estrellas subir capturar","r": "Google todavía no nos las manda solas, se anotan a mano.\n\nVe a Metas. Arriba, debajo del trimestre, está la tarjeta \"Reseñas de Google\" con un campo por mes. Abre tu ficha de Google (busca \"Glamping El Cielo Adventures\" en Google Maps), cuenta cuántas reseñas nuevas te dejaron ese mes, escríbelo y toca \"Guardar las reseñas\".\n\nLa barra del trimestre se actualiza sola con lo que anotes."},{"p": "Cambié una meta y no se guardó","k": "metas no se guarda guardar editar cambiar meta valor","r": "Las metas se editan en Metas, en la tabla \"Todas las metas\" (ya viene abierta), con el botón Editar de cada renglón. Cambia lo que quieras y toca Guardar.\n\nAbajo a la izquierda del panel siempre dice cómo va el guardado: \"Guardando…\" y luego \"Todo guardado\". Si dice otra cosa, avísale a quien administra el sistema."},{"p": "¿Cómo agrego un lead?","k": "lead nuevo agregar registrar cliente prospecto contacto","r": "Desde dos lados, es el mismo formulario:\n• En Hoy, botón \"+ Registrar lead\".\n• En Leads, botón \"+ Agregar lead\".\n\nCon el celular basta. Todo lo demás (nombre, personas, noches, mes) se puede llenar después desde su ficha."},{"p": "¿Para qué es la franja verde de arriba?","k": "franja anuncios avisos barra arriba movimiento letrero recordatorio","r": "Es para que no se olvide lo importante. Va pasando sola en todas las pantallas.\n\nTrae dos cosas: los avisos que tú escribes (Ajustes › Franja de avisos › + Agregar aviso) y lo que el sistema detecta solo ese día: quién llega hoy, qué falta limpiar, el 4x4 sin confirmar y los saldos.\n\nSi le pones fecha a un aviso tuyo, se quita solo al día siguiente. El botón de la derecha la pausa."},{"p": "¿Dónde veo quién cambió algo?","k": "historial cambios quien modifico auditoria registro movimientos","r": "En dos lugares:\n• Ajustes › Historial: todo, con quién lo hizo, a qué hora y qué cambió exactamente.\n• Calendario: toca cualquier día y abajo sale \"Lo que se modificó este día\".\n\nEso lo escribe la base de datos sola, nadie lo puede editar ni borrar desde el panel."},{"p": "¿Dónde veo los pendientes del día?","k": "pendientes tareas plan del dia rutina checklist calendario que hacer","r": "En Plan del día está la lista completa: la rutina diaria, lo que toca ese día de la semana, las tareas de eventos, las publicaciones y el checklist de las estancias.\n\nEn el Calendario, cada día de la semana que viene trae una marca roja con cuántos pendientes quedan; al tocar el día los ves todos y puedes saltar al Plan del día."},{"p": "Llegó un comprobante, ¿dónde lo valido?","k": "comprobante pago validar rechazar bandeja deposito transferencia foto","r": "En Reservas, arriba, aparece la bandeja de comprobantes cuando hay alguno esperando. Ahí ves la foto que subió el cliente, el monto y de qué reservación es.\n\nAl validarlo, el saldo se actualiza solo. Si está mal, lo rechazas y tienes que escribir el motivo: el cliente lo ve en su página."},{"p": "¿Cómo cambio los precios?","k": "precios tarifas cambiar cabaña costo temporada transporte actividades anticipo","r": "En Ajustes › Precios. Ahí están las cabañas, las temporadas, el transporte, las actividades, el porcentaje de anticipo y la plantilla del mensaje de cotización.\n\nLo que cambies se aplica de inmediato al Cotizador. No hay que tocar nada más."},{"p": "¿Cómo subo fotos o un PDF de una cabaña?","k": "fotos pdf archivos subir imagenes cabaña tarifario documento","r": "En Ajustes › Fotos y PDFs. Eliges la cabaña, subes el archivo y te queda un enlace para pegar en WhatsApp.\n\nSe aceptan fotos (JPG, PNG, WEBP, HEIC) y PDF, hasta 25 MB cada uno. La primera foto de cada cabaña es la que ve el cliente en su página de pago.\n\nAhí sólo van cosas que puede ver cualquiera: nunca identificaciones ni comprobantes."},{"p": "¿Qué ve el cliente en su página?","k": "portal cliente huesped pagina pago que ve politicas tours","r": "Su folio, la cabaña, las fechas, cuánto va pagado y cuánto falta, a dónde transferir con botón de copiar, las políticas para aceptar, los tours que tengas encendidos y un botón para subirte su comprobante.\n\nNunca ve tus costos, tu ganancia ni tus notas internas. Y sólo ve SU reservación, ninguna otra."},{"p": "¿Cómo cambio las políticas o enciendo un tour?","k": "politicas tours experiencias portal encender apagar reglas","r": "En Ajustes › Portal del huésped. Arriba están las políticas (la de no devoluciones, la luz solar, el agua del manantial, las mascotas y la de pagar lo que se rompa) y abajo las experiencias.\n\nUna experiencia sólo aparece en la página del cliente si la enciendes ahí."},{"p": "¿Qué hago si alguien del equipo no debe ver el dinero?","k": "permisos equipo usuarios accesos dinero borrar quien puede","r": "En Ajustes › Equipo (sólo lo ve el dueño). Cada persona tiene sus palomitas: leads, reservas, dinero, eventos, metas, embudos, catálogos y borrar.\n\nQuitarle una palomita le esconde esa parte del panel, y además la base de datos se lo impide aunque intente entrar por otro lado."},{"p": "Trabajé desde el celular, ¿se guardó?","k": "celular telefono movil guardar no se guarda internet","r": "Sí. El panel guarda solo unos segundos después de cada cambio y lo avisa abajo a la izquierda: \"Guardando…\" y luego \"Todo guardado\".\n\nSi te cambias de aplicación, igual guarda antes de irse. Lo único importante: espera a ver \"Todo guardado\" antes de cerrar, sobre todo si tienes mala señal."},{"p": "¿Cómo cambio mi contraseña?","k": "contrasena password clave cambiar entrar acceso","r": "Hasta abajo del panel, junto a tu correo, está \"Cambiar mi contraseña\".\n\nSi se te olvidó y no puedes entrar, pídele a quien administra el sistema que te la reponga."},{"p": "¿Cómo anoto a un proveedor y lo que hace?","k": "proveedor proveedores camioneta 4x4 guia limpieza que hace anotar","r": "En Ajustes › Proveedores. En el primer renglón escribes su nombre y debajo, en letra chica, \"qué hace\" (por ejemplo: lleva gente en 4x4 a San José). Los dos se editan ahí mismo.\n\nEn esa misma tabla ves cuántos trabajos lleva, cuánto le has pagado y cuánto se le debe."}];
   /* =========================================================================
      Pregúntale al sistema
      -------------------------------------------------------------------------
@@ -5522,6 +5961,7 @@
     ver('#aj-btn-equipo', Datos.soyDueno());
     if (!Datos.soyDueno() && ajActivo === 'equipo') verAjuste('precios');
     ver('#tab-metas', true);
+    ver('#tab-dinero', Datos.puedo('dinero'));
     ver('#tab-reservas', Datos.puedo('reservas'));
     ver('#tab-cotizador', Datos.puedo('reservas'));
     ver('#tab-calendario', Datos.puedo('reservas'));
@@ -5539,7 +5979,7 @@
   }
 
   function render() {
-    renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero();
+    renderHoy(); renderLeads(); renderEventos(); renderMetas(); renderEmbudo(); renderTablero(); renderDinero();
     renderCotizador(); renderCalendario(); renderPlan(); renderEquipo();
     renderReservas(); renderDisponibilidad(); renderBandeja(); renderAnuncios(); renderFranja(); renderAvisos(); renderProveedores(); renderFaq();
     renderIncidencias(); renderHistorial(); renderArchivos(); renderComprobantes();
@@ -6463,7 +6903,7 @@
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.tagName === 'INPUT' || b.tagName === 'SELECT') return; // los checkbox y select se atienden en "change"
     const act = b.dataset.act, l = b.dataset.id ? porId(b.dataset.id) : null, ev = b.dataset.id ? evId(b.dataset.id) : null;
-    if (clicContenidos(act, b)) return;
+    if (clicContenidos(act, b) || clicDinero(act, b)) return;
     // confirmaciones de borrado
     if (act === 'rec-wa' || act === 'rec-copiar' || act === 'rec-ver' || act === 'rec-hecho') {
       const parte = String(b.dataset.k || '').split('|');
@@ -6730,6 +7170,10 @@
         log(l, { tipo: 'cambio', paso: l.paso, nota: 'Reservación cancelada' });
         l.reserva = null; l.estado = 'cancelado'; l.proxima = null;
         guardar(); render(); toast('Reservación cancelada.');
+      }
+      else if (tipo === 'fin-reglas' || tipo === 'fin-fijos') {
+        const k = tipo.slice(4), F = finEditable(); F[k] = F[k].filter(x => x.id !== id);
+        guardar(); render(); toast('Quitado. Si en un mes sí se pagó, agrégalo otra vez en ese mes.');
       }
       else if (tipo === 'pol') {
         Datos.borrarPolitica(Number(id))
@@ -7095,6 +7539,7 @@
   });
   document.addEventListener('change', e => {
     const b = e.target.closest('[data-act]');
+    if (cambioDinero(e.target)) return;
     if (e.target.dataset.act === 'pol-activa') {
       Datos.guardarPolitica(Number(e.target.dataset.id), { activa: e.target.checked })
         .then(() => toast('Guardado.')).catch(err => alert(err.message));

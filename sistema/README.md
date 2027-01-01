@@ -223,6 +223,7 @@ hicieron y cuántas traen evidencia.
 | Calendario | `v_calendario`, `bloqueos`, `agenda_actividades`, `publicaciones`, `disponibilidad` |
 | Plan del día | `plan_del_dia`, `marcar_plan`, `rutina_tareas`, `v_plan_cumplimiento` |
 | Metas | `v_metas`, `v_metas_trimestre`, `avance_indicador` |
+| Dinero | `ajustes` (fila `finanzas`: comisiones, costos y gastos fijos, cada uno con el mes desde el que vale) y `gastos_reserva` (clave `…#fz-…` = lo real de un renglón calculado). La migración 030 la reserva a quien ve dinero |
 | Tablero | `v_semana`, `v_mes`, `v_embudo`, `metas`, `v_evento_resumen`; números del día con `numeros_dia` (migración 028) |
 | Resumen de las 7:30 | `texto_avisos_equipo`, `tabla_semana`, `numeros_dia` (migración 028) |
 

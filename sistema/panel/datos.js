@@ -474,7 +474,9 @@ window.Datos = (function () {
               valor: (S.recordatorios && typeof S.recordatorios === 'object') ? S.recordatorios : {} } },
           { clave: 'recordatorios_enviados', fila: { clave: 'recordatorios_enviados',
               valor: Array.isArray(S.recordatoriosHechos) ? S.recordatoriosHechos.map(String) : [] } }
-        ];
+        // Comisiones, costos y gastos fijos. Solo viaja si ya se capturó algo
+        // y si esta persona puede ver dinero; si no, ni se menciona.
+        ].concat(S.finanzas ? [{ clave: 'finanzas', fila: { clave: 'finanzas', valor: S.finanzas } }] : []);
       } }
   ];
 
@@ -965,7 +967,16 @@ window.Datos = (function () {
                             : { archivo: String(x.archivo || ''), pie: String(x.pie || '') })
       .filter(x => x.archivo);
 
-    const S = { avisos: avisos, blog: blog, fotos: fotos,
+    // Lo que cuesta cada cosa (pestaña Dinero). Sin permiso de dinero no se carga.
+    const veDinero = !!(yo && yo.activo && (yo.es_dueno || yo.dinero));
+    const fz = veDinero ? ajuste('finanzas', null) : null;
+    const finanzas = fz && typeof fz === 'object' && !Array.isArray(fz) ? {
+      reglas: Array.isArray(fz.reglas) ? fz.reglas : [], fijos: Array.isArray(fz.fijos) ? fz.fijos : [],
+      duenos: fz.duenos || {}, tours: fz.tours || {}, esperadas: fz.esperadas || {},
+      reparto: fz.reparto === 'ingreso' ? 'ingreso' : 'igual' } : null;
+    if (!veDinero) historial = historial.filter(x => !(x.tabla === 'ajustes' && x.registro === 'finanzas'));
+
+    const S = { finanzas: finanzas, avisos: avisos, blog: blog, fotos: fotos,
                 fotosBase: ajuste('fotos_base', CONFIG.sitio + '/fotos/'),
                 recordatorios: (function () {
                   const v = ajuste('recordatorios_texto', null);
