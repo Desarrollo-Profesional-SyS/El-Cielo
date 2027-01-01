@@ -1305,7 +1305,6 @@
 
   /* ---- números con color ---- */
   .rg-tile.fuerte { border: 0; color: #fff; } .rg-tile.fuerte small, .rg-tile.fuerte em { color: inherit; opacity: .95; } .rg-tile.fuerte b, .rg-tile.fuerte.mal b { color: inherit; font-size: 31px; overflow-wrap: anywhere; } .rg-tile.fuerte { background: #2A6648; }
-  .rg-tile.k-azul { background: #2563B0; } .rg-tile.k-verde { background: #1E7A46; } .rg-tile.k-sol { background: #8A6100; } .rg-tile.k-naranja { background: #B8500A; } .rg-tile.k-morado { background: #6B43AE; } .rg-tile.k-agua { background: #0B7480; }
   button.rg-tile { text-align: left; cursor: pointer; } button.rg-tile:hover { filter: brightness(1.08); } .sube { color: var(--accent-ink); font-weight: 700; } .baja { color: var(--rojo); font-weight: 700; } .fuerte .sube, .fuerte .baja { color: inherit; }
   .card.tarj { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; } .tarj[class*="o-"] { border-top: 6px solid var(--c); } .tarj > h3 { display: flex; gap: 9px; align-items: center; font-size: 19px; margin-bottom: 12px; }
   .rg-dos { align-items: start; } .rg-dos .pen { grid-template-columns: 52px minmax(0, 1fr); } .rg-dos .pen .av-bot { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
@@ -1318,8 +1317,6 @@
   .pipe-col.azul { --c: var(--c-prospectos); --s: var(--s-prospectos); } .pipe-col.verde { --c: var(--c-checklist); --s: var(--s-checklist); } .pipe-col.sol { --c: var(--c-pagos); --s: var(--s-pagos); } .pipe-col.bien { --c: var(--c-reservas); --s: var(--s-reservas); } .pipe-col.gris { --c: var(--c-rutina); --s: var(--s-rutina); } .pipe-col { background: var(--s); }
   .pipe-col h3 { display: flex; justify-content: space-between; color: var(--c); font-size: 17px; } .pipe-col h3 i { background: var(--panel); } .pipe-col p.num { margin: 2px 0 8px; font-weight: 700; } .pipe-card { display: block; width: 100%; text-align: left; border: 0; border-radius: 12px; background: var(--panel); padding: 11px 12px; margin-top: 8px; cursor: pointer; } .pipe-card small { display: block; color: var(--ink-2); font-size: 13.5px; } .pipe-card em { font-style: normal; color: var(--rojo); font-weight: 700; } .pipe-card:hover { outline: 2px solid var(--c); }
 
-  #embudo-lista details { border-left: 8px solid var(--c); border-radius: 14px; } #embudo-lista .cod { display: grid; place-items: center; width: 48px; height: 44px; border-radius: 12px; background: var(--c); color: var(--panel); }
-  #embudo-lista details:nth-child(6n+1) { --c: var(--c-prospectos); } #embudo-lista details:nth-child(6n+2) { --c: var(--c-reservas); } #embudo-lista details:nth-child(6n+3) { --c: var(--c-transporte); } #embudo-lista details:nth-child(6n+4) { --c: var(--c-eventos); } #embudo-lista details:nth-child(6n+5) { --c: var(--c-post); } #embudo-lista details:nth-child(6n) { --c: var(--c-checklist); }
 
   /* ---- historial ---- */
   .hist-dia { font-size: 19px; margin: 22px 0 8px; } .hmov { display: grid; grid-template-columns: 52px 110px auto minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--azul-ink); border-radius: 10px; margin-bottom: 6px; }
@@ -1338,9 +1335,6 @@
   .chk-na { opacity: .6; } .chk-item .it-mas { margin-left: auto; } .chk-item + .it-panel { border: 1px solid var(--line); margin: 6px 0 10px; }
   input[type="search"].res-buscar { display: block; width: min(420px, 100%); margin: 12px 0 14px; padding: 11px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel); font-size: 16px; }
   .av-hero > div { flex: 1 1 180px; } .rg-tiles { grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); }
-  #res-tablero .op-tile { background: var(--s); border: 2px solid transparent; } #res-tablero .op-tile .n, #res-tablero .op-tile .t { color: var(--c); } #res-tablero .op-tile[aria-pressed="true"] { border-color: var(--c); }
-  #res-tablero > :nth-child(1) { --c: var(--c-reservas); --s: var(--s-reservas); } #res-tablero > :nth-child(2) { --c: var(--c-prospectos); --s: var(--s-prospectos); } #res-tablero > :nth-child(3) { --c: var(--c-checklist); --s: var(--s-checklist); } #res-tablero > :nth-child(4) { --c: var(--c-transporte); --s: var(--s-transporte); }
-  #res-tablero > :nth-child(5) { --c: var(--c-pagos); --s: var(--s-pagos); } #res-tablero > :nth-child(6) { --c: var(--c-eventos); --s: var(--s-eventos); } #res-tablero > :nth-child(7) { --c: var(--c-rutina); --s: var(--s-rutina); }
   @media (min-width: 1000px) { .sheet[data-tipo="reserva"] .luces.grande { grid-template-columns: repeat(4, 1fr); } }
   @media (max-width: 1200px) { .av-temas { grid-template-columns: repeat(5, minmax(0, 1fr)); } .reg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .reg-bot { grid-column: 1 / -1; justify-content: flex-start; } }
   @media (max-width: 720px) {
@@ -1355,23 +1349,28 @@
   .o-tours { --c: var(--c-tours); --s: var(--s-tours); }
   .plan-hoy { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--s); border-radius: 16px; padding: 16px 18px; margin: 14px 0 18px; }
   .plan-hoy > div:nth-child(2) { flex: 1 1 260px; min-width: 0; } .plan-hoy h3 { margin: 0 0 8px; font-size: 19px; } .plan-hoy p { margin: 8px 0 0; font-size: 14.5px; } .plan-hoy .prog { min-width: 0; }
-  #plan-lista .plan-grupo { background: var(--s); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; } #plan-lista .plan-grupo h3 { color: var(--c); font-size: 17px; text-transform: none; letter-spacing: 0; margin-top: 0; }
-  #plan-lista .plan-item { background: var(--panel); border: 0; border-radius: 12px; padding: 12px; margin-bottom: 8px; font-size: 16px; } #plan-lista .plan-item input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--c); }
-  #plan-lista .plan-item .meta { font-size: 14px; } #plan-lista .plan-item .btn.tiny { min-height: 40px; font-size: 14.5px; padding: 6px 12px; }
-  #plan-prog { height: 14px; }
-  .trab { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin: 14px 0 26px; }
-  .trab-dia { display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 10px; cursor: pointer; min-width: 0; }
-  .trab-dia:hover { border-color: var(--accent); } .trab-dia.hoy { border: 2px solid var(--accent); } .trab-dia h4 { margin: 0; font-size: 16px; } .trab-dia h4 small { display: block; font-weight: 400; } .trab-dia small { color: var(--ink-2); font-size: 13.5px; } .trab-dia .prog { min-width: 0; width: 100%; }
-  .trab-it { background: var(--s); color: var(--c); border-radius: 8px; padding: 6px 8px; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; } .trab-it.ya { text-decoration: line-through; opacity: .75; }
   .trab-eds { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 14px; } .trab-ed { background: var(--s-rutina); border-radius: 14px; padding: 14px; margin-top: 14px; } .trab-eds .trab-ed { margin: 0; } .trab-ed h4 { margin: 0 0 10px; font-size: 16px; } .trab-ed h4 i { font-style: normal; font-weight: 400; }
   .trab-ren { display: flex; gap: 8px; margin-bottom: 8px; } .trab-ren input { flex: 1; min-width: 0; min-height: 42px; }
   button.rg-tile { font: inherit; color: inherit; border: 1px solid var(--line); width: 100%; } button.rg-tile.fuerte { color: #fff; border: 0; }
   @media (min-width: 900px) { .av-temas { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
   .chart.fz-hist, .fz-hist { min-width: 0; overflow-x: auto; } #tablero-finanzas > *, #tablero-finanzas .charts > * { min-width: 0; }
   #vista-operaciones .rg-cab { margin-top: 24px; }
-  @media (max-width: 1100px) { .trab { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
-  @media (max-width: 599px) { .trab { grid-template-columns: 1fr; } }
   .tour-ren { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); } .tour-ren > div { flex: 1 1 200px; min-width: 0; } .tour-ren small { display: block; color: var(--ink-2); } .tour-ren em { color: var(--c-transporte); font-style: normal; font-weight: 600; } .tour-ren input { width: auto; min-height: 42px; } .tour-ren select { flex: 1 1 200px; min-height: 42px; }
+  /* ---- color solo donde avisa: fondo blanco, letra oscura y una rayita por tipo ---- */
+  .pen, .pen.urge { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--c); box-shadow: none; } .pen.urge { border-left-color: var(--rojo); }
+  .it-ico { background: var(--panel-2); } .it-quien { color: var(--ink-2); } .it-pies > .it-tipo { background: none; color: var(--c); padding-left: 0; }
+  .av-temas button[class*="o-"] { background: var(--panel); border: 1px solid var(--line); border-bottom: 4px solid var(--c); color: var(--ink); } .av-temas button[class*="o-"] b, .av-temas button[class*="o-"] small { color: var(--ink); } .av-temas button[class*="o-"].cero { border-bottom-color: var(--line); } .av-temas button[class*="o-"][aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .it-grupo h4, .it-grupo h4 span { color: var(--ink); } .it-grupo h4 i { background: var(--panel-2); color: var(--ink); }
+  .rg-tile.fuerte, button.rg-tile.fuerte { background: var(--panel); color: var(--ink); border: 1px solid var(--line); } .rg-tile.fuerte .sube { color: var(--accent-ink); } .rg-tile.fuerte .baja, .rg-tile.fuerte.mal b { color: var(--rojo); } .rg-tile.fuerte small, .rg-tile.fuerte em { color: var(--ink-2); opacity: 1; }
+  .tarj[class*="o-"] { border-top: 1px solid var(--line); } .tarj .pen { border-left-color: var(--line-2); } .tarj .pen.urge { border-left-color: var(--rojo); } .tarj .it-pies > .it-tipo { display: none; }
+  .pipe-col { background: var(--panel-2); border-top: 0; } .pipe-col h3 { color: var(--ink); } .pipe-card:hover { outline-color: var(--accent); }
+  .reg { border-left: 1px solid var(--line); } .reg > strong { color: var(--ink); }
+  .plan-hoy, .trab-ed { background: var(--panel); border: 1px solid var(--line); }
+  #embudo-lista .cod { display: grid; place-items: center; width: 48px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); }
+  .plan-item { font-size: 15.5px; } .plan-item .meta, .plan-grupo > h3 { font-size: 13.5px; }
+  .trab { margin: 14px 0 26px; } .trab-dia { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 6px 20px; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 14px 10px; cursor: pointer; }
+  .trab-dia:hover { background: var(--panel); } .trab-dia.hoy { background: var(--accent-soft); border-radius: 12px; } .trab-dia b { display: block; font-size: 17px; } .trab-dia small { display: block; color: var(--ink-2); font-size: 14px; } .trab-dia ul { list-style: none; margin: 0; padding: 0; } .trab-dia li { padding: 3px 0; font-size: 15px; } .trab-dia li.mas { color: var(--ink-2); font-size: 14px; }
+  @media (max-width: 599px) { .trab-dia { grid-template-columns: 1fr; } }
 </style>
 
 </head>
@@ -1983,7 +1982,7 @@
 
 <footer class="pie">
   <span class="guardado" id="estado-guardado" data-estado="guardado">Todo guardado</span>
-  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 24 · 1 ene</span>
+  <span class="version" title="Sirve para saber si ya subiste la versión nueva">versión 25 · 1 ene</span>
   <span id="pie-usuario"></span>
   <button type="button" id="cambiar-clave">Cambiar mi contraseña</button>
   <button type="button" id="salir">Salir</button>
@@ -2053,8 +2052,8 @@
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=24"></script>
-<script src="datos.js?v=24"></script>
+<script src="config.js?v=25"></script>
+<script src="datos.js?v=25"></script>
 <script>
 (function () {
   'use strict';
@@ -5043,7 +5042,7 @@
       (itNuevo ? formPendiente() : '') + tarjetaPlan() +
       '<div class="av-temas" role="group" aria-label="Ver solo un tipo"><button type="button" data-act="av-filtro" data-t="" aria-pressed="' + !itFiltro.o + '"><span>🔔</span><b class="num">' + cuenta('') + '</b><small>Todo</small></button>' +
         ORIGENES.map(o => { const k = cuenta(o[0]); return '<button type="button" class="o-' + o[0] + (k ? '' : ' cero') + '" data-act="av-filtro" data-t="' + o[0] + '" aria-pressed="' + (itFiltro.o === o[0]) + '"><span>' + o[1] + '</span><b class="num">' + k + '</b><small>' + o[2] + '</small></button>'; }).join('') + '</div>' +
-      '<div class="it-barra"><div class="rg-chips" role="group" aria-label="Cómo acomodarlos">' + [['tipo', 'Por color'], ['hora', 'Por hora'], ['reserva', 'Por huésped']].map(x => '<button type="button" data-act="it-ver" data-v="' + x[0] + '" aria-pressed="' + (itVer === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+      '<div class="it-barra"><div class="rg-chips" role="group" aria-label="Cómo acomodarlos">' + [['tipo', 'Por tipo'], ['hora', 'Por hora'], ['reserva', 'Por huésped']].map(x => '<button type="button" data-act="it-ver" data-v="' + x[0] + '" aria-pressed="' + (itVer === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
         sel('r', 'Todas las personas', [...new Set(avTodos.map(f => f.resp))].filter(Boolean).map(x => [x, x])) + sel('p', 'Toda prioridad', Object.keys(PRIO).map(p => [p, 'Prioridad ' + PRIO[p].toLowerCase()])) + '</div>' +
       (g(0).length ? '<h3 class="av-tit n0">Urgente <span>' + g(0).length + '</span></h3>' + (itVer === 'reserva' ? porRes(g(0)) : filas(g(0))) : '') +
       (hoyL.length ? '<h3 class="av-tit">Para hoy <span>' + hoyL.length + '</span></h3>' + arma(hoyL) : '') +
@@ -5433,9 +5432,6 @@
   /* =========================================================================
      PLAN DEL DÍA Y PLAN DE TRABAJO, a la vista
      ========================================================================= */
-  // De qué color va cada grupo del plan: el mismo que en Hoy.
-  const colorPlan = l => { const t = (l[0] || {}).tipo, g = (l[0] || {}).grupo;
-    return 'o-' + (t === 'estancia' ? 'checklist' : t === 'lead' ? 'prospectos' : t === 'evento' ? 'eventos' : t === 'publicacion' ? 'post' : g === 'Dinero por revisar' ? 'pagos' : g === 'Huéspedes esperando respuesta' ? 'reservas' : g === 'Sin cerrar' ? 'transporte' : 'rutina'); };
   const avancePlan = f => { const l = itemsDelDia(f).filter(i => !i.sinCasilla), k = l.filter(i => i.hecho).length; return { n: l.length, k, pct: l.length ? Math.round(100 * k / l.length) : 0 }; };
   function tarjetaPlan() {
     const a = avancePlan(HOY), faltan = itemsDelDia(HOY).filter(i => !i.hecho && !i.sinCasilla).slice(0, 3);
@@ -5449,14 +5445,11 @@
     const caja = $('#trabajo-cuerpo'); if (!caja || $('#vista-trabajo').hidden) return;
     if (caja.contains(document.activeElement) && escribiendoAhora()) return;
     const ini = trabSemana || lunesDe(HOY), ds = [0, 1, 2, 3, 4, 5, 6].map(i => iso(addDays(parse(ini), i))), R = S.rutina;
-    const tipos = [['rutina', 'rutina'], ['publicacion', 'post'], ['evento', 'eventos'], ['estancia', 'checklist']];
     const dia = d => { const its = itemsDelDia(d).filter(i => !i.sinCasilla), a = avancePlan(d), suyas = its.filter(i => i.grupo !== 'Rutina diaria'), diarias = its.length - suyas.length;
-      return '<button type="button" class="trab-dia' + (d === HOY ? ' hoy' : '') + '" data-act="ir-plan" data-fecha="' + d + '"><h4>' + h(DIAS_SEMANA[wdDe(d)]) + '<small>' + fmtFecha(d) + (d === HOY ? ' · hoy' : '') + '</small></h4>' +
-        '<div class="prog' + (a.n && a.k === a.n ? ' done' : '') + '"><b style="width:' + a.pct + '%"></b></div><small>' + a.k + ' de ' + a.n + ' hechas</small>' +
-(() => { const corto = i => { const q = i.texto.split(' · '), x = q[0].split(':'); return (i.tipo === 'publicacion' ? q[0] : x[0]) + (i.tipo === 'estancia' && q.length > 1 ? ' · ' + primerNombre(q[q.length - 1]) : ''); };
-          const vivas = [].concat.apply([], tipos.map(t => suyas.filter(i => i.tipo === t[0] && !i.hecho).map(i => [t[1], corto(i)]))), ya = suyas.filter(i => i.hecho).length;
-          return vivas.slice(0, 6).map(x => '<span class="trab-it o-' + x[0] + '">' + h(x[1]) + '</span>').join('') + (vivas.length > 6 ? '<small>y ' + (vivas.length - 6) + ' más</small>' : '') + (ya ? '<small>✓ ' + ya + (ya === 1 ? ' ya quedó' : ' ya quedaron') + '</small>' : ''); })() +
-        (diarias ? '<span class="trab-it o-rutina">+ ' + diarias + ' de todos los días</span>' : '') + '</button>'; };
+      const corto = i => { const q = i.texto.split(' · '), x = q[0].split(':'); return (i.tipo === 'publicacion' ? q[0] : x[0]) + (i.tipo === 'estancia' && q.length > 1 ? ' · ' + primerNombre(q[q.length - 1]) : ''); };
+      const vivas = [].concat.apply([], ['rutina', 'publicacion', 'evento', 'estancia'].map(t => suyas.filter(i => i.tipo === t && !i.hecho))).map(corto);
+      return '<button type="button" class="trab-dia' + (d === HOY ? ' hoy' : '') + '" data-act="ir-plan" data-fecha="' + d + '"><div><b>' + h(DIAS_SEMANA[wdDe(d)]) + '</b><small>' + fmtFecha(d) + (d === HOY ? ' · hoy' : '') + '</small><small>' + a.k + ' de ' + a.n + ' hechas</small></div><ul>' +
+        vivas.slice(0, 5).map(x => '<li>' + h(x) + '</li>').join('') + (vivas.length > 5 ? '<li class="mas">y ' + (vivas.length - 5) + ' más</li>' : '') + (diarias ? '<li class="mas">Además, ' + diarias + ' de todos los días</li>' : '') + '</ul></button>'; };
     const lista = (k, t) => '<section class="trab-ed' + (k === 'diario' ? ' todos' : '') + '"><h4>' + t + ' <i>' + (R[k] || []).length + '</i></h4>' + (R[k] || []).map((x, i) => '<div class="trab-ren"><input value="' + h(x.tarea) + '" data-rut="' + k + '" data-i="' + i + '" aria-label="Tarea"><button type="button" class="btn small ghost" data-act="rutina-del" data-lista="' + k + '" data-i="' + i + '" aria-label="Quitar ' + h(x.tarea) + '">✕</button></div>').join('') +
       '<form class="trab-ren" data-lista="' + k + '" id="form-rutina-' + k + '"><input placeholder="Nueva tarea" required aria-label="Nueva tarea para ' + t.toLowerCase() + '"><button class="btn small" type="submit">Agregar</button></form></section>';
     caja.innerHTML = '<div class="it-barra"><button type="button" class="btn" data-act="trab-sem" data-n="-7">◀ Anterior</button><h3>' + fmtFecha(ds[0]) + ' al ' + fmtFecha(ds[6]) + '</h3><button type="button" class="btn" data-act="trab-sem" data-n="7">Siguiente ▶</button><button type="button" class="btn" data-act="trab-sem" data-n="0">Esta semana</button></div>' +
@@ -8735,7 +8728,7 @@
     const grupos = [...new Set(items.map(i => i.grupo))];
     $('#plan-lista').innerHTML = grupos.map(g => {
       const ls = items.filter(i => i.grupo === g);
-      return '<section class="plan-grupo ' + colorPlan(ls) + '"><h3>' + h(g) + '<span>' + ls.filter(i => i.hecho).length + ' de ' + ls.length + '</span></h3>' + ls.map(it => {
+      return '<section class="plan-grupo"><h3>' + h(g) + '<span>' + ls.filter(i => i.hecho).length + ' de ' + ls.length + '</span></h3>' + ls.map(it => {
         const idc = 'pl-' + it.clave;
         let meta = it.hecho ? 'hecho' + (it.hora ? ' a las ' + it.hora : '') + (it.por ? ' por ' + it.por : '') : '';
         if (it.tipo === 'evento') meta = (it.vencida && !it.hecho ? 'vencida el ' + fmtFecha(it.ref.limite) : 'vence el ' + fmtFecha(it.ref.limite)) + ' · ' + it.resp + (it.hecho ? ' · hecho' : '');
