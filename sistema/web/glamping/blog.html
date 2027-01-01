@@ -409,8 +409,8 @@ document.addEventListener('mousemove', function(e){
 (function () {
   var BASE   = 'https://nbnfqnrwwzjdgqocbzub.supabase.co';
   var LLAVE  = 'sb_publishable_VntWh3FLSftZwFEXakQQfw_IDeMYSZV';
-  var FOTOS  = 'https://elcielotamaulipas.org/fotos/';
-  var LECTOR = 'https://elcielotamaulipas.org/blog/';   // donde se leen las entradas
+  var FOTOS  = location.origin + '/fotos/';
+  var LECTOR = location.origin + '/blog/';   // donde se leen las entradas
 
   function h(t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {

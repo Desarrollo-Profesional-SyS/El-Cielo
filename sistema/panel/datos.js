@@ -464,7 +464,7 @@ window.Datos = (function () {
               valor: (S.fotos || []).filter(x => String(x.archivo || '').trim())
                        .map(x => ({ archivo: String(x.archivo).trim(), pie: String(x.pie || '') })) } },
           { clave: 'fotos_base', fila: { clave: 'fotos_base',
-              valor: String(S.fotosBase || 'https://elcielotamaulipas.org/fotos/') } },
+              valor: String(S.fotosBase || CONFIG.sitio + '/fotos/') } },
           { clave: 'avisos_franja', fila: { clave: 'avisos_franja',
               valor: (S.avisos || []).filter(a => String(a.texto || '').trim())
                        .map(a => ({ texto: String(a.texto).trim(), hasta: a.hasta || null })) } },
@@ -966,7 +966,7 @@ window.Datos = (function () {
       .filter(x => x.archivo);
 
     const S = { avisos: avisos, blog: blog, fotos: fotos,
-                fotosBase: ajuste('fotos_base', 'https://elcielotamaulipas.org/fotos/'),
+                fotosBase: ajuste('fotos_base', CONFIG.sitio + '/fotos/'),
                 recordatorios: (function () {
                   const v = ajuste('recordatorios_texto', null);
                   return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};

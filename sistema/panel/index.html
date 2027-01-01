@@ -1423,7 +1423,7 @@
   <section class="vista" id="vista-blog" role="tabpanel" aria-labelledby="tab-blog" hidden>
     <h2>Blog</h2>
     <p class="sub">Lo que escribas aquí y publiques aparece solo en tu blog,
-      <b>elcielotamaulipas.org/glamping/blog.html</b>, hasta arriba de "Lo último que escribimos".
+      <b>tu página /glamping/blog.html</b>, hasta arriba de "Lo último que escribimos".
       No hay que volver a subir nada. Si no quieres que se vea todavía, déjalo en borrador.</p>
     <div class="blog-top">
       <button class="btn primary" data-act="blog-nueva">+ Escribir una entrada</button>
@@ -1544,7 +1544,7 @@
         <button class="btn primary" type="button" data-act="foto-nueva">+ Agregar foto</button>
       </div>
       <label class="f" style="margin-top:14px;max-width:520px">Carpeta donde están las fotos
-        <input id="fotos-base" placeholder="https://elcielotamaulipas.org/fotos/"></label>
+        <input id="fotos-base" placeholder="https://tusitio.com/fotos/"></label>
     </div>
 
     <div class="aj-panel" id="aj-historial" hidden>
@@ -2125,7 +2125,7 @@
 
   // ---------- acciones sobre leads (espejo de las funciones SQL) ----------
   function log(lead, s) { lead.seguimientos.push(Object.assign({ fecha: HOY, usuario: USUARIO }, s)); }
-  const waLink = (lada, cel, texto) => 'https://wa.me/' + lada + cel + (texto ? '?text=' + encodeURIComponent(texto) : '');
+  const waLink = (lada, cel, texto) => 'https://wa.me/' + lada + cel + (texto ? '?text=' + encodeURIComponent(CONFIG.aqui(texto)) : '');
   const icoArchivo = a => a.tipo === 'foto' ? '\ud83d\udcf8' : a.tipo === 'video' ? '\ud83c\udfac' : '\ud83d\udcc4';
   // Las ligas de los archivos que lleva un paso. WhatsApp no deja adjuntar
   // desde un enlace, así que se pegan al final del mensaje: el cliente las
@@ -3148,7 +3148,7 @@
           '</div></div>').join('') + '</div>'
           : '<div class="falta">Falta tu video o foto. Idea: ' + h(temaDe(c.tema).idea) + '.</div>') +
         '<div class="msj">' + h(c.mensaje || '(sin mensaje)') + '</div>' +
-        (c.enlace ? '<a href="' + h(/^https?:\/\//i.test(c.enlace) ? c.enlace : '#') + '" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">🔗 ' + h(c.enlace) + '</a>' : '') +
+        (c.enlace ? '<a href="' + h(/^https?:\/\//i.test(c.enlace) ? CONFIG.aqui(c.enlace) : '#') + '" target="_blank" rel="noopener" style="font-size:13px;overflow-wrap:anywhere">🔗 ' + h(c.enlace) + '</a>' : '') +
         '<div class="botones">' +
         (puede ? '<label class="btn small primary subir">' + h(bibSubiendo[c.id] || '+ Video o foto') +
           '<input type="file" multiple accept="video/*,image/jpeg,image/png,image/webp" data-act="bib-subir" data-c="' + c.id + '"' + (bibSubiendo[c.id] ? ' disabled' : '') + '></label>' : '') +
@@ -4827,7 +4827,7 @@
   /* =========================================================================
      Blog
      -------------------------------------------------------------------------
-     Se escribe aquí y se publica solo en elcielotamaulipas.org/blog. No hay
+     Se escribe aquí y se publica solo en el /blog del sitio. No hay
      que subir archivos: la página del blog lee las entradas de la base cada
      vez que alguien entra.
 
@@ -4843,9 +4843,9 @@
   // La página del sitio donde la gente ve la lista de entradas, con el diseño
   // de El Cielo. Si no está puesta, se usa la misma que arma las entradas.
   const BLOG_PUBLICO = () => String((window.CONFIG && CONFIG.blogPublico) || BLOG_BASE());
-  const FOTOS_BASE = () => String(S.fotosBase || 'https://elcielotamaulipas.org/fotos/')
+  const FOTOS_BASE = () => CONFIG.aqui(S.fotosBase || CONFIG.sitio + '/fotos/')
     .replace(/\/*$/, '/');
-  const urlFoto = n => !n ? '' : /^https?:/i.test(n) ? n : FOTOS_BASE() + n;
+  const urlFoto = n => !n ? '' : /^https?:/i.test(n) ? CONFIG.aqui(n) : FOTOS_BASE() + n;
 
   // Una entrada puede mandar a una página que ya existe en el sitio (por
   // ejemplo un artículo viejo hecho a mano), en vez de tener su texto aquí.
@@ -4855,7 +4855,7 @@
   // así el botón "Ver" apunta bien aunque el panel se abra de otro lado.
   const SITIO = () => { try { return new URL(BLOG_BASE()).origin; } catch (e) { return location.origin; } };
   const dondeVaEntrada = x => esLigaExterna(x.liga)
-    ? (/^https?:/i.test(x.liga) ? x.liga : SITIO() + x.liga)
+    ? (/^https?:/i.test(x.liga) ? CONFIG.aqui(x.liga) : SITIO() + x.liga)
     : BLOG_BASE() + '?e=' + encodeURIComponent(x.liga);
 
   function ligaDe(titulo, exceptoId) {
@@ -5202,6 +5202,7 @@
   }
 
   async function copiar(texto) {
+    texto = CONFIG.aqui(texto);
     try { await navigator.clipboard.writeText(texto); return true; }
     catch (e) {
       // Algunos navegadores no dejan copiar así; se selecciona para copiar a mano.
@@ -5773,7 +5774,7 @@
     }
     $('#cal').innerHTML = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => '<div class="dow">' + x + '</div>').join('') + celdas.join('');
     $('#cal-leyenda').innerHTML = cal.publico
-      ? '<span><i style="background:var(--accent-soft)"></i> Disponible</span><span><i style="background:var(--rojo-soft)"></i> Ocupada</span><span>Sin nombres ni montos: es lo que vería un visitante en elcielotamaulipas.org, alimentado por la misma base.</span>'
+      ? '<span><i style="background:var(--accent-soft)"></i> Disponible</span><span><i style="background:var(--rojo-soft)"></i> Ocupada</span><span>Sin nombres ni montos: es lo que vería un visitante en tu página, alimentado por la misma base.</span>'
       : '<span><i style="background:var(--rojo-soft)"></i> Pendientes del día</span><span><i style="background:var(--accent-soft)"></i> Reservación</span><span><i style="background:var(--panel-2)"></i> Bloqueo</span><span><i style="background:var(--sun-soft)"></i> Evento</span><span><i style="background:var(--bg);border:1px solid var(--sun-soft)"></i> Tarea de evento</span><span><i style="background:var(--azul-soft)"></i> Actividad</span><span><i style="background:var(--lila-soft)"></i> Publicación</span>';
   }
   // Los pendientes de ese día, los mismos del Plan del día, para no tener que

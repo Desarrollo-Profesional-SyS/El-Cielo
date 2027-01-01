@@ -695,14 +695,14 @@
 
     /* ---- así es El Cielo ---- */
     if (E && (E.fotos || []).length) {
-      var base = String(E.fotos_base || '').replace(/\/*$/, '/');
+      var base = CONFIG.aqui(E.fotos_base).replace(/\/*$/, '/');
       html += '<div class="tarjeta"><div class="cuerpo">' +
         '<h2>Así es El Cielo</h2>' +
         '<p style="margin:-4px 0 14px;font-size:13.5px;color:var(--tinta-2)">' +
           'Fotos de verdad del lugar al que vas a llegar. Desliza para verlas.</p>' +
         '<div class="carrusel" data-car><div class="tira">' +
         E.fotos.map(function (ft, i) {
-          return '<figure><img src="' + h(/^https?:/i.test(ft.archivo) ? ft.archivo : base + ft.archivo) +
+          return '<figure><img src="' + h(/^https?:/i.test(ft.archivo) ? CONFIG.aqui(ft.archivo) : base + ft.archivo) +
             '" alt="' + h(ft.pie || 'El Cielo') + '" loading="' + (i < 2 ? 'eager' : 'lazy') +
             '" onerror="sinFoto(this)">' +
             '<figcaption>' + h(ft.pie || '') + '</figcaption></figure>';
@@ -929,7 +929,7 @@
     var botones = b(M.web, IC.web, 'Página web') + b(M.blog, IC.libro, 'Blog') +
                   b(M.instagram, IC.ig, 'Instagram') + b(M.facebook, IC.fb, 'Facebook');
     if (!botones) return '';
-    var fotosBase = String((E && E.fotos_base) || '').replace(/\/*$/, '/');
+    var fotosBase = CONFIG.aqui(E && E.fotos_base).replace(/\/*$/, '/');
     return '<div class="tarjeta conoce"><div class="cuerpo">' +
       '<h2 class="grande">' + (completo ? 'Conoce más antes de venir' : 'Síguenos') + '</h2>' +
       '<p class="bajo">' + (completo ? 'Guías del lugar, fotos y nuestras redes.'
@@ -937,8 +937,8 @@
       (completo ? blog.map(function (x) {
         var fuera = /^(https?:)?\/\//i.test(x.liga) || String(x.liga).charAt(0) === '/';
         return '<a class="lectura" target="_blank" rel="noopener" href="' +
-          h(fuera ? x.liga : M.blog + '?e=' + encodeURIComponent(x.liga)) + '">' +
-          (x.foto ? '<img src="' + h(/^https?:/i.test(x.foto) ? x.foto : fotosBase + x.foto) +
+          h(fuera ? CONFIG.aqui(x.liga) : M.blog + '?e=' + encodeURIComponent(x.liga)) + '">' +
+          (x.foto ? '<img src="' + h(/^https?:/i.test(x.foto) ? CONFIG.aqui(x.foto) : fotosBase + x.foto) +
             '" alt="" loading="lazy" onerror="this.remove()">' : '') +
           '<div><b>' + h(x.titulo) + '</b><span>Leer en el blog</span></div></a>';
       }).join('') : '') +

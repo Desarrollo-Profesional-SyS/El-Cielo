@@ -8,13 +8,34 @@ window.CONFIG = {
   key: 'sb_publishable_VntWh3FLSftZwFEXakQQfw_IDeMYSZV'
 };
 
+// ---------------------------------------------------------------------------
+// La dirección del sitio. ES EL ÚNICO LUGAR DONDE SE CAMBIA.
+// Vacía = la misma desde donde se abre esta página, así que al cambiar de
+// dominio no hay que tocar nada. Solo se llena si esto se abre en un dominio
+// distinto al del sitio. Ejemplo: 'https://midominio.com' (sin barra al final).
+// ---------------------------------------------------------------------------
+window.CONFIG.sitio = '';
+(function (C) {
+  // Direcciones que tuvo antes. En la base hay enlaces y fotos guardados con
+  // ellas; aqui() los cambia a la actual al mostrarlos o mandarlos.
+  // Va en pedazos para que un "buscar y reemplazar" del dominio no la toque.
+  var ANTES = [['elcielotamaulipas', 'org'].join('.')];
+  C.sitio = String(C.sitio || (/^https?:/.test(location.protocol) ? location.origin : 'https://' + ANTES[0]))
+    .replace(/\/+$/, '');
+  C.aqui = function (texto) {
+    return ANTES.reduce(function (t, d) {
+      return t.replace(new RegExp('https?://(www\\.)?' + d.replace(/\./g, '\\.') + '(?![\\w.-]*\\w)', 'gi'), C.sitio);
+    }, String(texto == null ? '' : texto));
+  };
+})(window.CONFIG);
+
 // Lo que se enseña de la marca en la cotización y en la página del huésped.
 // Para quitar un botón, deja su dirección vacía: ''.
 window.CONFIG.marca = {
   // Solo se usa si Ajustes no tiene el WhatsApp de atención. 10 dígitos.
   whatsapp:  '8311550702',
-  web:       'https://elcielotamaulipas.org/',
-  blog:      'https://elcielotamaulipas.org/blog/',
+  web:       window.CONFIG.sitio + '/',
+  blog:      window.CONFIG.sitio + '/blog/',
   instagram: 'https://www.instagram.com/glampingelcieloadventures/',
   facebook:  'https://www.facebook.com/Elcieloadventures/',
 
