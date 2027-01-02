@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academy · Curso de supervivencia básica | El Cielo Adventures</title>
+<meta name="description" content="Curso gratuito de supervivencia básica en la Reserva de la Biosfera El Cielo, Tamaulipas. Siete módulos en video, hechos por guías que viven en la sierra.">
+<link rel="canonical" href="https://elcielotamaulipas.org/academy/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:site_name" content="El Cielo Adventures">
+<meta property="og:title" content="El Cielo Adventures Academy · Supervivencia básica">
+<meta property="og:description" content="Siete módulos en video sobre supervivencia básica en la sierra. Gratis, con código de acceso.">
+<meta property="og:url" content="https://elcielotamaulipas.org/academy/">
+<meta property="og:image" content="https://elcielotamaulipas.org/academy/poster-modulo-1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/blog/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Chrome del sitio (header + footer de El Cielo Adventures).
+   Todo va bajo .site-* para NO tocar ni pisar ninguna regla .ec- del articulo. */
+.site-top,.site-ticker,.site-foot{
+  font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  color:#131A11;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+.site-top *,.site-ticker *,.site-foot *{box-sizing:border-box}
+.site-top a,.site-foot a{text-decoration:none;color:inherit}
+
+.site-top{position:sticky;top:0;z-index:80;background:rgba(255,255,255,.86);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(90,140,0,.22)}
+.site-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 28px;max-width:1200px;margin:0 auto}
+.site-brand{display:flex;align-items:center;gap:10px;flex:none}
+.site-brand img{height:40px;width:auto;max-width:none;display:block}
+.site-brand-name{font-family:'Fraunces',Georgia,'Times New Roman',serif;font-weight:700;font-size:16px;line-height:1.15}
+.site-brand-name span{display:block;font-family:'Space Grotesk',sans-serif;font-weight:500;
+  font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:#6FA300}
+.site-links{display:flex;gap:30px;font-size:14px;font-weight:500;color:#5C6857}
+.site-links a{position:relative;padding-bottom:4px}
+.site-links a:hover{color:#131A11}
+.site-links a::after{content:"";position:absolute;bottom:0;left:0;width:0;height:2px;
+  background:#6FA300;transition:width .25s ease}
+.site-links a:hover::after{width:100%}
+.site-links a[aria-current="page"]{color:#6FA300}
+.site-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:999px;
+  font-weight:700;font-size:13.5px;border:1px solid transparent;background:#6FA300;color:#FFFFFF;
+  box-shadow:0 6px 18px -8px rgba(90,140,0,.55);flex:none;
+  transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.site-btn:hover{background:#5C8B00;box-shadow:0 12px 26px -10px rgba(90,140,0,.6);transform:translateY(-3px)}
+
+.site-ticker{overflow:hidden;background:#F8FBF3;border-bottom:1px solid rgba(90,140,0,.22);
+  padding:16px 0;white-space:nowrap}
+.site-ticker-track{display:inline-block;animation:siteScrollLeft 28s linear infinite}
+.site-ticker span{display:inline-block;font-family:'Fraunces',Georgia,serif;font-weight:700;
+  font-size:20px;color:#6FA300;margin:0 34px;letter-spacing:.02em}
+.site-ticker span.o{color:#5C6857}
+@keyframes siteScrollLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.site-foot{background:#F3F7EB;border-top:1px solid rgba(90,140,0,.22);padding:50px 0 24px;color:#5C6857}
+.site-foot-wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.site-foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px}
+.site-foot h4{font-family:'Fraunces',Georgia,serif;color:#131A11;font-size:12.5px;
+  letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px}
+.site-foot a{display:block;font-size:13.5px;padding:4px 0;color:#5C6857}
+.site-foot a:hover{color:#6FA300}
+.site-foot p{font-size:13px;line-height:1.6;max-width:260px;margin:0}
+.site-foot-bottom{border-top:1px solid rgba(19,26,17,.10);margin-top:30px;padding-top:20px;
+  font-size:12px;text-align:center;color:#7B8574}
+
+@media (max-width:900px){
+  .site-links{display:none}
+  .site-foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  .site-nav-inner{padding:12px 18px}
+  .site-foot-wrap{padding:0 18px}
+  .site-ticker{padding:12px 0}
+  .site-ticker span{font-size:16px;margin:0 22px}
+}
+
+/* ---- Convivencia con el articulo (sin editar ninguna regla .ec-) ----
+   1) .ec-blog trae overflow-x:hidden. Eso hace que el bloque cuente como
+      contenedor de scroll y anula position:sticky de sus hijos, por lo que
+      HOY la barra de progreso y el indice no se quedan pegados. overflow-x:clip
+      recorta igual pero sin crear contenedor de scroll, y sticky vuelve a servir.
+      En navegadores sin soporte de clip se ignora y todo queda como estaba.
+   2) Se recorren hacia abajo el alto del header para que no los tape.
+      --sitenav-h la mide el script de abajo; 69px es el valor de respaldo. */
+.ec-blog{overflow-x:clip}
+.ec-blog .ec-progress{top:var(--sitenav-h,69px)}
+.ec-blog .ec-toc{top:calc(var(--sitenav-h,69px) + 3px)}
+.ec-blog section[id]{scroll-margin-top:calc(var(--sitenav-h,69px) + 46px)}
+
+/* ================= ACADEMY ================= */
+.ac *{box-sizing:border-box}
+.ac{font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  color:#131A11;line-height:1.6;-webkit-font-smoothing:antialiased}
+.ac h1,.ac h2,.ac h3{font-family:'Fraunces',Georgia,'Times New Roman',serif;line-height:1.1;letter-spacing:-.02em}
+.ac-wrap{max-width:1100px;margin:0 auto;padding:0 28px}
+.ac-sec{padding:86px 0}
+.ac-dark{background:radial-gradient(ellipse 1100px 700px at 78% 6%,rgba(111,163,0,.22),transparent 62%),
+  linear-gradient(168deg,#121C15,#090F0B);color:#EEF2EA}
+.ac-dark h1,.ac-dark h2,.ac-dark h3{color:#F5F9EF}
+.ac-light{background:#F8FBF3}
+.ac-ojo{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:#6FA300;display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.ac-ojo::before{content:"";width:34px;height:2px;background:currentColor;flex:none}
+.ac-dark .ac-ojo{color:#A8DB2A}
+
+/* hero */
+.ac-hero h1{font-size:clamp(38px,6vw,68px);font-weight:700;max-width:16ch}
+.ac-hero h1 em{font-style:italic;font-weight:500;color:#A8DB2A}
+.ac-hero p{font-size:clamp(17px,2vw,20px);color:#C6D0BC;max-width:60ch;margin-top:22px}
+.ac-pills{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.ac-pills span{border:1px solid rgba(168,219,42,.4);background:rgba(168,219,42,.1);color:#BFE85C;
+  border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:500}
+
+/* gate */
+.gate{max-width:520px;margin:44px auto 0;background:rgba(255,255,255,.055);
+  border:1px solid rgba(168,219,42,.28);border-radius:22px;padding:38px 34px;text-align:center}
+.gate h2{font-size:26px;margin-bottom:10px}
+.gate p{color:#B6C6B6;font-size:15px}
+.gate-row{display:flex;gap:10px;margin-top:24px}
+.gate input{flex:1;min-width:0;padding:15px 18px;border-radius:12px;font-size:16px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(168,219,42,.35);
+  background:rgba(0,0,0,.3);color:#F5F9EF;font-family:'IBM Plex Mono',monospace}
+.gate input:focus{outline:2px solid #A8DB2A;outline-offset:1px}
+.gate button{padding:15px 26px;border-radius:12px;border:none;background:#6FA300;color:#fff;
+  font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.gate button:hover{background:#5C8B00}
+.gate-msg{margin-top:14px;font-size:14px;min-height:20px}
+.gate-msg.bad{color:#FF9B8A}
+.gate-pide{margin-top:22px;font-size:13.5px;color:#9FB29F}
+.gate-pide a{color:#A8DB2A;text-decoration:underline}
+
+/* player */
+.ver{margin-top:40px}
+.ver-box{position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(168,219,42,.3);
+  background:#060C08;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+.ver-box video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.ver-falla{padding:56px 30px;text-align:center;color:#C6D0BC;font-size:15px}
+.ver-falla b{color:#F5F9EF;display:block;font-size:18px;margin-bottom:8px}
+.ver-meta{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin-top:20px;
+  font-size:14px;color:#A9BCA9}
+.ver-meta b{color:#EEF2EA}
+.ver-hecho{margin-left:auto;display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+  border:1px solid rgba(168,219,42,.42);background:rgba(168,219,42,.1);color:#BFE85C;
+  border-radius:999px;padding:10px 20px;font-size:13.5px;font-weight:600;font-family:inherit}
+.ver-hecho[data-on="1"]{background:#6FA300;border-color:#6FA300;color:#fff}
+
+/* modulos */
+.mods{display:grid;gap:14px;margin-top:38px}
+.mod{display:flex;align-items:center;gap:22px;background:#fff;border:1px solid #E2EBD8;
+  border-radius:16px;padding:22px 26px}
+.mod--on{border-color:#6FA300;box-shadow:0 10px 30px -16px rgba(90,140,0,.5)}
+.mod-n{font-family:'Fraunces',Georgia,serif;font-size:26px;font-weight:700;color:#C3D2B4;flex:none;width:42px}
+.mod--on .mod-n{color:#6FA300}
+.mod-b{flex:1;min-width:0}
+.mod-b h3{font-size:19px;font-weight:600}
+.mod-b p{font-size:14.5px;color:#5C6857;margin-top:4px}
+.mod-tag{display:inline-block;margin-top:9px;font-family:'IBM Plex Mono',monospace;font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;color:#8A9A82}
+.mod--on .mod-tag{color:#6FA300}
+.mod-go{flex:none;background:#6FA300;color:#fff;border-radius:999px;padding:11px 22px;
+  font-weight:700;font-size:13.5px;text-decoration:none}
+.mod-go:hover{background:#5C8B00}
+.mod-lock{flex:none;opacity:.35;font-size:19px}
+
+/* actividad */
+.qs{list-style:none;padding:0;margin:38px 0 0;display:grid;gap:18px}
+.q{background:#fff;border:1px solid #E2EBD8;border-radius:18px;padding:30px 32px}
+.q-n{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:#6FA300;margin-bottom:12px}
+.q h3{font-size:21px;font-weight:600;line-height:1.3}
+.ops{display:grid;gap:10px;margin-top:20px}
+.op{display:flex;align-items:flex-start;gap:14px;text-align:left;width:100%;cursor:pointer;
+  background:#F8FBF3;border:1px solid #E2EBD8;border-radius:12px;padding:15px 18px;
+  font:inherit;font-size:15.5px;color:#131A11;transition:border-color .15s,background .15s}
+.op:hover{border-color:#6FA300;background:#F3F7EB}
+.op-l{flex:none;width:26px;height:26px;border-radius:50%;background:#E2EBD8;color:#5C6857;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;text-transform:uppercase}
+.op[data-st="ok"]{border-color:#4C7300;background:#EDF7DC}
+.op[data-st="ok"] .op-l{background:#4C7300;color:#fff}
+.op[data-st="no"]{border-color:#D9A233;background:#FCF4E2}
+.op[data-st="no"] .op-l{background:#D9A233;color:#fff}
+.exp{margin-top:18px;padding:18px 20px;border-left:3px solid #6FA300;background:#F3F7EB;
+  border-radius:0 12px 12px 0;font-size:15px;color:#3F4A39}
+.score{margin-top:26px;padding:22px 26px;border-radius:16px;background:#131A11;color:#F5F9EF;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.score b{font-family:'Fraunces',Georgia,serif;font-size:30px;color:#A8DB2A}
+
+/* cta */
+.cta-g{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+.cta-b{display:flex;flex-wrap:wrap;gap:13px;margin-top:28px}
+.cta-b a{border-radius:999px;padding:14px 26px;font-weight:700;font-size:14.5px;text-decoration:none}
+.cta-1{background:#6FA300;color:#fff} .cta-1:hover{background:#5C8B00}
+.cta-2{border:1px solid rgba(168,219,42,.55);color:#C9EE63}
+.cta-2:hover{background:rgba(168,219,42,.12)}
+
+@media(max-width:860px){
+  .ac-sec{padding:62px 0}
+  .cta-g{grid-template-columns:1fr;gap:26px}
+  .mod{flex-wrap:wrap;gap:14px;padding:20px}
+  .mod-n{width:auto} .mod-go{width:100%;text-align:center}
+  .ver-meta{gap:10px} .ver-hecho{margin-left:0;width:100%;justify-content:center}
+  .gate-row{flex-direction:column}
+  .q{padding:24px 20px}
+}
+</style>
+</head>
+<body style="margin:0">
+
+<nav class="site-top" aria-label="Navegación principal">
+  <div class="site-nav-inner">
+    <a class="site-brand" href="/glamping/index.html">
+      <img src="/blog/img/favicon.png" alt="El Cielo Adventures" width="40" height="40">
+      <div class="site-brand-name">El Cielo Adventures<span>Diversión Xtrema</span></div>
+    </a>
+    <div class="site-links">
+      <a href="/glamping/index.html">Inicio</a>
+      <a href="/glamping/sobre-nosotros.html">Sobre nosotros</a>
+      <a href="/glamping/tours.html">Tours</a>
+      <a href="/glamping/reservas.html">Reservas</a>
+      <a href="/glamping/blog.html">Blog</a>
+      <a href="/glamping/comunidad.html">Comunidad</a>
+      <a href="/glamping/clima-y-cielo.html">Clima y Cielo</a>
+    </div>
+    <a class="site-btn" href="https://wa.link/t4wh0h" target="_blank" rel="noopener">Reservar</a>
+  </div>
+</nav>
+
+<div class="site-ticker" aria-hidden="true"><div class="site-ticker-track">
+<span>DIVERSIÓN XTREMA</span><span class="o">·</span><span>AVENTURA REAL</span><span class="o">·</span>
+<span>GÓMEZ FARÍAS</span><span class="o">·</span><span>SAN JOSÉ</span><span class="o">·</span>
+<span>144,500 HECTÁREAS</span><span class="o">·</span><span>2,000+ ESTRELLAS</span><span class="o">·</span>
+<span>DIVERSIÓN XTREMA</span><span class="o">·</span><span>AVENTURA REAL</span><span class="o">·</span>
+<span>GÓMEZ FARÍAS</span><span class="o">·</span><span>SAN JOSÉ</span><span class="o">·</span>
+<span>144,500 HECTÁREAS</span><span class="o">·</span><span>2,000+ ESTRELLAS</span><span class="o">·</span>
+</div></div>
+
+<script>
+/* Mide el alto real del header sticky y lo publica como --sitenav-h, para que
+   la barra de progreso y el indice pegajoso se recorran justo debajo de el. */
+(function(){
+  var nav = document.querySelector('.site-top');
+  if(!nav) return;
+  function medir(){
+    document.documentElement.style.setProperty('--sitenav-h', nav.offsetHeight + 'px');
+  }
+  medir();
+  window.addEventListener('resize', medir);
+  if(window.ResizeObserver){ new ResizeObserver(medir).observe(nav); }
+})();
+</script>
+<!-- =================== FIN HEADER DEL SITIO =================== -->
+
+<main class="ac">
+
+  <!-- HERO + ACCESO -->
+  <section class="ac-sec ac-dark ac-hero">
+    <div class="ac-wrap">
+      <p class="ac-ojo">El Cielo Adventures Academy</p>
+      <h1>Curso de <em>supervivencia básica</em> en la sierra</h1>
+      <p>Siete módulos en video, grabados y narrados por nosotros, sobre cómo moverte con
+         cabeza fría en la Reserva de la Biosfera El Cielo. Es gratis.</p>
+      <div class="ac-pills">
+        <span>7 módulos</span><span>Video y actividad</span><span>Sin experiencia previa</span>
+        <span>Gómez Farías, Tamaulipas</span>
+      </div>
+
+      <div class="gate" id="gate">
+        <h2>Entra con tu código</h2>
+        <p>Si ya te dimos un código de acceso, escríbelo aquí. Queda guardado en este
+           dispositivo para que no lo tengas que volver a teclear.</p>
+        <form class="gate-row" id="gateForm">
+          <input id="codigo" type="text" inputmode="text" autocomplete="off"
+                 placeholder="TU CÓDIGO" aria-label="Código de acceso" maxlength="24" required>
+          <button type="submit">Entrar</button>
+        </form>
+        <p class="gate-msg" id="gateMsg" role="status" aria-live="polite"></p>
+        <p class="gate-pide">¿No tienes código?
+          <a href="https://wa.me/528311550702?text=Hola,%20quiero%20el%20c%C3%B3digo%20para%20entrar%20al%20curso%20de%20supervivencia"
+             target="_blank" rel="noopener">Pídelo por WhatsApp</a></p>
+      </div>
+
+      <div class="ver" id="ver" hidden>
+        <div class="ver-box">
+          <video id="vid" controls preload="metadata" playsinline
+                 poster="poster-modulo-1.jpg" controlsList="nodownload">
+            <source src="modulo-1.mp4" type="video/mp4">
+          </video>
+          <div class="ver-falla" id="verFalla" hidden>
+            <b>El video todavía no está cargado en el servidor.</b>
+            Sube <code>modulo-1.mp4</code> a la carpeta <code>/academy/</code> en Hostinger
+            y esta sección lo va a reproducir sola.
+          </div>
+        </div>
+        <div class="ver-meta">
+          <span>Módulo <b>01</b> de 07</span>
+          <span><b>6:51</b> min</span>
+          <span>Mentalidad de supervivencia</span>
+          <button type="button" class="ver-hecho" id="hecho" data-on="0">
+            <span id="hechoTxt">Marcar como visto</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÓDULOS -->
+  <section class="ac-sec ac-light" id="modulos">
+    <div class="ac-wrap">
+      <p class="ac-ojo">El temario</p>
+      <h2 style="font-size:clamp(28px,4vw,42px);font-weight:700">Siete módulos, uno a la vez</h2>
+      <p style="color:#5C6857;max-width:62ch;margin-top:14px">
+        Cada módulo trae su video y su actividad. Vamos publicando uno por uno;
+        el primero ya está disponible.</p>
+      <div class="mods">
+      <article class="mod mod--on">
+        <div class="mod-n">01</div>
+        <div class="mod-b">
+          <h3>Mentalidad de supervivencia</h3><p>Qué pasa en tu cabeza en los primeros diez minutos, y el método S.T.O.P.</p>
+          <span class="mod-tag">Disponible · 6:51</span>
+        </div>
+        <a class="mod-go" href="#ver">Ver ahora</a>
+      </article>
+      <article class="mod ">
+        <div class="mod-n">02</div>
+        <div class="mod-b">
+          <h3>Qué llevar en la mochila</h3><p>Los diez esenciales, adaptados a la sierra de El Cielo.</p>
+          <span class="mod-tag">Próximamente</span>
+        </div>
+        <span class="mod-lock">🔒</span>
+      </article>
+      <article class="mod ">
+        <div class="mod-n">03</div>
+        <div class="mod-b">
+          <h3>Refugio y protección</h3><p>Cómo no pasar la noche mojado, que es el riesgo número uno.</p>
+          <span class="mod-tag">Próximamente</span>
+        </div>
+        <span class="mod-lock">🔒</span>
+      </article>
+      <article class="mod ">
+        <div class="mod-n">04</div>
+        <div class="mod-b">
+          <h3>Agua: encontrarla y tratarla</h3><p>Dónde buscar, qué no beber y cómo potabilizar en campo.</p>
+          <span class="mod-tag">Próximamente</span>
+        </div>
+        <span class="mod-lock">🔒</span>
+      </article>
+      <article class="mod ">
+        <div class="mod-n">05</div>
+        <div class="mod-b">
+          <h3>Fuego en condiciones húmedas</h3><p>Encender con leña mojada en bosque de niebla.</p>
+          <span class="mod-tag">Próximamente</span>
+        </div>
+        <span class="mod-lock">🔒</span>
+      </article>
+      <article class="mod ">
+        <div class="mod-n">06</div>
+        <div class="mod-b">
+          <h3>Primeros auxilios en campo</h3><p>Lo básico hasta que llegue ayuda. Revisado por personal médico.</p>
+          <span class="mod-tag">Próximamente</span>
+        </div>
+        <span class="mod-lock">🔒</span>
+      </article>
+      <article class="mod ">
+        <div class="mod-n">07</div>
+        <div class="mod-b">
+          <h3>Orientación sin señal</h3><p>Leer el terreno, el sol y un mapa de papel.</p>
+          <span class="mod-tag">Próximamente</span>
+        </div>
+        <span class="mod-lock">🔒</span>
+      </article></div>
+    </div>
+  </section>
+
+  <!-- ACTIVIDAD -->
+  <section class="ac-sec" id="actividad" style="background:#F3F7EB">
+    <div class="ac-wrap">
+      <p class="ac-ojo">Actividad del módulo 1</p>
+      <h2 style="font-size:clamp(28px,4vw,42px);font-weight:700">Cinco situaciones reales</h2>
+      <p style="color:#5C6857;max-width:62ch;margin-top:14px">
+        No hay trampa ni calificación que se reporte a nadie. Es para que practiques
+        decidir con la cabeza fría antes de que te toque de verdad.</p>
+      <ol class="qs">
+      <li class="q" id="q0">
+        <p class="q-n">Situación 1 de 5</p>
+        <h3>Son las 5:40 de la tarde. Vas bajando de San José y el sendero ya casi no se ve. Traes lámpara con media pila. ¿Qué haces?</h3>
+        <div class="ops"><button type="button" class="op" data-q="0" data-o="0"><span class="op-l">a</span>Apuras el paso para llegar antes de que oscurezca del todo</button><button type="button" class="op" data-q="0" data-o="1"><span class="op-l">b</span>Te detienes, buscas un lugar protegido y te preparas para pasar la noche</button><button type="button" class="op" data-q="0" data-o="2"><span class="op-l">c</span>Prendes la lámpara y sigues bajando al mismo ritmo</button></div>
+        <div class="exp" hidden><strong>Por qué:</strong> Ya no le vas a ganar a la noche. Bajar con prisa y poca luz es exactamente como empieza la mayoría de los accidentes en la sierra. Detenerte no es rendirte: es la decisión barata.</div>
+      </li>
+      <li class="q" id="q1">
+        <p class="q-n">Situación 2 de 5</p>
+        <h3>Te separaste del grupo hace diez minutos. No hay señal. ¿Cuál es tu primera acción?</h3>
+        <div class="ops"><button type="button" class="op" data-q="1" data-o="0"><span class="op-l">a</span>Regresar por donde crees que veniste</button><button type="button" class="op" data-q="1" data-o="1"><span class="op-l">b</span>Gritar y caminar hacia donde creas oír voces</button><button type="button" class="op" data-q="1" data-o="2"><span class="op-l">c</span>Detenerte donde estás y no dar un paso más</button></div>
+        <div class="exp" hidden><strong>Por qué:</strong> Es el paso 1 del método: Detente. Moverte desorientado amplía el área de búsqueda y te aleja del último punto donde te vieron.</div>
+      </li>
+      <li class="q" id="q2">
+        <p class="q-n">Situación 3 de 5</p>
+        <h3>Estás cerca de Alta Cima, son las 7 de la noche, llovió toda la tarde y traes la ropa mojada. También tienes hambre. ¿Qué atiendes primero?</h3>
+        <div class="ops"><button type="button" class="op" data-q="2" data-o="0"><span class="op-l">a</span>Buscar algo de comer</button><button type="button" class="op" data-q="2" data-o="1"><span class="op-l">b</span>Secarte y protegerte del frío</button><button type="button" class="op" data-q="2" data-o="2"><span class="op-l">c</span>Buscar agua limpia</button></div>
+        <div class="exp" hidden><strong>Por qué:</strong> Horas sin protección del frío, contra días sin agua y semanas sin comida. A 1,200 metros y con la humedad del bosque de niebla, el frío mojado es tu riesgo número uno.</div>
+      </li>
+      <li class="q" id="q3">
+        <p class="q-n">Situación 4 de 5</p>
+        <h3>Llevas veinte minutos perdido. Alguien del grupo alcanza señal intermitente. ¿Qué haces?</h3>
+        <div class="ops"><button type="button" class="op" data-q="3" data-o="0"><span class="op-l">a</span>Esperar a tener buena señal para no molestar a nadie</button><button type="button" class="op" data-q="3" data-o="1"><span class="op-l">b</span>Avisar de inmediato, aunque sientas que estás exagerando</button><button type="button" class="op" data-q="3" data-o="2"><span class="op-l">c</span>Intentar salir solo primero y avisar si no lo logras</button></div>
+        <div class="exp" hidden><strong>Por qué:</strong> Este es el error de orgullo, el más común de todos. Pedir ayuda temprano es lo barato; pedirla tarde es lo que cuesta caro.</div>
+      </li>
+      <li class="q" id="q4">
+        <p class="q-n">Situación 5 de 5</p>
+        <h3>Vas a salir mañana temprano a caminar rumbo a La Gloria. ¿Qué es lo único que no te puedes saltar?</h3>
+        <div class="ops"><button type="button" class="op" data-q="4" data-o="0"><span class="op-l">a</span>Llevar barras energéticas y suficiente agua</button><button type="button" class="op" data-q="4" data-o="1"><span class="op-l">b</span>Dejarle a alguien tu ruta y tu hora de regreso</button><button type="button" class="op" data-q="4" data-o="2"><span class="op-l">c</span>Cargar el teléfono al cien por ciento</button></div>
+        <div class="exp" hidden><strong>Por qué:</strong> Es el paso que más vidas salva y el que más se salta. Si no regresas, esa persona sabe cuándo llamar y dónde buscar.</div>
+      </li></ol>
+      <div class="score" id="score" hidden>
+        <b id="scoreN">0/5</b>
+        <span id="scoreT"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="ac-sec ac-dark">
+    <div class="ac-wrap cta-g">
+      <div>
+        <p class="ac-ojo">Practícalo en campo</p>
+        <h2 style="font-size:clamp(26px,3.6vw,38px);font-weight:700">
+          Una cosa es verlo y otra es hacerlo</h2>
+        <p style="color:#C6D0BC;margin-top:16px;max-width:52ch">
+          En nuestras salidas hacemos talleres de orientación, nudos y amarres con guías
+          que conocen la sierra. Si quieres llevar esto a la práctica, escríbenos.</p>
+        <div class="cta-b">
+          <a class="cta-1" href="https://wa.me/528311550702?text=Hola,%20termin%C3%A9%20el%20m%C3%B3dulo%201%20del%20curso%20y%20quiero%20informaci%C3%B3n%20de%20las%20salidas"
+             target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+          <a class="cta-2" href="/glamping/tours.html">Ver tours y experiencias</a>
+        </div>
+      </div>
+      <div>
+        <img src="poster-modulo-1.jpg" alt="Bosque de niebla en la Reserva de la Biosfera El Cielo"
+             style="width:100%;border-radius:18px;border:1px solid rgba(168,219,42,.26)" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="site-foot-wrap">
+    <div class="site-foot-grid">
+      <div>
+        <div class="site-brand" style="margin-bottom:14px">
+          <img src="/blog/img/favicon.png" alt="El Cielo Adventures" width="36" height="36" style="height:36px">
+          <div class="site-brand-name">El Cielo Adventures</div>
+        </div>
+        <p>Glamping y cabañas en la Reserva de la Biosfera El Cielo, Tamaulipas.</p>
+      </div>
+      <div>
+        <h4>Ubicaciones</h4>
+        <a href="/glamping/sobre-nosotros.html">Gómez Farías</a>
+        <a href="/glamping/sobre-nosotros.html">San José</a>
+      </div>
+      <div>
+        <h4>Enlaces</h4>
+        <a href="/glamping/sobre-nosotros.html">Sobre nosotros</a>
+        <a href="/glamping/tours.html">Tours</a>
+        <a href="/glamping/blog.html">Blog</a>
+        <a href="/glamping/reservas.html">Reservas</a>
+      </div>
+      <div>
+        <h4>Contacto</h4>
+        <a href="tel:+528992182139">+52 1 899 218 2139</a>
+        <a href="mailto:glampingelcieloadventures@gmail.com">Correo</a>
+      </div>
+    </div>
+    <div class="site-foot-bottom">© 2026 El Cielo Adventures — Diversión Xtrema</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var HASH = "105939de97ba355f9bb77ad8671a45191fb621fa360139b85aca1ac946199c09";
+  var LS   = "ecAcademy";
+  var est  = {};
+  try { est = JSON.parse(localStorage.getItem(LS) || "{}"); } catch(e) { est = {}; }
+  function save(){ try { localStorage.setItem(LS, JSON.stringify(est)); } catch(e){} }
+
+  var gate = document.getElementById("gate"),
+      ver  = document.getElementById("ver"),
+      msg  = document.getElementById("gateMsg");
+
+  function abrir(){
+    gate.hidden = true; ver.hidden = false;
+    var v = document.getElementById("vid");
+    v.addEventListener("error", function(){
+      v.style.display = "none";
+      document.getElementById("verFalla").hidden = false;
+    }, true);
+    pintarHecho();
+  }
+
+  async function sha(t){
+    if(!(window.crypto && crypto.subtle)) return null;
+    var b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+    return Array.from(new Uint8Array(b)).map(function(x){
+      return x.toString(16).padStart(2,"0"); }).join("");
+  }
+
+  document.getElementById("gateForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var c = document.getElementById("codigo").value.trim().toUpperCase();
+    if(!c) return;
+    var h = await sha(c);
+    if (h === null) { msg.className="gate-msg bad";
+      msg.textContent="Tu navegador no permite validar el código. Prueba con Chrome o Safari actualizado."; return; }
+    if (h === HASH) { est.ok = true; save(); msg.textContent=""; abrir();
+      ver.scrollIntoView({behavior:"smooth", block:"start"}); }
+    else { msg.className="gate-msg bad"; msg.textContent="Ese código no es. Revisa que esté bien escrito."; }
+  });
+
+  /* marcar como visto */
+  var btn = document.getElementById("hecho"), txt = document.getElementById("hechoTxt");
+  function pintarHecho(){
+    var on = !!est.m1;
+    btn.dataset.on = on ? "1" : "0";
+    txt.textContent = on ? "✓ Módulo 1 visto" : "Marcar como visto";
+  }
+  btn.addEventListener("click", function(){ est.m1 = !est.m1; save(); pintarHecho(); });
+
+  /* actividad */
+  var OK = [1, 2, 1, 1, 1];
+  est.q = est.q || {};
+  var sc = document.getElementById("score"), scN = document.getElementById("scoreN"),
+      scT = document.getElementById("scoreT");
+
+  function marcar(qi, oi, guardar){
+    var q = document.getElementById("q"+qi);
+    q.querySelectorAll(".op").forEach(function(b){
+      var o = +b.dataset.o;
+      if (o === OK[qi]) b.dataset.st = "ok";
+      else if (o === oi) b.dataset.st = "no";
+      else b.removeAttribute("data-st");
+      b.disabled = true; b.style.cursor = "default";
+    });
+    q.querySelector(".exp").hidden = false;
+    if (guardar) { est.q[qi] = oi; save(); }
+    puntaje();
+  }
+
+  function puntaje(){
+    var k = Object.keys(est.q);
+    if (!k.length) return;
+    var bien = k.filter(function(i){ return est.q[i] === OK[i]; }).length;
+    sc.hidden = false; scN.textContent = bien + "/" + OK.length;
+    scT.textContent = k.length < OK.length
+      ? "Llevas " + k.length + " de " + OK.length + " situaciones."
+      : (bien === OK.length ? "Perfecto. Nos vemos en el Módulo 2."
+         : "Vuelve a ver la parte del método S.T.O.P. y las prioridades.");
+  }
+
+  document.querySelectorAll(".op").forEach(function(b){
+    b.addEventListener("click", function(){ marcar(+b.dataset.q, +b.dataset.o, true); });
+  });
+  Object.keys(est.q).forEach(function(i){ marcar(+i, est.q[i], false); });
+  puntaje();
+
+  /* hasta aquí ya existe todo: recién ahora abrimos si el código estaba guardado */
+  if (est.ok) abrir();
+})();
+</script>
+</body>
+</html>
